@@ -325,7 +325,7 @@ function revealVerdict(){
       <div class="rr-shots">${shots} 🥂</div>
       <div class="rr-detail">
         Victoria ha confermato: <strong>${victoriaAnswer.toUpperCase()}</strong><br>
-        ${right} hanno indovinato, ${wrong} hanno sbagliato — 1 shot a testa.
+        ${right} ${right===1?'ha':'hanno'} indovinato, ${wrong} ${wrong===1?'ha':'hanno'} sbagliato — 1 shot a testa.
       </div>
     `;
   }

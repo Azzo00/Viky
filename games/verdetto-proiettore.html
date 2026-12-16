@@ -43,7 +43,13 @@ body{background:radial-gradient(ellipse at center,#132018 0%,var(--dark) 70%);co
 const ROOT = 'verdetto';
 let state = null, votes = {}, players = {}, lastPhase = null;
 
-db.ref(`${ROOT}/state`).on('value', s => { state = s.val(); render(); });
+let firstState = true;
+db.ref(`${ROOT}/state`).on('value', s => {
+  state = s.val();
+  // all'apertura non si riproducono suoni di un turno già concluso
+  if(firstState){ lastPhase = state && state.phase; firstState = false; }
+  render();
+});
 db.ref(`${ROOT}/votes`).on('value', s => { votes = s.val() || {}; render(); });
 db.ref(`${ROOT}/players`).on('value', s => { players = s.val() || {}; render(); });
 

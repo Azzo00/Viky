@@ -51,11 +51,19 @@ const ROOT = 'asta';
 let state = null, players = {}, bids = {}, verdicts = {};
 let lastPhase = null, lastVerdicts = {};
 
-db.ref(`${ROOT}/state`).on('value', s => { state = s.val(); render(); });
+let firstState = true;
+db.ref(`${ROOT}/state`).on('value', s => {
+  state = s.val();
+  // all'apertura non si riproducono suoni di un turno già concluso
+  if(firstState){ lastPhase = state && state.phase; firstState = false; }
+  render();
+});
 db.ref(`${ROOT}/players`).on('value', s => { players = s.val() || {}; render(); });
 db.ref(`${ROOT}/bids`).on('value', s => { bids = s.val() || {}; render(); });
+let firstVerdicts = true;
 db.ref(`${ROOT}/verdicts`).on('value', s => {
   verdicts = s.val() || {};
+  if(firstVerdicts){ lastVerdicts = { ...verdicts }; firstVerdicts = false; }
   Object.keys(verdicts).forEach(id => {
     if(lastVerdicts[id] !== verdicts[id]){
       if(verdicts[id] === 'fail'){ Sfx.play('lose'); Frog.oops('Bevi!'); }
