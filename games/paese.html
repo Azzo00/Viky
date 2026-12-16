@@ -5,8 +5,8 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>🌍 Marketing Internazionale — Rana Laurea</title>
 <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,700;1,400&family=Special+Elite&family=Courier+Prime:wght@400;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="shared/style.css">
 <style>
-  :root{--cream:#F5F0E8;--brown:#3D2B1F;--gold:#C9973A;--red:#8B2020;--green:#2D5A3D;--paper:#EDE8DC;}
   *{margin:0;padding:0;box-sizing:border-box;}
   body{background:var(--cream);color:var(--brown);font-family:'Courier Prime',monospace;min-height:100vh;display:flex;flex-direction:column;}
   .game-header{background:var(--brown);border-bottom:3px double var(--gold);padding:16px 24px;display:flex;align-items:center;gap:16px;}
@@ -50,6 +50,7 @@
     <button class="next-btn show" id="nextBtn" onclick="next()">Inizia ▶</button>
   </div>
 </main>
+<script src="shared/common.js"></script>
 <script>
 const Q=[
   {flag:'🧀',product:'Formaggio di Rana ai Piedi Freddi',question:'In quale paese venderebbe meglio questo formaggio artigianale?',opts:['Finlandia','Francia','Brasile','Giappone'],ok:1,fb:'Ovviamente in Francia. Qualsiasi cosa sia formaggio, i francesi la comprano.'},
@@ -86,7 +87,8 @@ function answer(chosen,ok,fb){
     if(i===ok)b.classList.add('correct');
     else if(i===chosen)b.classList.add('wrong');
   });
-  if(chosen===ok){sc++;document.getElementById('score').textContent=sc;}
+  if(chosen===ok){sc++;document.getElementById('score').textContent=sc;Sfx.play('win');Frog.cheer();}
+  else{Sfx.play('lose');Frog.oops();}
   document.getElementById('feedback').textContent=(chosen===ok?'✓ ':'✗ ')+fb;
   idx++;
   const nb=document.getElementById('nextBtn');

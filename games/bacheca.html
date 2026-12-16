@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>🖼️ Bacheca — Laurea di Rana</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,700;1,400&family=Special+Elite&family=Courier+Prime:wght@400;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="shared/style.css">
+<style>
+*{margin:0;padding:0;box-sizing:border-box;}
+body{background:#2a1d14 repeating-linear-gradient(90deg,rgba(0,0,0,.05) 0 2px,transparent 2px 40px);color:var(--brown);font-family:'Courier Prime',monospace;min-height:100vh;overflow:hidden;}
+.top{display:flex;align-items:center;justify-content:space-between;padding:2.2vh 3vw;border-bottom:3px double var(--gold);background:rgba(0,0,0,.35);}
+.title{font-family:'Playfair Display',serif;font-style:italic;color:var(--gold);font-size:clamp(26px,3.4vw,52px);}
+.sub{font-family:'Special Elite',cursive;letter-spacing:3px;color:rgba(232,224,204,.7);font-size:clamp(11px,1.1vw,15px);text-transform:uppercase;}
+.join{display:flex;align-items:center;gap:14px;}
+.join .qr{width:clamp(80px,9vw,130px);height:clamp(80px,9vw,130px);background:var(--cream);padding:6px;}
+.join .qr svg{width:100%;height:100%;display:block;}
+.wall{position:relative;height:calc(100vh - 14vh);overflow:hidden;}
+.note,.polaroid{position:absolute;box-shadow:6px 8px 0 rgba(0,0,0,.35);animation:drop .6s cubic-bezier(.2,1.4,.4,1) both;}
+@keyframes drop{from{transform:translateY(-40px) rotate(var(--r)) scale(1.15);opacity:0}to{transform:rotate(var(--r));opacity:1}}
+.note{background:var(--paper2);border:2px solid var(--brown);padding:18px 20px;width:clamp(220px,22vw,340px);transform:rotate(var(--r));}
+.note .t{font-size:clamp(14px,1.35vw,20px);line-height:1.45;margin-bottom:10px;}
+.note .a{font-family:'Special Elite',cursive;font-size:clamp(11px,1vw,15px);color:var(--red);}
+.polaroid{background:#fff;padding:10px 10px 30px;width:clamp(200px,19vw,300px);transform:rotate(var(--r));}
+.polaroid img{width:100%;aspect-ratio:4/3;object-fit:cover;display:block;}
+.empty{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-family:'Special Elite',cursive;color:rgba(232,224,204,.6);letter-spacing:3px;font-size:clamp(14px,1.6vw,22px);text-transform:uppercase;}
+</style>
+</head>
+<body>
+<div class="top">
+  <div>
+    <div class="title">Bacheca della Rana</div>
+    <div class="sub">Messaggi e foto in diretta dalla festa</div>
+  </div>
+  <div class="join">
+    <div class="sub" style="text-align:right">Lascia un messaggio<br>dal telefono →</div>
+    <div class="qr" id="qrHome"></div>
+  </div>
+</div>
+<div class="wall" id="wall"><div class="empty" id="empty">In attesa dei primi messaggi…</div></div>
+
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
+<script src="shared/firebase.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.min.js"></script>
+<script src="shared/common.js"></script>
+<script>
+/* Bacheca da proiettore: mostra a rotazione messaggi e foto lasciati dalla home. */
+QR.render(document.getElementById('qrHome'), QR.url('../index.html'));
+
+let messages = [], photos = [], cursor = 0;
+const MAX_ON_WALL = 9;
+const openedAt = Date.now() - 2000;
+
+db.ref('messaggi').limitToLast(200).on('child_added', snap => {
+  const m = snap.val() || {};
+  messages.push(m);
+  if((m.t||0) > openedAt){ place({ type:'msg', data:m }); Sfx.play('pop'); Frog.say('Nuovo messaggio!'); }
+});
+db.ref('foto').on('value', snap => {
+  const all = snap.val() || {};
+  photos = Object.values(all).filter(Boolean);
+});
+
+function items(){
+  return [...messages.map(m => ({ type:'msg', data:m })), ...photos.map(p => ({ type:'photo', data:p }))];
+}
+
+function place(item){
+  const wall = document.getElementById('wall');
+  document.getElementById('empty').style.display = 'none';
+  const el = document.createElement('div');
+  el.style.setProperty('--r', (Math.random()*10-5).toFixed(1) + 'deg');
+  if(item.type === 'msg'){
+    el.className = 'note';
+    const t = document.createElement('div'); t.className = 't'; t.textContent = item.data.text || '';
+    const a = document.createElement('div'); a.className = 'a'; a.textContent = '— ' + (item.data.author || 'Anonimo');
+    el.append(t, a);
+  } else {
+    el.className = 'polaroid';
+    const img = document.createElement('img'); img.src = item.data; img.alt = '';
+    el.append(img);
+  }
+  const W = wall.clientWidth, H = wall.clientHeight;
+  el.style.left = Math.round(Math.random() * Math.max(10, W - 360)) + 'px';
+  el.style.top = Math.round(Math.random() * Math.max(10, H - 260)) + 'px';
+  wall.appendChild(el);
+  const cards = wall.querySelectorAll('.note,.polaroid');
+  if(cards.length > MAX_ON_WALL) cards[0].remove();
+}
+
+/* Ogni 5 secondi appunta sulla bacheca il prossimo elemento */
+setInterval(() => {
+  const list = items();
+  if(!list.length) return;
+  place(list[cursor % list.length]);
+  cursor++;
+}, 5000);
+</script>
+</body>
+</html>

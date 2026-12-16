@@ -1,0 +1,45 @@
+/* Stile condiviso: colori, header, toast, mascotte, QR code.
+   Va incluso PRIMA dello <style> della pagina, che può sovrascriverlo. */
+:root{
+  --cream:#F5F0E8; --brown:#3D2B1F; --gold:#C9973A; --gold-light:#E8C97A;
+  --red:#8B2020; --green:#2D5A3D; --dark:#0D0A07; --paper:#E8E0CC; --paper2:#DED5BC;
+}
+
+.hidden{display:none!important;}
+
+/* Header comune dei giochi */
+.game-header{background:rgba(0,0,0,.65);border-bottom:2px solid var(--gold);padding:14px 24px;display:flex;align-items:center;gap:16px;position:sticky;top:0;z-index:100;backdrop-filter:blur(8px);}
+.back-btn{font-family:'Special Elite',cursive;font-size:11px;letter-spacing:2px;padding:7px 16px;border:1.5px solid var(--gold);background:transparent;color:var(--gold);cursor:pointer;text-decoration:none;text-transform:uppercase;transition:all .2s;white-space:nowrap;}
+.back-btn:hover{background:var(--gold);color:var(--brown);}
+.game-header > div:last-child{display:flex;justify-content:flex-end;}
+
+/* Toast */
+.toast{position:fixed;bottom:28px;left:50%;transform:translateX(-50%) translateY(80px);background:var(--brown);border:1.5px solid var(--gold);color:var(--gold);font-family:'Special Elite',cursive;font-size:12px;letter-spacing:2px;padding:12px 28px;text-transform:uppercase;z-index:600;white-space:nowrap;transition:transform .35s cubic-bezier(.16,1,.3,1),opacity .35s;opacity:0;}
+.toast.show{transform:translateX(-50%) translateY(0);opacity:1;}
+
+/* Pulsante audio */
+.sfx-toggle{background:transparent;border:1.5px solid rgba(201,151,58,.45);color:var(--gold);width:38px;height:34px;font-size:16px;cursor:pointer;transition:all .2s;}
+.sfx-toggle:hover{background:rgba(201,151,58,.15);}
+
+/* Rana mascotte */
+.frog-mascot{position:fixed;left:14px;bottom:14px;z-index:900;cursor:pointer;user-select:none;}
+.frog-face{display:block;font-size:34px;line-height:1;filter:drop-shadow(0 3px 4px rgba(0,0,0,.4));animation:frogIdle 3.2s ease-in-out infinite;}
+.frog-mascot.cheer .frog-face{animation:frogJump .45s ease-out 3;}
+.frog-mascot.oops .frog-face{animation:frogShake .12s linear 8;}
+.frog-bubble{position:absolute;left:44px;bottom:30px;background:var(--cream);color:var(--brown);font-family:'Special Elite',cursive;font-size:12px;padding:7px 12px;border:1.5px solid var(--gold);white-space:nowrap;opacity:0;transform:translateY(6px);transition:all .25s;pointer-events:none;}
+.frog-mascot.talking .frog-bubble{opacity:1;transform:none;}
+@keyframes frogIdle{0%,100%{transform:translateY(0)}50%{transform:translateY(-4px)}}
+@keyframes frogJump{0%,100%{transform:translateY(0) scale(1)}40%{transform:translateY(-26px) scale(1.15) rotate(-8deg)}}
+@keyframes frogShake{0%,100%{transform:translateX(0)}25%{transform:translateX(-4px) rotate(-6deg)}75%{transform:translateX(4px) rotate(6deg)}}
+
+/* QR code */
+.qr-grid{display:flex;gap:18px;justify-content:center;flex-wrap:wrap;margin:6px 0 4px;}
+.qr-card{background:var(--cream);padding:10px 10px 8px;border:2px solid var(--gold);text-align:center;width:170px;}
+.qr-card .qr{width:150px;height:150px;margin:0 auto;}
+.qr-card .qr svg{width:100%;height:100%;display:block;}
+.qr-card .qr-lbl{font-family:'Special Elite',cursive;font-size:11px;letter-spacing:2px;text-transform:uppercase;color:var(--brown);margin-top:6px;}
+
+/* Pagine per telefono: pulsanti grandi e niente zoom accidentale */
+body.phone{touch-action:manipulation;-webkit-tap-highlight-color:transparent;}
+body.phone button{min-height:56px;}
+body.phone .frog-mascot{display:none;}

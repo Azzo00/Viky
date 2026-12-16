@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>🐸 Laurea di Rana — Victoria Rozhko</title>
 <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,700;1,400&family=Special+Elite&family=Courier+Prime:wght@400;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="games/shared/style.css">
 <style>
 :root {
   --cream:#F5F0E8; --dark:#1A1410; --brown:#3D2B1F;
@@ -189,6 +190,9 @@ input[type="file"]{display:none;}
   .photo-grid{grid-template-columns:1fr;}
   .games-grid{grid-template-columns:1fr;}
 }
+.photo-card.saving .photo-placeholder::after{content:'Salvataggio…';position:absolute;inset:auto 0 0 0;background:rgba(61,43,31,.8);color:var(--gold-light);font-family:'Special Elite',cursive;font-size:11px;letter-spacing:2px;padding:6px;text-align:center;}
+.live-note{font-family:'Special Elite',cursive;font-size:10px;letter-spacing:2px;color:var(--brown);opacity:.55;text-transform:uppercase;text-align:center;margin-top:10px;}
+.game-btn.extra{border-style:dashed;}
 </style>
 </head>
 <body>
@@ -338,6 +342,7 @@ input[type="file"]{display:none;}
               <div class="message-card"><div class="message-text">Non ho mai visto nessuno studiare con così tanta cura… e così poco anticipo. Sei un'ispirazione pura.</div><div class="message-author">— Testimone oculare, Unimore</div></div>
             </div>
             <button class="add-msg-btn" onclick="openModal()">+ Aggiungi il tuo messaggio</button>
+            <div class="live-note">I messaggi e le foto compaiono in diretta su tutti i telefoni e sulla bacheca</div>
           </div>
 
         </div>
@@ -378,12 +383,18 @@ input[type="file"]{display:none;}
       <a class="game-btn reveal" href="games/slot.html" style="transition-delay:.05s"><span class="gbicon">🎰</span><span class="gbtitle">Slot Machine</span><span class="gbdesc">Gira i rulli della laurea</span></a>
       <a class="game-btn reveal" href="games/grafici.html" style="transition-delay:.1s"><span class="gbicon">📊</span><span class="gbtitle">Grafici Assurdi</span><span class="gbdesc">Dati ufficiali su Victoria</span></a>
       <a class="game-btn reveal" href="games/paese.html" style="transition-delay:.15s"><span class="gbicon">🌍</span><span class="gbtitle">Marketing Internazionale</span><span class="gbdesc">Indovina il paese</span></a>
-      <a class="game-btn reveal" href="games/asta.html" style="transition-delay:.25s"><span class="gbicon">🏦</span><span class="gbtitle">Asta Alcolica</span><span class="gbdesc">Punta i token, chi rischia meno perde</span></a>
+      <a class="game-btn reveal" href="games/asta.html" style="transition-delay:.25s"><span class="gbicon">🏦</span><span class="gbtitle">Asta Alcolica</span><span class="gbdesc">Punta meno di tutti e affronti la prova</span></a>
       <a class="game-btn reveal" href="games/roulette.html" style="transition-delay:.3s"><span class="gbicon">🎲</span><span class="gbtitle">Roulette degli Shot</span><span class="gbdesc">Chi beve lo shot vero?</span></a>
       <a class="game-btn reveal" href="games/avanti.html" style="transition-delay:.35s"><span class="gbicon">🎤</span><span class="gbtitle">Avanti Magistrale</span><span class="gbdesc">Rispondi o bevi!</span></a>
       <a class="game-btn reveal" href="games/taboo.html" style="transition-delay:.4s"><span class="gbicon">🃏</span><span class="gbtitle">Taboo — Edizione Rana</span><span class="gbdesc">Senza dire le parole vietate</span></a>
       <a class="game-btn reveal" href="games/dado.html" style="transition-delay:.45s"><span class="gbicon">🎲</span><span class="gbtitle">Dado delle Conseguenze</span><span class="gbdesc">Il dado decide tutto</span></a>
       <a class="game-btn reveal" href="games/verdetto.html" style="transition-delay:.5s"><span class="gbicon">⚖️</span><span class="gbtitle">Verdetto della Giuria</span><span class="gbdesc">Vero o falso? Chi sbaglia beve</span></a>
+      <a class="game-btn reveal" href="games/chi-lha-detto.html" style="transition-delay:.55s"><span class="gbicon">💬</span><span class="gbtitle">Chi l'ha detto?</span><span class="gbdesc">Victoria o un professore?</span></a>
+      <a class="game-btn reveal" href="games/quiz.html" style="transition-delay:.6s"><span class="gbicon">🔔</span><span class="gbtitle">Quiz a Squadre</span><span class="gbdesc">Buzzer dal telefono</span></a>
+      <a class="game-btn reveal" href="games/sfida.html" style="transition-delay:.65s"><span class="gbicon">🃏</span><span class="gbtitle">Pesca la Sfida</span><span class="gbdesc">Il mazzo delle penitenze</span></a>
+      <a class="game-btn reveal extra" href="games/classifica.html" style="transition-delay:.7s"><span class="gbicon">🏆</span><span class="gbtitle">Classifica della Serata</span><span class="gbdesc">Shot e punti di tutti</span></a>
+      <a class="game-btn reveal extra" href="games/bacheca.html" style="transition-delay:.75s"><span class="gbicon">🖼️</span><span class="gbtitle">Bacheca</span><span class="gbdesc">Messaggi e foto sul proiettore</span></a>
+      <a class="game-btn reveal extra" href="games/regia.html" style="transition-delay:.8s"><span class="gbicon">🎛️</span><span class="gbtitle">Regia</span><span class="gbdesc">Telecomando del proiettore</span></a>
     </div>
   </div>
 </div>
@@ -409,6 +420,10 @@ input[type="file"]{display:none;}
   </div>
 </div>
 
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
+<script src="games/shared/firebase.js"></script>
+<script src="games/shared/common.js"></script>
 <script>
 /* HERO PARTICLES */
 (function(){
@@ -468,16 +483,48 @@ function goToSlide(i){cur=i;updateCarousel();}
 
 /* FOTO */
 function triggerUpload(i){document.getElementById('file-'+i).click();}
-function loadPhoto(i,input){
-  if(!input.files[0])return;
-  const r=new FileReader();
-  r.onload=e=>{
-    const img=document.getElementById('img-'+i);
-    img.src=e.target.result;img.style.display='block';
-    img.parentElement.querySelector('.upload-icon').style.display='none';
-    img.parentElement.querySelector('.upload-hint').style.display='none';
-  };
-  r.readAsDataURL(input.files[0]);
+function showPhoto(i,src){
+  const img=document.getElementById('img-'+i);
+  if(!src){ return; }
+  img.src=src;img.style.display='block';
+  img.parentElement.querySelector('.upload-icon').style.display='none';
+  img.parentElement.querySelector('.upload-hint').style.display='none';
+}
+/* Riduce la foto a max 1000px in JPEG: resta leggera abbastanza da stare nel database */
+function shrinkImage(file, max=1000, quality=.72){
+  return new Promise((resolve,reject)=>{
+    const url=URL.createObjectURL(file);
+    const im=new Image();
+    im.onload=()=>{
+      const k=Math.min(1, max/Math.max(im.width, im.height));
+      const c=document.createElement('canvas');
+      c.width=Math.round(im.width*k); c.height=Math.round(im.height*k);
+      c.getContext('2d').drawImage(im,0,0,c.width,c.height);
+      URL.revokeObjectURL(url);
+      resolve(c.toDataURL('image/jpeg', quality));
+    };
+    im.onerror=reject;
+    im.src=url;
+  });
+}
+async function loadPhoto(i,input){
+  const file=input.files[0];
+  if(!file)return;
+  const card=input.closest('.photo-card');
+  card.classList.add('saving');
+  try{
+    const data=await shrinkImage(file);
+    showPhoto(i,data);
+    if(db){
+      try{ await db.ref('foto/'+i).set(data); Frog.cheer('Che bella!'); }
+      catch(e){ Frog.say('Foto visibile solo qui: database non raggiungibile'); }
+    }
+  }catch(e){
+    alert('Non sono riuscito a leggere la foto.');
+  }finally{
+    card.classList.remove('saving');
+    input.value='';
+  }
 }
 
 /* MODAL */
@@ -487,20 +534,45 @@ function saveMessage(){
   const a=document.getElementById('modalAuthor').value.trim();
   const t=document.getElementById('modalText').value.trim();
   if(!a||!t)return;
-  const g=document.getElementById('messagesGrid');
-  const c=document.createElement('div');
-  c.className='message-card';
-  c.style.cssText='opacity:0;transform:translateY(16px);transition:opacity .4s,transform .4s;';
-  const mt=document.createElement('div'); mt.className='message-text'; mt.textContent=t;
-  const ma=document.createElement('div'); ma.className='message-author'; ma.textContent='— '+a;
-  c.append(mt,ma);
-  g.appendChild(c);
-  setTimeout(()=>{c.style.opacity='1';c.style.transform='translateY(0)';},30);
+  if(db){
+    db.ref('messaggi').push({ author:a.slice(0,40), text:t.slice(0,400), t:Date.now() })
+      .catch(()=>{ addMessageCard({ author:a, text:t }, true); Frog.say('Salvato solo qui: database non raggiungibile'); });
+  } else {
+    addMessageCard({ author:a, text:t }, true);
+  }
   document.getElementById('modalAuthor').value='';
   document.getElementById('modalText').value='';
   closeModal();
 }
 document.getElementById('modalOverlay').addEventListener('click',e=>{if(e.target===e.currentTarget)closeModal();});
+
+/* MESSAGGI IN TEMPO REALE */
+function addMessageCard(m, animate){
+  const c=document.createElement('div');
+  c.className='message-card live';
+  const mt=document.createElement('div'); mt.className='message-text'; mt.textContent=m.text;
+  const ma=document.createElement('div'); ma.className='message-author'; ma.textContent='— '+m.author;
+  c.append(mt,ma);
+  if(animate){
+    c.style.cssText='opacity:0;transform:translateY(16px);transition:opacity .4s,transform .4s;';
+    setTimeout(()=>{c.style.opacity='1';c.style.transform='translateY(0)';},30);
+  }
+  document.getElementById('messagesGrid').appendChild(c);
+}
+if(db){
+  const openedAt=Date.now()-2000;
+  db.ref('messaggi').limitToLast(100).on('child_added', snap=>{
+    const m=snap.val()||{};
+    const fresh=(m.t||0)>openedAt;   // arrivato dopo l'apertura della pagina
+    addMessageCard(m, fresh);
+    if(fresh){ Sfx.play('pop'); Frog.say('Nuovo messaggio!'); }
+  });
+
+  db.ref('foto').on('value', snap=>{
+    const all=snap.val()||{};
+    for(let i=0;i<6;i++) showPhoto(i, all[i]);
+  });
+}
 
 /* CONFETTI */
 function launchConfetti(){

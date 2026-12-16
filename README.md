@@ -13,7 +13,8 @@ Sito interattivo per la festa di laurea di Victoria "Rana" Rozhko — Economia e
     ├── paese.html               ← 🌍 Marketing Internazionale (quiz)
     ├── asta.html                ← 🏦 Asta Alcolica — schermo conduttore
     │   ├── asta-giocatori.html  ←    pagina per i telefoni dei giocatori
-    │   └── asta-victoria.html   ←    pagina di Victoria (giudica le prove)
+    │   ├── asta-victoria.html   ←    pagina di Victoria (giudica le prove)
+    │   └── asta-proiettore.html ←    schermo per il proiettore
     ├── roulette.html            ← 🎲 Roulette degli Shot
     ├── avanti.html              ← 🎤 Avanti Magistrale
     ├── taboo.html               ← 🃏 Taboo — schermo conduttore
@@ -22,28 +23,44 @@ Sito interattivo per la festa di laurea di Victoria "Rana" Rozhko — Economia e
     ├── dado.html                ← 🎲 Dado delle Conseguenze
     ├── verdetto.html            ← ⚖️ Verdetto della Giuria — schermo conduttore
     │   ├── verdetto-giocatori.html ← voto dei giocatori
-    │   └── verdetto-victoria.html  ← risposta di Victoria
-    └── copertina.html           ← 📰 Copertina Vintage (extra, non linkata dalla home)
+    │   ├── verdetto-victoria.html  ← risposta di Victoria
+    │   └── verdetto-proiettore.html← schermo per il proiettore
+    ├── chi-lha-detto.html       ← 💬 Chi l'ha detto?
+    ├── quiz.html                ← 🔔 Quiz a Squadre — conduttore/proiettore
+    │   └── quiz-buzzer.html     ←    buzzer sui telefoni
+    ├── sfida.html               ← 🃏 Pesca la Sfida
+    ├── classifica.html          ← 🏆 Classifica della serata (shot e punti da tutti i giochi)
+    ├── bacheca.html             ← 🖼️ Messaggi e foto della home, in diretta sul proiettore
+    ├── regia.html               ← 🎛️ Telecomando: sceglie cosa mostra lo schermo
+    ├── schermo.html             ← 📽️ Pagina da aprire sul PC del proiettore
+    ├── copertina.html           ← 📰 Copertina Vintage (extra, non linkata dalla home)
+    └── shared/                  ← stile comune, utilità (suoni, Rana, QR, classifica), config Firebase
 ```
 
-Asta e Verdetto si sincronizzano in tempo reale tramite **Firebase Realtime Database**
-(progetto `verdetto-rana`, nodi `asta/` e `verdetto/`). Il conduttore mostra i link
-da condividere con giocatori e Victoria nella schermata iniziale.
+Le parti in tempo reale (Asta, Verdetto, Quiz, messaggi e foto della home, classifica, regia)
+usano **Firebase Realtime Database** (progetto `verdetto-rana`). Le regole di accesso sono in
+`firebase-rules.json`: vanno incollate in Firebase Console → Realtime Database → Regole.
+
+### Come si usa alla festa
+1. Sul PC del proiettore apri `games/schermo.html` e premi **Avvia a schermo intero**.
+2. Dal telefono del conduttore apri `games/regia.html` e scegli cosa proiettare.
+3. Per Asta, Verdetto e Quiz gli invitati inquadrano il **QR code** mostrato sullo schermo.
+4. Shot e punti dei giochi con i nomi finiscono nella **Classifica**, correggibile a mano.
 
 ---
 
 ## 🚀 Pubblicazione
 
-Ogni push su `main` viene pubblicato automaticamente su GitHub Pages dal workflow
-`.github/workflows/deploy.yml`. In **Settings → Pages** la sorgente deve essere
-impostata su **GitHub Actions**.
+Ogni push su `main` viene pubblicato automaticamente su GitHub Pages
+(il repository pubblica dal branch `main`; c'è anche il workflow `.github/workflows/deploy.yml`).
 
 ---
 
 ## 🔧 Personalizzare le foto
 
 Nella pagina principale (`index.html`) ci sono 6 riquadri foto cliccabili.
-Durante la festa, chiunque può cliccare su un riquadro e caricare una foto dal proprio dispositivo.
+Durante la festa, chiunque può cliccare su un riquadro e caricare una foto dal proprio dispositivo:
+la foto viene ridotta e salvata su Firebase (`foto/0`…`foto/5`), quindi la vedono tutti e resta.
 
 Se vuoi mettere foto già pronte prima della festa:
 1. Metti le immagini nella cartella del progetto (es. `foto1.jpg`)
@@ -51,8 +68,8 @@ Se vuoi mettere foto già pronte prima della festa:
 
 ## 💌 Messaggi degli amici
 
-I messaggi aggiunti durante la festa non vengono salvati automaticamente (si resettano al refresh).
-Se vuoi messaggi permanenti, aggiungili direttamente nell'HTML di `index.html` nella sezione `messagesGrid`.
+I messaggi lasciati dalla home vengono salvati su Firebase (`messaggi/`) e compaiono in diretta
+su tutti i telefoni e sulla Bacheca. I tre messaggi fissi sono nell'HTML di `index.html` (sezione `messagesGrid`).
 
 ---
 

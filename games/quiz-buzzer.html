@@ -1,0 +1,346 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>🔔 Quiz — Buzzer</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,700;1,400&family=Special+Elite&family=Courier+Prime:wght@400;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="shared/style.css">
+<style>
+*{margin:0;padding:0;box-sizing:border-box;}
+body{background:var(--dark);color:var(--cream);font-family:'Courier Prime',monospace;min-height:100vh;display:flex;flex-direction:column;overflow-x:hidden;}
+body::before{content:'';position:fixed;inset:0;z-index:0;pointer-events:none;background:radial-gradient(ellipse at 50% 0%,rgba(201,151,58,.09) 0%,transparent 55%),radial-gradient(ellipse at 20% 100%,rgba(45,90,61,.07) 0%,transparent 55%);}
+
+.hcenter{flex:1;text-align:center;}
+.hnum{font-family:'Special Elite',cursive;font-size:10px;letter-spacing:3px;color:rgba(201,151,58,.45);text-transform:uppercase;}
+.htitle{font-family:'Playfair Display',serif;font-size:20px;font-style:italic;color:var(--gold);}
+
+.main{flex:1;display:flex;align-items:center;justify-content:center;padding:24px 18px 40px;position:relative;z-index:1;}
+.screen{width:100%;max-width:460px;text-align:center;}
+
+.frog{font-size:72px;animation:floatFrog 3s ease-in-out infinite;margin-bottom:18px;}
+@keyframes floatFrog{0%,100%{transform:translateY(0)}50%{transform:translateY(-14px)}}
+.wait-title{font-family:'Playfair Display',serif;font-size:clamp(24px,7vw,34px);font-style:italic;color:var(--gold);margin-bottom:10px;line-height:1.15;}
+.wait-sub{font-family:'Special Elite',cursive;font-size:11px;letter-spacing:3px;color:rgba(201,151,58,.5);text-transform:uppercase;line-height:1.6;}
+
+/* JOIN */
+.join-box{background:rgba(201,151,58,.04);border:2px solid rgba(201,151,58,.22);padding:28px 20px;}
+.field-label{font-family:'Special Elite',cursive;font-size:10px;letter-spacing:3px;color:rgba(201,151,58,.55);text-transform:uppercase;display:block;margin-bottom:8px;text-align:left;}
+.name-input{width:100%;font-family:'Courier Prime',monospace;font-size:20px;padding:14px 16px;border:1.5px solid rgba(201,151,58,.35);background:rgba(201,151,58,.06);color:var(--cream);margin-bottom:22px;}
+.name-input:focus{outline:none;border-color:var(--gold);}
+.team-pick{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:22px;}
+.team-btn{font-family:'Playfair Display',serif;font-size:19px;font-style:italic;padding:16px 8px;border:2px solid rgba(201,151,58,.3);background:rgba(201,151,58,.06);color:var(--cream);cursor:pointer;transition:all .2s;}
+.team-btn.on{background:var(--gold);color:var(--brown);border-color:var(--gold);}
+.join-btn{width:100%;font-family:'Special Elite',cursive;font-size:15px;letter-spacing:4px;padding:16px;background:var(--gold);color:var(--brown);border:none;cursor:pointer;text-transform:uppercase;font-weight:700;box-shadow:5px 5px 0 rgba(201,151,58,.15);}
+.join-btn:disabled{opacity:.4;}
+
+/* GIOCO */
+.me-bar{display:flex;justify-content:space-between;align-items:center;gap:10px;border:1px solid rgba(201,151,58,.25);background:rgba(0,0,0,.35);padding:10px 14px;margin-bottom:16px;}
+.me-name{font-family:'Playfair Display',serif;font-size:19px;font-style:italic;color:var(--gold-light);text-align:left;}
+.me-team{font-family:'Special Elite',cursive;font-size:10px;letter-spacing:2px;color:rgba(232,224,204,.6);text-transform:uppercase;text-align:left;}
+.change-btn{font-family:'Special Elite',cursive;font-size:9px;letter-spacing:2px;text-transform:uppercase;background:transparent;border:1px solid rgba(201,151,58,.35);color:rgba(201,151,58,.7);padding:6px 10px;cursor:pointer;min-height:0!important;}
+
+.scores{display:flex;gap:6px;justify-content:center;flex-wrap:wrap;margin-bottom:16px;}
+.sc{font-family:'Special Elite',cursive;font-size:11px;letter-spacing:1px;padding:5px 10px;border:1px solid rgba(201,151,58,.25);color:rgba(232,224,204,.7);}
+.sc.mine{border-color:var(--gold);color:var(--gold);}
+.sc b{font-family:'Playfair Display',serif;font-size:15px;margin-left:4px;}
+
+.q-mini{background:var(--paper);border:2px solid var(--brown);box-shadow:5px 5px 0 var(--gold);padding:16px 14px;margin-bottom:22px;text-align:left;}
+.q-mini-num{font-family:'Special Elite',cursive;font-size:9px;letter-spacing:2px;color:rgba(61,43,31,.5);text-transform:uppercase;margin-bottom:6px;}
+.q-mini-text{font-family:'Playfair Display',serif;font-size:17px;font-style:italic;color:var(--brown);line-height:1.3;margin-bottom:10px;}
+.q-mini-opt{font-size:14px;color:var(--brown);padding:3px 0;}
+.q-mini-opt b{display:inline-block;width:22px;}
+.q-mini-opt.correct{background:var(--green);color:#fff;padding:3px 6px;font-weight:700;}
+
+.buzz-btn{width:min(78vw,300px);height:min(78vw,300px);border-radius:50%;border:8px solid var(--gold-light);background:radial-gradient(circle at 35% 30%,#c23a3a 0%,var(--red) 55%,#5a1212 100%);color:#fff;font-family:'Playfair Display',serif;font-size:56px;font-weight:700;letter-spacing:3px;cursor:pointer;box-shadow:0 12px 0 #3d0c0c,0 18px 40px rgba(0,0,0,.6);transition:transform .08s,box-shadow .08s;margin:0 auto;display:block;}
+.buzz-btn:active{transform:translateY(10px);box-shadow:0 2px 0 #3d0c0c,0 6px 20px rgba(0,0,0,.6);}
+.buzz-btn:disabled{filter:grayscale(.85) brightness(.6);cursor:not-allowed;}
+.buzz-btn.pulse{animation:bpulse 1.3s ease-in-out infinite;}
+@keyframes bpulse{0%,100%{box-shadow:0 12px 0 #3d0c0c,0 0 0 0 rgba(201,151,58,.55)}50%{box-shadow:0 12px 0 #3d0c0c,0 0 0 22px rgba(201,151,58,0)}}
+
+.status{margin-top:22px;font-family:'Special Elite',cursive;font-size:13px;letter-spacing:2px;text-transform:uppercase;padding:14px;border:1.5px solid rgba(201,151,58,.3);line-height:1.5;}
+.status.win{background:var(--gold);color:var(--brown);border-color:var(--gold);font-size:16px;animation:pop .4s cubic-bezier(.16,1,.3,1) both;}
+.status.bad{background:var(--red);color:#fff;border-color:var(--red);}
+.status.good{background:var(--green);color:#fff;border-color:var(--green);}
+@keyframes pop{from{transform:scale(.8);opacity:0}to{transform:none;opacity:1}}
+.status .big{display:block;font-family:'Playfair Display',serif;font-size:26px;font-style:italic;text-transform:none;letter-spacing:0;margin-bottom:4px;}
+
+.final-row{display:flex;justify-content:space-between;border:1px solid rgba(201,151,58,.25);padding:10px 14px;margin-bottom:8px;font-family:'Playfair Display',serif;font-size:20px;font-style:italic;}
+.final-row.first{border-color:var(--gold);color:var(--gold);}
+</style>
+</head>
+<body class="phone">
+
+<header class="game-header">
+  <a class="back-btn" href="../index.html">← Torna</a>
+  <div class="hcenter">
+    <div class="hnum">Extra</div>
+    <div class="htitle">🔔 Buzzer</div>
+  </div>
+  <div style="width:80px"></div>
+</header>
+
+<main class="main">
+
+  <!-- QUIZ NON APERTO -->
+  <div class="screen" id="closedScreen">
+    <div class="frog">🐸</div>
+    <div class="wait-title">Il quiz non è ancora aperto</div>
+    <div class="wait-sub" id="closedSub">Aspetta che il conduttore apra la lobby…</div>
+  </div>
+
+  <!-- ISCRIZIONE -->
+  <div class="screen hidden" id="joinScreen">
+    <div class="wait-title" style="margin-bottom:18px">Entra in squadra!</div>
+    <div class="join-box">
+      <span class="field-label">Il tuo nome</span>
+      <input class="name-input" id="nameInput" maxlength="24" placeholder="Es. Carlotta" autocomplete="off">
+      <span class="field-label">Scegli la squadra</span>
+      <div class="team-pick" id="teamPick"></div>
+      <button class="join-btn" id="joinBtn" onclick="join()">✦ Entra ✦</button>
+    </div>
+  </div>
+
+  <!-- GIOCO -->
+  <div class="screen hidden" id="playScreen">
+    <div class="me-bar">
+      <div>
+        <div class="me-name" id="meName">—</div>
+        <div class="me-team" id="meTeam">—</div>
+      </div>
+      <button class="change-btn" onclick="changeIdentity()">Cambia</button>
+    </div>
+    <div class="scores" id="scores"></div>
+    <div id="playBody"></div>
+  </div>
+
+</main>
+
+<div class="toast" id="toast"></div>
+
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
+<script src="shared/firebase.js"></script>
+<script src="shared/common.js"></script>
+<script>
+const ROOT = 'quiz';
+const LETTERS = ['A','B','C','D','E','F'];
+
+function getPlayerId(){
+  let id = localStorage.getItem('quizPlayerId');
+  if(!id){
+    id = 'p' + Math.random().toString(36).slice(2, 10);
+    localStorage.setItem('quizPlayerId', id);
+  }
+  return id;
+}
+const myId = getPlayerId();
+let me = {
+  name: localStorage.getItem('quizName') || '',
+  team: localStorage.getItem('quizTeam') || '',
+  teamName: localStorage.getItem('quizTeamName') || '',
+};
+let editing = false;         // l'utente ha premuto "Cambia"
+let pickedTeam = null;
+
+let state = null, teams = {}, buzz = null, amLocked = false, registered = null;
+let lastWinKey = null, buzzing = false;
+
+Phone.keepAwake();
+
+/* ── FIREBASE ── */
+if(!db){
+  document.getElementById('closedSub').textContent = 'Connessione non disponibile. Ricarica la pagina.';
+} else {
+  const err = e => showToast('Errore: ' + (e.code || e.message));
+  db.ref(`${ROOT}/state`).on('value', s => { state = s.val(); render(); }, err);
+  db.ref(`${ROOT}/teams`).on('value', s => { teams = s.val() || {}; ensureRegistered(); render(); }, err);
+  db.ref(`${ROOT}/buzz`).on('value', s => { buzz = s.val(); onBuzz(); render(); }, err);
+  db.ref(`${ROOT}/locked/${myId}`).on('value', s => { amLocked = !!s.val(); render(); }, err);
+  db.ref(`${ROOT}/players/${myId}`).on('value', s => { registered = s.val(); ensureRegistered(); render(); }, err);
+}
+
+function teamKeys(){ return Object.keys(teams).sort(); }
+function teamName(k){ return (teams[k] && teams[k].name) || '—'; }
+
+/* Identità valida = nome + squadra che esiste ancora con lo stesso nome */
+function identityValid(){
+  return !!(me.name && me.team && teams[me.team] && teams[me.team].name === me.teamName);
+}
+
+/* Se il conduttore ha azzerato la partita, ci si riscrive da soli */
+function ensureRegistered(){
+  if(!db || editing || !identityValid() || !state || state.phase === 'ended') return;
+  if(!registered || registered.name !== me.name || registered.team !== me.team){
+    db.ref(`${ROOT}/players/${myId}`).set({ name: me.name, team: me.team, t: Date.now() })
+      .catch(e => showToast('Errore: ' + (e.code || e.message)));
+  }
+}
+
+/* ── ISCRIZIONE ── */
+function renderJoin(){
+  const pick = document.getElementById('teamPick');
+  if(pickedTeam && !teams[pickedTeam]) pickedTeam = null;
+  pick.innerHTML = teamKeys().map(k =>
+    `<button class="team-btn ${k === pickedTeam ? 'on' : ''}" onclick="pickTeam('${esc(k)}')">${esc(teamName(k))}</button>`).join('');
+}
+function pickTeam(k){ pickedTeam = k; Sfx.play('tick'); renderJoin(); }
+
+function join(){
+  const name = document.getElementById('nameInput').value.trim().slice(0, 24);
+  if(!name){ showToast('Scrivi il tuo nome!'); return; }
+  if(!pickedTeam || !teams[pickedTeam]){ showToast('Scegli una squadra!'); return; }
+  me = { name, team: pickedTeam, teamName: teamName(pickedTeam) };
+  localStorage.setItem('quizName', me.name);
+  localStorage.setItem('quizTeam', me.team);
+  localStorage.setItem('quizTeamName', me.teamName);
+  editing = false;
+  Sfx.play('pop');
+  Phone.buzz(40);
+  ensureRegistered();
+  render();
+}
+
+function changeIdentity(){
+  editing = true;
+  pickedTeam = me.team;
+  document.getElementById('nameInput').value = me.name;
+  render();
+}
+
+/* ── BUZZ ── */
+function canBuzz(){
+  return state && state.phase === 'question' && !state.revealed && !amLocked && identityValid()
+    && !(buzz && buzz.q === state.qIndex);
+}
+
+function doBuzz(){
+  if(!canBuzz() || buzzing) return;
+  buzzing = true;
+  const q = state.qIndex;
+  const mine = { id: myId, name: me.name, team: me.team, q, t: Date.now() };
+  Phone.buzz(30);
+  // Vince il primo: si scrive solo se il buzz è vuoto (o rimasto da una domanda precedente)
+  db.ref(`${ROOT}/buzz`).transaction(cur => {
+    if(cur && cur.q === q) return;   // già prenotato: annulla
+    return mine;
+  }, (e, committed) => {
+    buzzing = false;
+    if(e){ showToast('Errore: ' + (e.code || e.message)); render(); return; }
+    if(!committed){ showToast('Troppo lento! 🐢'); }
+    render();
+  }, false);
+  render();
+}
+
+function onBuzz(){
+  if(buzz && state && buzz.q === state.qIndex && buzz.id === myId){
+    const key = `${buzz.q}:${buzz.t}`;
+    if(key !== lastWinKey){
+      lastWinKey = key;
+      Sfx.play('buzz');
+      Phone.buzz([200, 80, 200]);
+    }
+  }
+}
+
+/* ── RENDER ── */
+function show(id){
+  ['closedScreen','joinScreen','playScreen'].forEach(s => document.getElementById(s).classList.toggle('hidden', s !== id));
+}
+
+function render(){
+  const open = state && state.phase && state.phase !== 'idle' && teamKeys().length;
+  if(!open){ show('closedScreen'); return; }
+  if(editing || !identityValid()){
+    if(state.phase === 'ended'){ show('playScreen'); renderPlay(); return; }
+    show('joinScreen'); renderJoin(); return;
+  }
+  show('playScreen');
+  renderPlay();
+}
+
+function renderScores(){
+  document.getElementById('scores').innerHTML = teamKeys().map(k =>
+    `<span class="sc ${k === me.team ? 'mine' : ''}">${esc(teamName(k))}<b>${teams[k].score || 0}</b></span>`).join('');
+}
+
+function renderPlay(){
+  document.getElementById('meName').textContent = me.name || '—';
+  document.getElementById('meTeam').textContent = identityValid() ? `Squadra ${teamName(me.team)}` : '—';
+  renderScores();
+  const body = document.getElementById('playBody');
+
+  if(state.phase === 'lobby'){
+    body.innerHTML = `
+      <div class="frog">🐸</div>
+      <div class="wait-title">Sei dentro!</div>
+      <div class="wait-sub">Aspetta la prima domanda…<br>Tieni il dito pronto.</div>`;
+    return;
+  }
+
+  if(state.phase === 'ended'){
+    const ranked = teamKeys().map(k => ({ k, ...teams[k] })).sort((a, b) => (b.score || 0) - (a.score || 0));
+    const top = ranked.length ? (ranked[0].score || 0) : 0;
+    const iWon = identityValid() && (teams[me.team] && (teams[me.team].score || 0) === top);
+    body.innerHTML = `
+      <div class="frog">${iWon ? '🏆' : '🎓'}</div>
+      <div class="wait-title">${iWon ? 'Avete vinto!' : 'Quiz finito!'}</div>
+      <div style="margin-top:16px">${ranked.map(t => `
+        <div class="final-row ${(t.score || 0) === top ? 'first' : ''}"><span>${esc(t.name)}</span><span>${t.score || 0}</span></div>`).join('')}
+      </div>`;
+    return;
+  }
+
+  if(state.phase !== 'question'){ body.innerHTML = ''; return; }
+
+  const opts = state.options || [];
+  const rev = !!state.revealed;
+  const qHtml = `
+    <div class="q-mini">
+      <div class="q-mini-num">Domanda ${state.qIndex + 1} di ${state.total || '?'}</div>
+      <div class="q-mini-text">${esc(state.question)}</div>
+      ${opts.map((o, k) => `<div class="q-mini-opt ${rev && k === state.answer ? 'correct' : ''}"><b>${LETTERS[k]}</b>${esc(o)}</div>`).join('')}
+    </div>`;
+
+  const valid = buzz && buzz.q === state.qIndex;
+  const mine = valid && buzz.id === myId;
+  let status = '', cls = '';
+
+  if(rev){
+    const w = state.winner;
+    if(w && w.team === me.team){ cls = 'good'; status = `<span class="big">Punto alla tua squadra!</span>${w.id === myId ? 'Grande, hai risposto giusto!' : esc(w.name) + ' ha risposto giusto'}`; }
+    else if(w){ status = `<span class="big">${esc(w.name)}</span>punto a ${esc(teamName(w.team))}`; }
+    else { status = 'Risposta rivelata: nessun punto'; }
+    if(amLocked){ cls = cls || 'bad'; status += '<br>(e tu hai già bevuto 🥂)'; }
+  } else if(mine){
+    cls = 'win'; status = `<span class="big">🔔 Hai prenotato!</span>Rispondi ad alta voce!`;
+  } else if(amLocked){
+    cls = 'bad'; status = `<span class="big">❌ Sbagliato!</span>Bevi 🥂 e aspetta la prossima domanda`;
+  } else if(valid){
+    status = `<span class="big">${esc(buzz.name)}</span>ha prenotato (${esc(teamName(buzz.team))})`;
+  } else {
+    status = 'Buzzer aperto: premi per primo!';
+  }
+
+  const enabled = canBuzz() && !buzzing;
+  body.innerHTML = `
+    ${qHtml}
+    <button class="buzz-btn ${enabled ? 'pulse' : ''}" id="buzzBtn" ${enabled ? '' : 'disabled'}>BUZZ</button>
+    <div class="status ${cls}">${status}</div>`;
+  // pointerdown: reagisce subito al tocco, senza attendere il rilascio
+  document.getElementById('buzzBtn').addEventListener('pointerdown', e => { e.preventDefault(); doBuzz(); });
+}
+
+let toastT;
+function showToast(msg){
+  const t = document.getElementById('toast');
+  t.textContent = msg; t.classList.add('show');
+  clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove('show'), 2400);
+}
+
+document.getElementById('nameInput').value = me.name;
+document.getElementById('nameInput').addEventListener('keydown', e => { if(e.key === 'Enter') join(); });
+</script>
+</body>
+</html>

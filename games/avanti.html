@@ -5,11 +5,8 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>🎤 Avanti Magistrale — Rana Laurea</title>
 <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,700;1,400&family=Special+Elite&family=Courier+Prime:wght@400;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="shared/style.css">
 <style>
-:root {
-  --cream:#F5F0E8; --brown:#3D2B1F; --gold:#C9973A; --gold-light:#E8C97A;
-  --red:#8B2020; --dark:#0D0A07; --green:#2D5A3D; --paper:#E8E0CC; --paper2:#DED5BC;
-}
 *{margin:0;padding:0;box-sizing:border-box;}
 
 body {
@@ -31,18 +28,6 @@ body::before {
 }
 
 /* HEADER */
-.game-header {
-  background:rgba(0,0,0,.65); border-bottom:2px solid var(--gold);
-  padding:14px 24px; display:flex; align-items:center; gap:16px;
-  position:sticky; top:0; z-index:100; backdrop-filter:blur(8px);
-}
-.back-btn {
-  font-family:'Special Elite',cursive; font-size:11px; letter-spacing:2px;
-  padding:7px 16px; border:1.5px solid var(--gold); background:transparent;
-  color:var(--gold); cursor:pointer; text-decoration:none; text-transform:uppercase;
-  transition:all .2s; white-space:nowrap;
-}
-.back-btn:hover{background:var(--gold);color:var(--brown);}
 .hcenter{flex:1;text-align:center;}
 .hnum{font-family:'Special Elite',cursive;font-size:10px;letter-spacing:3px;color:rgba(201,151,58,.45);text-transform:uppercase;}
 .htitle{font-family:'Playfair Display',serif;font-size:20px;font-style:italic;color:var(--gold);}
@@ -53,7 +38,6 @@ body::before {
   padding:36px 20px 56px; position:relative; z-index:1;
 }
 .screen {width:100%;max-width:700px;}
-.hidden{display:none!important;}
 
 /* ══════════ SETUP ══════════ */
 .setup-box {
@@ -257,15 +241,6 @@ body::before {
 .result-btn.outline:hover{background:rgba(201,151,58,.1);}
 
 /* ══════════ TOAST ══════════ */
-.toast{
-  position:fixed; bottom:28px; left:50%; transform:translateX(-50%) translateY(80px);
-  background:var(--brown); border:1.5px solid var(--gold);
-  color:var(--gold); font-family:'Special Elite',cursive;
-  font-size:12px; letter-spacing:2px; padding:12px 28px;
-  text-transform:uppercase; z-index:600; white-space:nowrap;
-  transition:transform .35s cubic-bezier(.16,1,.3,1),opacity .35s; opacity:0;
-}
-.toast.show{transform:translateX(-50%) translateY(0);opacity:1;}
 
 /* ══════════ CONFETTI ══════════ */
 .cp{position:fixed;pointer-events:none;z-index:999;animation:cpFall linear forwards;border-radius:2px;}
@@ -385,6 +360,7 @@ body::before {
 
 <div class="toast" id="toast"></div>
 
+<script src="shared/common.js"></script>
 <script>
 /* ══════════════════════
    DOMANDE
@@ -458,6 +434,7 @@ function startTimer(){
     timeLeft--;
     updateTimerDisplay();
     if(timeLeft<=0){ clearInterval(timerInterval); endGame(false); }
+    else if(timeLeft<=5) Sfx.play('tick');
   }, 1000);
 }
 
@@ -516,6 +493,7 @@ function choose(chosen){
   if(chosen !== q.ok){
     // Ha dato la risposta SBAGLIATA — bravo, vai avanti!
     btns[chosen].classList.add('wrong');   // verde = giusto per il gioco
+    Sfx.play('pop');
     currentIdx++;
     streak++;
     if(streak>bestStreak){ bestStreak=streak; document.getElementById('bestStreakVal').textContent=bestStreak; }
@@ -525,6 +503,7 @@ function choose(chosen){
   } else {
     // Ha dato la risposta GIUSTA — sbagliato! Bevi e ricomincia
     btns[chosen].classList.add('correct'); // rosso = sbagliato per il gioco
+    Sfx.play('buzz'); Frog.oops('Risposta giusta = sbagliata!');
     const earnedShots = Math.max(1, Math.floor(streak/3)+1);
     shots += earnedShots;
     document.getElementById('shotsVal').textContent = shots;
@@ -578,6 +557,8 @@ function endGame(win){
   const title = document.getElementById('resultTitle');
   const body  = document.getElementById('resultBody');
   const shotsEl = document.getElementById('resultShots');
+  Serata.add(playerName, { shots: win ? 3 : shots, points: bestStreak }, 'Avanti Magistrale');
+  Sfx.play(win ? 'jackpot' : 'timeup');
 
   if(win){
     icon.textContent='🏆';
@@ -612,7 +593,6 @@ function restartSame(){
 /* ══════════════════════
    UTILS
 ══════════════════════ */
-function esc(s){ return String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
 let toastT;
 function showToast(msg){
   const t=document.getElementById('toast');

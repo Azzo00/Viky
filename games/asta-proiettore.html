@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>🏦 Asta Alcolica — Proiettore</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,700;1,400&family=Special+Elite&family=Courier+Prime:wght@400;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="shared/style.css">
+<style>
+*{margin:0;padding:0;box-sizing:border-box;}
+body{background:radial-gradient(ellipse at center,#1f150d 0%,var(--dark) 70%);color:var(--cream);font-family:'Courier Prime',monospace;min-height:100vh;overflow:hidden;}
+.stage{min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:4vh 5vw;text-align:center;}
+.eyebrow{font-family:'Special Elite',cursive;font-size:clamp(12px,1.4vw,18px);letter-spacing:6px;color:rgba(201,151,58,.6);text-transform:uppercase;margin-bottom:2vh;}
+.big-title{font-family:'Playfair Display',serif;font-style:italic;font-size:clamp(40px,7vw,110px);color:var(--gold);line-height:1;margin-bottom:3vh;}
+.lot-name{font-family:'Playfair Display',serif;font-size:clamp(34px,5vw,80px);color:var(--gold-light);line-height:1.05;margin-bottom:2vh;}
+.lot-desc{font-size:clamp(16px,1.8vw,26px);color:rgba(232,224,204,.85);max-width:1100px;line-height:1.5;margin-bottom:4vh;}
+.chips{display:flex;flex-wrap:wrap;gap:12px;justify-content:center;max-width:1200px;}
+.chip{font-family:'Special Elite',cursive;font-size:clamp(14px,1.5vw,22px);padding:10px 18px;border:2px solid rgba(201,151,58,.35);color:rgba(232,224,204,.55);transition:all .3s;}
+.chip.done{border-color:var(--gold);color:var(--gold);background:rgba(201,151,58,.12);}
+.counter{font-family:'Special Elite',cursive;letter-spacing:3px;color:rgba(201,151,58,.7);margin-top:3vh;font-size:clamp(14px,1.4vw,20px);text-transform:uppercase;}
+.hammer{font-size:clamp(70px,10vw,150px);display:inline-block;animation:hammer .7s cubic-bezier(.3,1.6,.6,1) both;transform-origin:80% 80%;}
+@keyframes hammer{0%{transform:rotate(-70deg) scale(.6);opacity:0}60%{transform:rotate(12deg) scale(1.1);opacity:1}100%{transform:rotate(0) scale(1)}}
+.losers{display:flex;gap:28px;flex-wrap:wrap;justify-content:center;margin-top:2vh;}
+.loser{border:3px solid var(--gold);background:rgba(0,0,0,.35);padding:22px 34px;min-width:260px;animation:pop .5s ease both;}
+@keyframes pop{from{transform:scale(.7);opacity:0}to{transform:none;opacity:1}}
+.loser-name{font-family:'Playfair Display',serif;font-size:clamp(30px,4vw,60px);color:var(--cream);}
+.loser-bid{font-family:'Special Elite',cursive;color:var(--gold);letter-spacing:2px;margin:6px 0 12px;font-size:clamp(14px,1.4vw,20px);}
+.verdict{font-family:'Special Elite',cursive;font-size:clamp(18px,2vw,30px);letter-spacing:2px;text-transform:uppercase;}
+.verdict.pending{color:rgba(232,224,204,.5);}
+.verdict.pass{color:#6fcf8f;}
+.verdict.fail{color:#ff6b6b;}
+.board{width:min(760px,90vw);margin-top:2vh;}
+.board-row{display:flex;justify-content:space-between;font-size:clamp(18px,2vw,30px);padding:10px 6px;border-bottom:1px dashed rgba(201,151,58,.25);}
+.board-row:first-child{color:var(--gold-light);font-weight:700;}
+.join-hint{font-family:'Special Elite',cursive;letter-spacing:3px;color:rgba(232,224,204,.7);margin-top:2vh;font-size:clamp(13px,1.3vw,18px);text-transform:uppercase;}
+.qr-card{width:230px;}
+.qr-card .qr{width:210px;height:210px;}
+</style>
+</head>
+<body>
+<div class="stage" id="stage"></div>
+
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
+<script src="shared/firebase.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.min.js"></script>
+<script src="shared/common.js"></script>
+<script>
+/* Schermo da proiettore: legge soltanto da Firebase, non scrive nulla. */
+const ROOT = 'asta';
+let state = null, players = {}, bids = {}, verdicts = {};
+let lastPhase = null, lastVerdicts = {};
+
+db.ref(`${ROOT}/state`).on('value', s => { state = s.val(); render(); });
+db.ref(`${ROOT}/players`).on('value', s => { players = s.val() || {}; render(); });
+db.ref(`${ROOT}/bids`).on('value', s => { bids = s.val() || {}; render(); });
+db.ref(`${ROOT}/verdicts`).on('value', s => {
+  verdicts = s.val() || {};
+  Object.keys(verdicts).forEach(id => {
+    if(lastVerdicts[id] !== verdicts[id]){
+      if(verdicts[id] === 'fail'){ Sfx.play('lose'); Frog.oops('Bevi!'); }
+      if(verdicts[id] === 'pass'){ Sfx.play('win'); Frog.cheer('Salvo!'); }
+    }
+  });
+  lastVerdicts = { ...verdicts };
+  render();
+});
+
+function render(){
+  const el = document.getElementById('stage');
+  const phase = state && state.phase;
+  if(phase !== lastPhase){
+    if(phase === 'revealed') Sfx.play('hammer');
+    if(phase === 'bidding') Sfx.play('pop');
+    lastPhase = phase;
+  }
+
+  if(!phase || phase === 'idle'){
+    const names = Object.values(players).map(p => `<span class="chip done">${esc(p.name)}</span>`).join('');
+    el.innerHTML = `
+      <div class="eyebrow">✦ Laurea di Rana ✦</div>
+      <div class="big-title">🏦 Asta Alcolica</div>
+      <div class="qr-grid"><div class="qr-card"><div class="qr" id="qrJoin"></div><div class="qr-lbl">Inquadra e punta</div></div></div>
+      <div class="join-hint">${Object.keys(players).length} giocatori pronti</div>
+      <div class="chips" style="margin-top:2vh">${names}</div>`;
+    QR.render(document.getElementById('qrJoin'), QR.url('asta-giocatori.html'));
+    return;
+  }
+
+  if(phase === 'bidding'){
+    const ids = Object.keys(players);
+    const done = ids.filter(id => bids[id] !== undefined).length;
+    el.innerHTML = `
+      <div class="eyebrow">Lotto ${String((state.lotIndex||0)+1).padStart(2,'0')} — puntate aperte</div>
+      <div class="lot-name">${esc(state.lotName)}</div>
+      <div class="lot-desc">${esc(state.lotDesc)}</div>
+      <div class="chips">${ids.map(id => `<span class="chip ${bids[id]!==undefined?'done':''}">${bids[id]!==undefined?'✓':'⏳'} ${esc(players[id].name)}</span>`).join('')}</div>
+      <div class="counter">${done} / ${ids.length} hanno puntato</div>`;
+    return;
+  }
+
+  if(phase === 'revealed'){
+    const losers = state.lowestBidders || [];
+    el.innerHTML = `
+      <div class="hammer">🔨</div>
+      <div class="eyebrow" style="margin-top:2vh">${esc(state.lotName)} — ha puntato meno</div>
+      <div class="losers">${losers.map(l => {
+        const v = verdicts[l.id];
+        const cls = v==='pass' ? 'pass' : v==='fail' ? 'fail' : 'pending';
+        const txt = v==='pass' ? '✅ Prova superata' : v==='fail' ? '🥂 Beve!' : '⏳ Victoria giudica…';
+        return `<div class="loser"><div class="loser-name">${esc(l.name)}</div><div class="loser-bid">puntata: 🪙 ${l.bid}</div><div class="verdict ${cls}">${txt}</div></div>`;
+      }).join('')}</div>`;
+    return;
+  }
+
+  if(phase === 'ended'){
+    const sorted = Object.values(players).sort((a,b) => b.tokens - a.tokens);
+    el.innerHTML = `
+      <div class="eyebrow">Asta conclusa</div>
+      <div class="big-title">🔨 Token rimasti</div>
+      <div class="board">${sorted.map((p,i) => `<div class="board-row"><span>${i===0?'🏆 ':''}${esc(p.name)}</span><span>🪙 ${p.tokens}</span></div>`).join('')}</div>`;
+  }
+}
+render();
+</script>
+</body>
+</html>

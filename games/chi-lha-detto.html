@@ -1,0 +1,305 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>🗣️ Chi l'ha detto? — Rana Laurea</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,700;1,400&family=Special+Elite&family=Courier+Prime:wght@400;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="shared/style.css">
+<style>
+*{margin:0;padding:0;box-sizing:border-box;}
+body{background:var(--dark);color:var(--cream);font-family:'Courier Prime',monospace;min-height:100vh;display:flex;flex-direction:column;overflow-x:hidden;}
+body::before{content:'';position:fixed;inset:0;z-index:0;pointer-events:none;background:radial-gradient(ellipse at 50% 0%,rgba(201,151,58,.09) 0%,transparent 55%),radial-gradient(ellipse at 80% 100%,rgba(139,32,32,.07) 0%,transparent 55%);}
+
+.hcenter{flex:1;text-align:center;}
+.hnum{font-family:'Special Elite',cursive;font-size:10px;letter-spacing:3px;color:rgba(201,151,58,.45);text-transform:uppercase;}
+.htitle{font-family:'Playfair Display',serif;font-size:20px;font-style:italic;color:var(--gold);}
+
+.main{flex:1;display:flex;align-items:center;justify-content:center;padding:18px 20px 30px;position:relative;z-index:1;}
+.screen{width:100%;max-width:1000px;}
+
+/* INTRO / FINE */
+.setup-box{background:rgba(201,151,58,.04);border:2px solid rgba(201,151,58,.22);padding:48px 40px;text-align:center;max-width:680px;margin:0 auto;animation:fadeUp .5s ease both;}
+@keyframes fadeUp{from{opacity:0;transform:translateY(24px)}to{opacity:1;transform:translateY(0)}}
+.setup-eyebrow{font-family:'Special Elite',cursive;font-size:11px;letter-spacing:5px;color:rgba(201,151,58,.5);text-transform:uppercase;margin-bottom:12px;}
+.setup-title{font-family:'Playfair Display',serif;font-size:clamp(36px,7vw,64px);color:var(--gold);font-style:italic;line-height:1.05;margin-bottom:6px;}
+.setup-sub{font-family:'Special Elite',cursive;font-size:11px;letter-spacing:4px;color:rgba(201,151,58,.45);text-transform:uppercase;margin-bottom:26px;}
+.rules-box{background:rgba(0,0,0,.3);border:1px solid rgba(201,151,58,.2);padding:18px 22px;margin-bottom:28px;text-align:left;}
+.rules-title{font-family:'Special Elite',cursive;font-size:10px;letter-spacing:3px;color:var(--gold);text-transform:uppercase;margin-bottom:10px;}
+.rules-list{list-style:none;}
+.rules-list li{font-size:14px;color:rgba(232,224,204,.78);line-height:1.7;padding:2px 0;}
+.rules-list li::before{content:'◆ ';color:var(--gold);}
+.big-btn{font-family:'Special Elite',cursive;font-size:14px;letter-spacing:4px;padding:16px 44px;background:var(--gold);color:var(--brown);border:none;cursor:pointer;text-transform:uppercase;font-weight:700;box-shadow:6px 6px 0 rgba(201,151,58,.15);transition:all .15s;}
+.big-btn:hover{transform:translate(2px,2px);box-shadow:4px 4px 0 rgba(201,151,58,.15);}
+.big-btn:disabled{opacity:.4;cursor:not-allowed;transform:none;}
+.ghost-btn{font-family:'Special Elite',cursive;font-size:12px;letter-spacing:3px;padding:14px 30px;background:var(--brown);color:var(--cream);border:none;cursor:pointer;text-transform:uppercase;transition:all .2s;box-shadow:4px 4px 0 rgba(0,0,0,.3);}
+.ghost-btn:hover{background:var(--gold);color:var(--brown);}
+.end-emoji{font-size:80px;margin-bottom:14px;animation:floatE 2.6s ease-in-out infinite;}
+@keyframes floatE{0%,100%{transform:translateY(0)}50%{transform:translateY(-12px)}}
+.end-text{font-size:15px;color:rgba(232,224,204,.78);line-height:1.7;margin-bottom:28px;}
+
+/* GIOCO */
+.top-bar{display:flex;justify-content:space-between;align-items:flex-end;margin-bottom:16px;gap:12px;}
+.prog-lbl{font-family:'Special Elite',cursive;font-size:10px;letter-spacing:3px;color:rgba(201,151,58,.45);text-transform:uppercase;}
+.prog-num{font-family:'Playfair Display',serif;font-size:26px;font-style:italic;color:var(--gold-light);}
+.prog-track{flex:1;height:6px;background:rgba(201,151,58,.12);margin:0 18px 10px;position:relative;}
+.prog-fill{position:absolute;left:0;top:0;bottom:0;background:var(--gold);transition:width .4s ease;}
+
+.quote-card{background:var(--paper);border:3px solid var(--brown);padding:36px 40px 24px;box-shadow:10px 10px 0 var(--gold);text-align:center;position:relative;margin-bottom:22px;animation:cardIn .45s cubic-bezier(.16,1,.3,1) both;}
+@keyframes cardIn{from{opacity:0;transform:scale(.94) translateY(14px)}to{opacity:1;transform:none}}
+.quote-card::before{content:'🗣️';position:absolute;top:-22px;left:50%;transform:translateX(-50%);font-size:32px;background:var(--dark);padding:0 8px;}
+.quote-mark{font-family:'Playfair Display',serif;font-size:90px;line-height:.4;color:rgba(139,32,32,.35);display:block;height:30px;}
+.quote-text{font-family:'Playfair Display',serif;font-size:clamp(22px,3.4vw,38px);font-style:italic;color:var(--brown);line-height:1.35;}
+.quote-foot{font-family:'Special Elite',cursive;font-size:10px;letter-spacing:3px;color:rgba(61,43,31,.45);text-transform:uppercase;margin-top:18px;}
+
+.opts{display:grid;grid-template-columns:repeat(5,1fr);gap:12px;margin-bottom:18px;}
+.opt{border:2px solid rgba(201,151,58,.28);background:rgba(201,151,58,.05);padding:12px 8px;text-align:center;transition:all .35s;}
+.opt-emoji{font-size:30px;display:block;margin-bottom:6px;}
+.opt-name{font-family:'Playfair Display',serif;font-size:clamp(14px,1.6vw,19px);font-style:italic;color:var(--cream);line-height:1.2;}
+.opt.dim{opacity:.22;filter:grayscale(1);}
+.opt.correct{border-color:var(--gold);background:var(--green);transform:scale(1.07);box-shadow:0 0 28px rgba(201,151,58,.45);}
+.opt.correct .opt-name{color:#fff;}
+
+.reveal-box{background:rgba(0,0,0,.4);border:1.5px solid rgba(201,151,58,.35);padding:12px 22px;text-align:center;margin-bottom:16px;animation:cardIn .4s cubic-bezier(.16,1,.3,1) both;}
+.reveal-who{font-family:'Playfair Display',serif;font-size:clamp(20px,2.6vw,28px);font-style:italic;color:var(--gold);margin-bottom:6px;}
+.reveal-comment{font-size:15px;color:rgba(232,224,204,.82);line-height:1.6;}
+.reveal-drink{font-family:'Special Elite',cursive;font-size:11px;letter-spacing:3px;color:#e06a6a;text-transform:uppercase;margin-top:10px;}
+
+.actions{display:flex;justify-content:center;gap:14px;flex-wrap:wrap;}
+.hint{font-family:'Special Elite',cursive;font-size:9px;letter-spacing:2px;color:rgba(201,151,58,.35);text-transform:uppercase;text-align:center;margin-top:10px;}
+
+@media(max-width:820px){
+  .opts{grid-template-columns:repeat(3,1fr);}
+  .quote-card{padding:36px 22px 26px;}
+}
+@media(max-width:480px){
+  .opts{grid-template-columns:repeat(2,1fr);}
+  .setup-box{padding:32px 18px;}
+  .prog-track{display:none;}
+}
+</style>
+</head>
+<body>
+
+<header class="game-header">
+  <a class="back-btn" href="../index.html">← Torna</a>
+  <div class="hcenter">
+    <div class="hnum">Extra</div>
+    <div class="htitle">Chi l'ha detto?</div>
+  </div>
+  <div style="width:80px"></div>
+</header>
+
+<main class="main">
+
+  <!-- INTRO -->
+  <div class="screen" id="introScreen">
+    <div class="setup-box">
+      <div class="setup-eyebrow">✦ &nbsp; Indovina l'autore &nbsp; ✦</div>
+      <div class="setup-title">Chi l'ha<br><em style="color:var(--red)">detto?</em></div>
+      <div class="setup-sub">Edizione Laurea di Rana</div>
+      <div class="rules-box">
+        <div class="rules-title">Regole</div>
+        <ul class="rules-list">
+          <li>Compare una frase: chi l'ha detta?</li>
+          <li>Tutti rispondono ad alta voce, prima della rivelazione.</li>
+          <li>Il conduttore preme <b>Rivela</b>: chi ha sbagliato beve.</li>
+          <li>Chi risponde "Victoria" a tutto, beve doppio.</li>
+        </ul>
+      </div>
+      <button class="big-btn" onclick="startGame()">✦ Inizia ✦</button>
+    </div>
+  </div>
+
+  <!-- GIOCO -->
+  <div class="screen hidden" id="gameScreen">
+    <div class="top-bar">
+      <div>
+        <div class="prog-lbl">Citazione</div>
+        <div class="prog-num" id="progNum">1 / 20</div>
+      </div>
+      <div class="prog-track"><div class="prog-fill" id="progFill"></div></div>
+      <div style="text-align:right">
+        <div class="prog-lbl">Chi sbaglia</div>
+        <div class="prog-num">beve 🥂</div>
+      </div>
+    </div>
+
+    <div id="quoteWrap"></div>
+    <div class="opts" id="opts"></div>
+    <div id="revealWrap"></div>
+
+    <div class="actions">
+      <button class="big-btn" id="revealBtn" onclick="reveal()">🔍 Rivela</button>
+      <button class="big-btn hidden" id="nextBtn" onclick="next()">Prossima →</button>
+    </div>
+    <div class="hint">Spazio / Invio = Rivela e Prossima</div>
+  </div>
+
+  <!-- FINE -->
+  <div class="screen hidden" id="endScreen">
+    <div class="setup-box">
+      <div class="end-emoji">🎓</div>
+      <div class="setup-title" style="font-size:clamp(30px,5vw,48px)">Fine delle citazioni!</div>
+      <div class="setup-sub" id="endSub">—</div>
+      <div class="end-text">Chi ha indovinato di più si merita un brindisi.<br>Chi ha sbagliato tutto… tipo, ha già bevuto abbastanza.</div>
+      <button class="big-btn" onclick="startGame()">↺ Ricomincia</button>
+    </div>
+  </div>
+
+</main>
+
+<script src="shared/common.js"></script>
+<script>
+/* ══════════════════════════════════════════════════════════════
+   OPZIONI (chi può averlo detto) — modificabili
+   ══════════════════════════════════════════════════════════════ */
+const OPTIONS = {
+  victoria:  { name:'Victoria',             emoji:'🐸' },
+  prof:      { name:'Un professore',        emoji:'👨‍🏫' },
+  kotler:    { name:'Philip Kotler',        emoji:'📈' },
+  fidanzato: { name:'Il fidanzato',         emoji:'💘' },
+  amiche:    { name:'Carlotta & Annalisa',  emoji:'🍻' },
+};
+
+/* ══════════════════════════════════════════════════════════════
+   CITAZIONI — modificabili. who = una delle chiavi di OPTIONS.
+   Le frasi sono inventate per la serata (anche quelle "di Kotler").
+   ══════════════════════════════════════════════════════════════ */
+const QUOTES = [
+  { who:'victoria',  text:'Tipo, ho già pianificato tutto fino a marzo… e comunque sono già indietro.',
+    comment:'Pianifica con mesi di anticipo, eppure si sente sempre "già indietro".' },
+  { who:'victoria',  text:'Aspetta: questo è Calibri 11 o 11,5? Si vede che è 11,5.',
+    comment:'Mezzo punto di differenza. Lei lo vede a occhio nudo.' },
+  { who:'victoria',  text:'Scrivo a mano, faccio lo screenshot, lo sistemo, AirDrop e incollo. Cinque ore, ma viene perfetto.',
+    comment:'Il Metodo Airdrop™ in tutta la sua gloria. Una tabella, cinque ore.' },
+  { who:'victoria',  text:'Mi presti i calzini? Ho i piedi congelati. Sì, anche ad agosto.',
+    comment:'I piedi freddi più famosi di Modena e Reggio Emilia.' },
+  { who:'victoria',  text:'Il Pride di Bruxelles è stato, tipo, il giorno migliore della mia vita.',
+    comment:'Erasmus: più feste che biblioteche, e nessun rimpianto.' },
+  { who:'victoria',  text:'Diritto Commerciale non è un esame, è una punizione divina.',
+    comment:'L\'odio per Diritto Commerciale è eterno e incondizionato.' },
+  { who:'victoria',  text:'In casa eravamo in venti, ma tipo… era tutto sotto controllo.',
+    comment:'La casa di Bruxelles: venti coinquilini, zero controllo.' },
+  { who:'victoria',  text:'In enoteca ho imparato una cosa fondamentale: un buon rosso sistema qualsiasi giornata.',
+    comment:'Esperienza professionale certificata sul campo.' },
+  { who:'prof',      text:'Le relazioni si consegnano in Times New Roman 12. Non voglio discussioni.',
+    comment:'Un professore. Per Victoria, una dichiarazione di guerra.' },
+  { who:'prof',      text:'Per l\'appello portate tutto il programma. Anche le note a piè di pagina.',
+    comment:'Detto con una di quelle voci strane che solo i professori hanno.' },
+  { who:'prof',      text:'La società in accomandita semplice è la cosa più bella che studierete quest\'anno.',
+    comment:'Un professore di Diritto Commerciale. Victoria non è d\'accordo.' },
+  { who:'prof',      text:'Questo all\'esame lo chiedo. Forse. Dipende da come mi sveglio.',
+    comment:'Il terrore di ogni studente in una sola frase.' },
+  { who:'kotler',    text:'Il marketing è l\'arte di far sembrare indispensabile ciò che il cliente non sapeva di volere.',
+    comment:'"Kotler", nel senso che suona come lui: frase inventata per la serata.' },
+  { who:'kotler',    text:'Segmentazione, targeting, posizionamento: tutto il resto è decorazione.',
+    comment:'Stile Kotler (frase inventata). Victoria la sa a memoria comunque.' },
+  { who:'kotler',    text:'Un cliente soddisfatto ne porta tre. Uno scontento ne allontana dieci.',
+    comment:'Sapore da manuale di marketing: Kotler (in versione inventata).' },
+  { who:'fidanzato', text:'Patatona, hai di nuovo i piedi gelati? Toglili dalla mia schiena!',
+    comment:'Il fidanzato, vittima numero uno dei piedi freddi.' },
+  { who:'fidanzato', text:'Amore, sono le due di notte. Il font va benissimo.',
+    comment:'Il fidanzato, che ha imparato la differenza tra 11 e 11,5 per sopravvivenza.' },
+  { who:'fidanzato', text:'Cinque ore per una tabella? Patatona, te la faccio io in Excel in dieci minuti.',
+    comment:'Il fidanzato contro il Metodo Airdrop™. Il metodo ha vinto.' },
+  { who:'amiche',    text:'Stasera si studia. Dopo la festa, ovviamente.',
+    comment:'Carlotta & Annalisa, la sezione triestina dell\'Erasmus a Bruxelles.' },
+  { who:'amiche',    text:'A Bruxelles abbiamo visto più locali che biblioteche, e va bene così.',
+    comment:'Carlotta & Annalisa: testimoni oculari di tutto.' },
+  { who:'amiche',    text:'La bora di Trieste è fredda, ma mai quanto i piedi di Rana.',
+    comment:'Carlotta & Annalisa, da Trieste con affetto.' },
+];
+
+/* ── STATO ── */
+let deck = [], pos = 0, revealed = false;
+
+function shuffle(a){
+  a = a.slice();
+  for(let i = a.length - 1; i > 0; i--){ const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; }
+  return a;
+}
+
+function show(id){
+  ['introScreen','gameScreen','endScreen'].forEach(s => document.getElementById(s).classList.toggle('hidden', s !== id));
+}
+
+function startGame(){
+  deck = shuffle(QUOTES);
+  pos = 0;
+  show('gameScreen');
+  Sfx.play('pop');
+  renderQuote();
+}
+
+function renderQuote(){
+  const q = deck[pos];
+  revealed = false;
+  document.getElementById('progNum').textContent = `${pos + 1} / ${deck.length}`;
+  document.getElementById('progFill').style.width = `${(pos / deck.length) * 100}%`;
+  document.getElementById('quoteWrap').innerHTML = `
+    <div class="quote-card">
+      <span class="quote-mark">“</span>
+      <div class="quote-text">${esc(q.text)}</div>
+      <div class="quote-foot">Chi l'ha detto?</div>
+    </div>`;
+  document.getElementById('opts').innerHTML = Object.entries(OPTIONS).map(([k, o]) => `
+    <div class="opt" data-k="${esc(k)}">
+      <span class="opt-emoji">${o.emoji}</span>
+      <div class="opt-name">${esc(o.name)}</div>
+    </div>`).join('');
+  document.getElementById('revealWrap').innerHTML = '';
+  document.getElementById('revealBtn').classList.remove('hidden');
+  document.getElementById('nextBtn').classList.add('hidden');
+}
+
+function reveal(){
+  if(revealed) return;
+  revealed = true;
+  const q = deck[pos];
+  const o = OPTIONS[q.who] || { name: q.who, emoji: '❓' };
+  document.querySelectorAll('.opt').forEach(el => {
+    const ok = el.dataset.k === q.who;
+    el.classList.toggle('correct', ok);
+    el.classList.toggle('dim', !ok);
+  });
+  document.getElementById('revealWrap').innerHTML = `
+    <div class="reveal-box">
+      <div class="reveal-who">${o.emoji} L'ha detto: ${esc(o.name)}</div>
+      <div class="reveal-comment">${esc(q.comment || '')}</div>
+      <div class="reveal-drink">Chi ha sbagliato beve 🥂</div>
+    </div>`;
+  document.getElementById('progFill').style.width = `${((pos + 1) / deck.length) * 100}%`;
+  document.getElementById('revealBtn').classList.add('hidden');
+  const nb = document.getElementById('nextBtn');
+  nb.textContent = pos + 1 < deck.length ? 'Prossima →' : 'Fine 🎓';
+  nb.classList.remove('hidden');
+  Sfx.play('gong');
+  if(q.who === 'victoria') Frog.cheer('Tipo… sono io!');
+  else Frog.oops('Non ero io!');
+}
+
+function next(){
+  if(!revealed) return;
+  pos++;
+  if(pos >= deck.length){
+    document.getElementById('endSub').textContent = `${deck.length} citazioni smascherate`;
+    show('endScreen');
+    Sfx.play('jackpot');
+    Frog.cheer('Brindisi!');
+    return;
+  }
+  Sfx.play('pop');
+  renderQuote();
+}
+
+document.addEventListener('keydown', e => {
+  if(document.getElementById('gameScreen').classList.contains('hidden')) return;
+  if(e.key !== ' ' && e.key !== 'Enter') return;
+  if(e.target && /^(INPUT|TEXTAREA|BUTTON)$/.test(e.target.tagName)) return;
+  e.preventDefault();
+  revealed ? next() : reveal();
+});
+</script>
+</body>
+</html>

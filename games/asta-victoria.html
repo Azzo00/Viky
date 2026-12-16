@@ -5,21 +5,17 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>🐸 Asta Alcolica — Victoria</title>
 <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,700;1,400&family=Special+Elite&family=Courier+Prime:wght@400;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="shared/style.css">
 <style>
-:root{--cream:#F5F0E8;--brown:#3D2B1F;--gold:#C9973A;--gold-light:#E8C97A;--red:#8B2020;--dark:#1A1410;--green:#2D5A3D;--paper:#E8E0CC;}
 *{margin:0;padding:0;box-sizing:border-box;}
 body{background:var(--dark);color:var(--cream);font-family:'Courier Prime',monospace;min-height:100vh;display:flex;flex-direction:column;overflow-x:hidden;}
 body::before{content:'';position:fixed;inset:0;z-index:0;pointer-events:none;background:radial-gradient(ellipse at 20% 20%,rgba(201,151,58,.06) 0%,transparent 55%),radial-gradient(ellipse at 80% 80%,rgba(45,90,61,.05) 0%,transparent 55%);}
 
-.game-header{background:rgba(0,0,0,.4);border-bottom:3px double var(--gold);padding:16px 24px;display:flex;align-items:center;gap:16px;position:sticky;top:0;z-index:100;backdrop-filter:blur(6px);}
-.back-btn{font-family:'Special Elite',cursive;font-size:11px;letter-spacing:2px;padding:7px 16px;border:1.5px solid var(--gold);background:transparent;color:var(--gold);cursor:pointer;text-decoration:none;text-transform:uppercase;transition:all .2s;white-space:nowrap;}
-.back-btn:hover{background:var(--gold);color:var(--brown);}
 .header-center{flex:1;text-align:center;}
 .game-header-title{font-family:'Playfair Display',serif;font-size:20px;font-style:italic;color:var(--gold);}
 
 .main-body{flex:1;display:flex;align-items:center;justify-content:center;padding:32px 20px 56px;position:relative;z-index:1;}
 .screen{width:100%;max-width:520px;text-align:center;}
-.hidden{display:none!important;}
 
 .frog{font-size:64px;animation:floatFrog 3s ease-in-out infinite;margin-bottom:18px;}
 @keyframes floatFrog{0%,100%{transform:translateY(0)}50%{transform:translateY(-14px)}}
@@ -41,7 +37,7 @@ body::before{content:'';position:fixed;inset:0;z-index:0;pointer-events:none;bac
 .judge-btn.fail:hover,.judge-btn.fail.selected{background:var(--red);color:white;}
 </style>
 </head>
-<body>
+<body class="phone">
 
 <header class="game-header">
   <a class="back-btn" href="../index.html">← Torna</a>
@@ -78,22 +74,14 @@ body::before{content:'';position:fixed;inset:0;z-index:0;pointer-events:none;bac
 
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
+<script src="shared/firebase.js"></script>
+<script src="shared/common.js"></script>
 <script>
-const firebaseConfig = {
-  apiKey: "AIzaSyD-6qxY--ANgVXhV8_kz1-ZE05uOcOuUv4",
-  authDomain: "verdetto-rana.firebaseapp.com",
-  databaseURL: "https://verdetto-rana-default-rtdb.europe-west1.firebasedatabase.app",
-  projectId: "verdetto-rana",
-  storageBucket: "verdetto-rana.firebasestorage.app",
-  messagingSenderId: "642373729546",
-  appId: "1:642373729546:web:aff92a32635f77bf6a4ef3"
-};
-firebase.initializeApp(firebaseConfig);
-const db = firebase.database();
 const ROOT = 'asta';
 
 let currentLotIndex = null;
 let currentVerdicts = {};
+Phone.keepAwake();
 
 db.ref(`${ROOT}/state`).on('value', snap => render(snap.val()));
 db.ref(`${ROOT}/verdicts`).on('value', snap => { currentVerdicts = snap.val() || {}; highlightSelections(); });
@@ -106,6 +94,7 @@ function render(state){
   if(state.phase === 'ended'){ showScreen('ended'); return; }
 
   if(state.phase === 'revealed'){
+    if(currentLotIndex !== state.lotIndex) Phone.buzz([150,80,150]);
     currentLotIndex = state.lotIndex;
     showScreen('judging');
     document.getElementById('lotName').textContent = state.lotName;
@@ -147,7 +136,6 @@ function highlightSelections(){
     if(failBtn) failBtn.classList.toggle('selected', currentVerdicts[id] === 'fail');
   });
 }
-function esc(s){ return String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
 </script>
 </body>
 </html>
