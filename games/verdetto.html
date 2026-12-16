@@ -105,7 +105,7 @@ body::before{content:'';position:fixed;inset:0;z-index:0;pointer-events:none;bac
 <header class="game-header">
   <a class="back-btn" href="../index.html">← Torna</a>
   <div class="hcenter">
-    <div class="hnum">Gioco XI di XI</div>
+    <div class="hnum">Gioco IX di IX</div>
     <div class="htitle">Verdetto della Giuria</div>
   </div>
   <div style="width:80px"></div>
@@ -125,8 +125,8 @@ body::before{content:'';position:fixed;inset:0;z-index:0;pointer-events:none;bac
           <li>Viene mostrata una sentenza su Victoria</li>
           <li>I giocatori votano <strong>VERO</strong> o <strong>FALSO</strong> dal proprio telefono</li>
           <li>Victoria conferma la verità dalla sua pagina dedicata</li>
-          <li>Chi è in <strong>minoranza</strong> beve</li>
-          <li>Se è parità → tutti bevono 1 shot</li>
+          <li>Chi vota <strong>diversamente da Victoria</strong> beve 1 shot</li>
+          <li>Se indovinano tutti → nessuno beve 🎉</li>
         </ul>
       </div>
       <div class="share-box">
@@ -283,6 +283,7 @@ function pushRound(){
   document.getElementById('sNum').textContent=`N° ${String(sentenceIdx+1).padStart(3,'0')}`;
   document.getElementById('sText').textContent=`"${shuffled[sentenceIdx]}"`;
   document.getElementById('scoreInfo').textContent=`Shot totali: ${totalShots}`;
+  document.getElementById('nextBtn').onclick = nextSentence;
 
   db.ref(`${ROOT}/votes`).set(null);
   db.ref(`${ROOT}/state`).set({
@@ -305,23 +306,21 @@ function revealVerdict(){
   document.getElementById('rSentenceCount').textContent=`${sentenceIdx+1} / ${shuffled.length}`;
   document.getElementById('rSentence').textContent=`"${shuffled[sentenceIdx]}"`;
 
-  const minority = victoriaAnswer==='vero' ? falso : vero;
-  const majority = victoriaAnswer==='vero' ? vero : falso;
-  const isParity = vero===falso;
+  // Beve chi ha votato diversamente dalla risposta di Victoria: 1 shot a testa
+  const wrong = victoriaAnswer==='vero' ? falso : vero;
+  const right = victoriaAnswer==='vero' ? vero : falso;
+  const shots = wrong;
+  totalShots += shots;
 
-  let shots=0, resultHTML='';
-
-  if(isParity){
-    shots = Math.max(1, Math.round((vero+falso)/2));
-    totalShots+=shots;
+  let resultHTML;
+  if(wrong===0){
     resultHTML=`
-      <div class="rr-title" style="color:var(--gold)">⚖️ Parità!</div>
-      <div class="rr-shots">${shots} 🥂 tutti</div>
-      <div class="rr-detail">Parità esatta — tutti bevono ${shots} shot.<br>Victoria aveva detto: <strong>${victoriaAnswer.toUpperCase()}</strong></div>
+      <div class="rr-title" style="color:var(--gold)">🎉 Tutti hanno indovinato!</div>
+      <div class="rr-shots">0 🥂</div>
+      <div class="rr-detail">Victoria ha confermato: <strong>${victoriaAnswer.toUpperCase()}</strong><br>Nessuno beve questo giro.</div>
     `;
+    launchConfetti(50);
   } else {
-    shots=minority;
-    totalShots+=shots;
     const loserSide=victoriaAnswer==='vero'?'FALSO':'VERO';
     resultHTML=`
       <div class="rr-title" style="color:${loserSide==='FALSO'?'var(--red)':'var(--green)'}">
@@ -330,10 +329,9 @@ function revealVerdict(){
       <div class="rr-shots">${shots} 🥂</div>
       <div class="rr-detail">
         Victoria ha confermato: <strong>${victoriaAnswer.toUpperCase()}</strong><br>
-        ${majority} vs ${minority} — la minoranza (${minority} persone) beve ${shots} shot.
+        ${right} hanno indovinato, ${wrong} hanno sbagliato — 1 shot a testa.
       </div>
     `;
-    if(minority===0) launchConfetti(50);
   }
 
   document.getElementById('roundResult').innerHTML=resultHTML;

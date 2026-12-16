@@ -127,7 +127,7 @@ body::before{content:'';position:fixed;inset:0;z-index:0;pointer-events:none;bac
 <header class="game-header">
   <a class="back-btn" href="../index.html">← Torna</a>
   <div class="hcenter">
-    <div class="hnum">Gioco IX di XI — Schermo Conduttore</div>
+    <div class="hnum">Gioco VII di IX — Schermo Conduttore</div>
     <div class="htitle">🃏 Taboo — Edizione Rana</div>
   </div>
   <div style="width:80px"></div>
@@ -268,7 +268,7 @@ const CARDS = [
   { word:'Carlotta',     forbidden:['amica','Trieste','nome','Erasmus','ragazza'] },
   { word:'Economia',     forbidden:['soldi','mercato','corso','università','finanza'] },
   { word:'Tesi',         forbidden:['laurea','scrivere','argomento','università','finale'] },
-  { word:'Oracolo',      forbidden:['prevedere','futuro','magico','sfera','risposta'] },
+  { word:'Calibri',      forbidden:['font','Word','carattere','scrivere','Microsoft'] },
   { word:'Asta',         forbidden:['vendita','offerta','prezzo','gara','comprare'] },
   { word:'Roulette',     forbidden:['casino','girare','scommessa','shot','fortuna'] },
   { word:'Lezione',      forbidden:['università','professore','studiare','aula','ascoltare'] },
@@ -342,6 +342,7 @@ function startGame(){
   totalSec = Math.max(10, parseInt(document.getElementById('secInput').value)||45);
   shuffled = CARDS.slice().sort(()=>Math.random()-.5);
   cardIdx=0; pts=0; shots=0; skips=0; taboos=0;
+  ['pts','shots','taboos','skips'].forEach(id => document.getElementById(id).textContent = 0);
   document.getElementById('setupScreen').classList.add('hidden');
   document.getElementById('gameScreen').classList.remove('hidden');
   showCard();
@@ -372,10 +373,11 @@ function startTimer(){
     pushToProjector(shuffled[cardIdx]);
     if(timeLeft <= 0){
       clearInterval(timerInterval);
+      advancing=true; setTimeout(()=>{ advancing=false; }, 700);
       shots++;
       document.getElementById('shots').textContent = shots;
       showToast('Tempo scaduto! +1 shot 🥂');
-      setTimeout(()=>{ nextCard(); startTimer(); }, 600);
+      setTimeout(nextCard, 600);
     }
   }, 1000);
 }
@@ -388,9 +390,18 @@ function updateTimer(){
   document.getElementById('timerNum').classList.toggle('urgent', timeLeft<=10);
 }
 
-function nextCard(){ cardIdx++; showCard(); }
+function nextCard(){
+  cardIdx++;
+  if(cardIdx >= shuffled.length){ endGame(); return; }
+  showCard();
+  startTimer();
+}
 
+let advancing=false;
 function cardResult(type){
+  if(advancing) return;
+  advancing=true;
+  setTimeout(()=>{ advancing=false; }, 400);
   clearInterval(timerInterval);
   if(type==='ok'){
     pts++;
@@ -407,7 +418,7 @@ function cardResult(type){
     document.getElementById('skips').textContent = skips;
     showToast('↷ Saltata');
   }
-  setTimeout(()=>{ nextCard(); startTimer(); }, 350);
+  setTimeout(nextCard, 350);
 }
 
 function endGame(){

@@ -190,7 +190,7 @@ body::before {
 <header class="game-header">
   <a class="back-btn" href="../index.html">← Torna</a>
   <div class="header-center">
-    <div class="game-header-num">Gioco VI di VII — Schermo Conduttore</div>
+    <div class="game-header-num">Gioco IV di IX — Schermo Conduttore</div>
     <div class="game-header-title">Asta Alcolica</div>
   </div>
   <div style="width:80px"></div>
@@ -341,6 +341,10 @@ function startGame(){
   cur = 0;
   lotHistory = [];
   db.ref(`${ROOT}/config`).set({ tokenStart });
+  // Riporta ai token iniziali chi era già registrato da una partita precedente
+  const reset = {};
+  Object.keys(players).forEach(id => { reset[`players/${id}/tokens`] = tokenStart; });
+  if(Object.keys(reset).length) db.ref(ROOT).update(reset);
   document.getElementById('setupScreen').classList.add('hidden');
   document.getElementById('gameScreen').classList.remove('hidden');
   pushRound();
@@ -351,6 +355,7 @@ function pushRound(){
   document.getElementById('resultPanel').classList.add('hidden');
   document.getElementById('lotPanel').classList.remove('hidden');
   document.getElementById('nextBtn').disabled = true;
+  document.getElementById('skipBtn').classList.remove('hidden');
 
   document.getElementById('progressCount').textContent = `${cur+1} / ${items.length}`;
   document.getElementById('progressFill').style.width = `${(cur/items.length)*100}%`;
@@ -377,7 +382,7 @@ function renderBidStatus(){
   }
   box.innerHTML = ids.map(id => {
     const done = bids[id] !== undefined;
-    return `<span class="player-chip ${done?'done':''}">${done?'✓':'⏳'} ${players[id].name}</span>`;
+    return `<span class="player-chip ${done?'done':''}">${done?'✓':'⏳'} ${esc(players[id].name)}</span>`;
   }).join('');
 }
 
@@ -392,6 +397,7 @@ function revealRound(){
 
   const updates = {};
   ids.forEach(id => {
+    if(!players[id]) return; // giocatore non più registrato: niente nodo orfano
     const currentTokens = (players[id] || {}).tokens ?? 0;
     updates[`players/${id}/tokens`] = Math.max(0, currentTokens - bids[id]);
   });
@@ -402,6 +408,7 @@ function revealRound(){
 
   lotHistory.push({ name: items[cur].name, lowestBidders, skipped:false });
 
+  document.getElementById('skipBtn').classList.add('hidden');
   document.getElementById('lotPanel').classList.add('hidden');
   document.getElementById('resultPanel').classList.remove('hidden');
   renderLoserList(lowestBidders);
@@ -412,7 +419,7 @@ function renderLoserList(lowestBidders){
   el.innerHTML = lowestBidders.map(l => `
     <div class="loser-row" data-id="${l.id}">
       <div>
-        <div class="loser-name">${l.name}</div>
+        <div class="loser-name">${esc(l.name)}</div>
         <div class="loser-bid">puntata: 🪙 ${l.bid}</div>
       </div>
       <div class="loser-verdict pending" id="verdict-${l.id}">⏳ in attesa di Victoria</div>
@@ -455,14 +462,14 @@ function endGame(){
   list.innerHTML = lotHistory.map((h,i) => `
     <div class="summary-item">
       <div class="summary-name">${String(i+1).padStart(2,'0')}. ${h.name}</div>
-      <div class="summary-detail">${h.skipped ? '— saltato —' : h.lowestBidders.map(l=>`${l.name} (🪙 ${l.bid})`).join(', ')}</div>
+      <div class="summary-detail">${h.skipped ? '— saltato —' : h.lowestBidders.map(l=>`${esc(l.name)} (🪙 ${l.bid})`).join(', ')}</div>
     </div>
   `).join('');
 
   const lb = document.getElementById('leaderboardList');
   const sorted = Object.values(players).sort((a,b) => b.tokens - a.tokens);
   lb.innerHTML = sorted.map(p => `
-    <div class="lb-row"><span>${p.name}</span><span class="lb-tokens">🪙 ${p.tokens}</span></div>
+    <div class="lb-row"><span>${esc(p.name)}</span><span class="lb-tokens">🪙 ${p.tokens}</span></div>
   `).join('') || '<div class="empty-note">Nessun giocatore registrato</div>';
 }
 
@@ -492,6 +499,8 @@ function addLot() {
 document.getElementById('modalOverlay').addEventListener('click', e => { if (e.target === e.currentTarget) closeModal(); });
 
 /* ── TOAST ── */
+function esc(s){ return String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
+
 let toastTimer;
 function showToast(msg) {
   const t = document.getElementById('toast');

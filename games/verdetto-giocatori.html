@@ -128,6 +128,8 @@ let currentIndex = null;
 let myVote = null;
 
 db.ref(`${ROOT}/state`).on('value', snap => render(snap.val()));
+// Ripristina il proprio voto se la pagina viene ricaricata durante il turno
+db.ref(`${ROOT}/votes/${myId}`).on('value', snap => { myVote = snap.val(); highlightVote(); });
 
 function render(state){
   if(!state || !state.phase || state.phase==='idle'){ showScreen('waiting'); return; }
@@ -135,7 +137,6 @@ function render(state){
 
   if(state.index !== currentIndex){
     currentIndex = state.index;
-    myVote = null;
   }
 
   if(state.phase==='voting'){

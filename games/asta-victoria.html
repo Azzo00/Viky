@@ -124,7 +124,7 @@ function renderJudgeList(lowestBidders){
   const el = document.getElementById('judgeList');
   el.innerHTML = lowestBidders.map(l => `
     <div class="judge-row">
-      <div class="judge-name">${l.name}</div>
+      <div class="judge-name">${esc(l.name)}</div>
       <div class="judge-bid">Ha puntato 🪙 ${l.bid}</div>
       <div class="judge-btns">
         <button class="judge-btn pass" id="pass-${l.id}" onclick="judge('${l.id}','pass')">✅ Supera la prova</button>
@@ -147,6 +147,7 @@ function highlightSelections(){
     if(failBtn) failBtn.classList.toggle('selected', currentVerdicts[id] === 'fail');
   });
 }
+function esc(s){ return String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
 </script>
 </body>
 </html>

@@ -108,7 +108,7 @@ body::before{content:'';position:fixed;inset:0;z-index:0;pointer-events:none;bac
 <header class="game-header">
   <a class="back-btn" href="../index.html">← Torna</a>
   <div class="hcenter">
-    <div class="hnum">Gioco X di XI</div>
+    <div class="hnum">Gioco VIII di IX</div>
     <div class="htitle">Dado delle Conseguenze</div>
   </div>
   <div style="width:80px"></div>
@@ -169,7 +169,7 @@ const CONSEQUENCES = [
   { shots:1, emoji:'🥂', cat:'Mild', texts:[
     'Bevi 1 shot. Benvenuto alla festa.',
     'Solo 1 shot — considerati fortunato.',
-    '1 shot. L\'Oracolo ha parlato.',
+    '1 shot. Il dado ha parlato.',
     'Bevi 1. Poteva andare peggio.',
   ]},
   // 2 shot
@@ -238,7 +238,7 @@ function startGame(){
 
 function renderPlayers(){
   document.getElementById('playersStrip').innerHTML=
-    players.map((p,i)=>`<div class="player-chip ${i===curPlayer?'active':''}" id="chip${i}">${p}</div>`).join('');
+    players.map((p,i)=>`<div class="player-chip ${i===curPlayer?'active':''}" id="chip${i}">${esc(p)}</div>`).join('');
 }
 
 function updateTurn(){
@@ -311,6 +311,7 @@ function nextPlayer(){
   document.getElementById('dice').style.transform='rotateX(0deg) rotateY(0deg)';
 }
 
+function esc(s){ return String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
 let toastT;
 function showToast(msg){
   const t=document.getElementById('toast');

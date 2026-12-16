@@ -36,7 +36,7 @@
 <body>
 <header class="game-header">
   <a class="back-btn" href="../index.html">← Torna</a>
-  <div><div class="game-header-num">Gioco IV di VII</div><div class="game-header-title">Marketing Internazionale</div></div>
+  <div><div class="game-header-num">Gioco III di IX</div><div class="game-header-title">Marketing Internazionale</div></div>
   <div style="width:80px"></div>
 </header>
 <main class="game-body">
@@ -61,6 +61,7 @@ const Q=[
   {flag:'🛋️',product:'Cuscino Termico Anti-Piedi-Freddi da Letto',question:'Dove si venderebbe di più questo cuscino riscaldante?',opts:['Norvegia','Equatore','Italia','Finlandia'],ok:2,fb:'Italia. Specificamente Modena. Specificamente via Rana.'},
 ];
 let idx=0,sc=0;
+document.getElementById('total').textContent=Q.length;
 function next(){
   if(idx>=Q.length){end();return;}
   const q=Q[idx];

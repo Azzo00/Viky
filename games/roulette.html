@@ -100,7 +100,7 @@ canvas{display:block;border-radius:50%;}
 <header class="game-header">
   <a class="back-btn" href="../index.html">← Torna</a>
   <div class="header-center">
-    <div class="hnum">Gioco VII di VII</div>
+    <div class="hnum">Gioco V di IX</div>
     <div class="htitle">Roulette degli Shot</div>
   </div>
   <div style="width:80px"></div>
@@ -235,7 +235,7 @@ function newRound(){
 ══════════════════════════════ */
 function drawFrame(landedSlot=-1){
   const canvas=document.getElementById('c');
-  if(!canvas)return;
+  if(!canvas || CX===undefined) return; // canvas non ancora inizializzato (prima di startGame)
   const ctx=canvas.getContext('2d');
   const size=canvas.width;
   ctx.clearRect(0,0,size,size);
@@ -555,7 +555,7 @@ function updateHeader(){
 
 function renderPlayers(){
   document.getElementById('playersRow').innerHTML=
-    players.map((p,i)=>`<div class="chip ${i===curPlayer?'active':''}">${p}</div>`).join('');
+    players.map((p,i)=>`<div class="chip ${i===curPlayer?'active':''}">${esc(p)}</div>`).join('');
 }
 
 function clearResult(){
@@ -569,6 +569,7 @@ function clearResult(){
 ══════════════════════════════ */
 function shuffle(a){for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}}
 
+function esc(s){ return String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
 let toastT;
 function showToast(msg){
   const t=document.getElementById('toast');

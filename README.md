@@ -5,65 +5,38 @@ Sito interattivo per la festa di laurea di Victoria "Rana" Rozhko — Economia e
 ## 📁 Struttura del progetto
 
 ```
-rana-laurea/
-├── index.html          ← Pagina principale
+├── index.html                   ← Pagina principale
+├── .github/workflows/deploy.yml ← Pubblicazione automatica su GitHub Pages
 └── games/
-    ├── slot.html       ← 🎰 Slot Machine della Laurea
-    ├── grafici.html    ← 📊 Grafici Assurdi
-    ├── copertina.html  ← 📰 Copertina Vintage
-    ├── paese.html      ← 🌍 Marketing Internazionale (quiz)
-    ├── asta.html       ← 🏦 Asta Alcolica
-    └── roulette.html   ← 🎲 Roulette degli Shot
+    ├── slot.html                ← 🎰 Slot Machine della Laurea
+    ├── grafici.html             ← 📊 Grafici Assurdi
+    ├── paese.html               ← 🌍 Marketing Internazionale (quiz)
+    ├── asta.html                ← 🏦 Asta Alcolica — schermo conduttore
+    │   ├── asta-giocatori.html  ←    pagina per i telefoni dei giocatori
+    │   └── asta-victoria.html   ←    pagina di Victoria (giudica le prove)
+    ├── roulette.html            ← 🎲 Roulette degli Shot
+    ├── avanti.html              ← 🎤 Avanti Magistrale
+    ├── taboo.html               ← 🃏 Taboo — schermo conduttore
+    │   ├── taboo-proiettore.html←    finestra da mandare sul proiettore
+    │   └── media/taboo/         ←    foto/video della galleria
+    ├── dado.html                ← 🎲 Dado delle Conseguenze
+    ├── verdetto.html            ← ⚖️ Verdetto della Giuria — schermo conduttore
+    │   ├── verdetto-giocatori.html ← voto dei giocatori
+    │   └── verdetto-victoria.html  ← risposta di Victoria
+    └── copertina.html           ← 📰 Copertina Vintage (extra, non linkata dalla home)
 ```
+
+Asta e Verdetto si sincronizzano in tempo reale tramite **Firebase Realtime Database**
+(progetto `verdetto-rana`, nodi `asta/` e `verdetto/`). Il conduttore mostra i link
+da condividere con giocatori e Victoria nella schermata iniziale.
 
 ---
 
-## 🚀 Come pubblicarlo su GitHub Pages (gratis)
+## 🚀 Pubblicazione
 
-### 1. Crea un account GitHub
-Vai su [github.com](https://github.com) e registrati se non ce l'hai.
-
-### 2. Crea un nuovo repository
-- Clicca su **"New repository"** (pulsante verde in alto a destra)
-- Nome: `rana-laurea` (o quello che vuoi)
-- Lascialo **Public**
-- **Non** spuntare nulla (niente README, niente .gitignore)
-- Clicca **"Create repository"**
-
-### 3. Carica i file
-Hai due opzioni:
-
-#### Opzione A — Da browser (più semplice)
-1. Nella pagina del repository appena creato, clicca **"uploading an existing file"**
-2. Trascina TUTTI i file nella finestra:
-   - `index.html`
-   - La cartella `games/` con tutti i suoi file HTML dentro
-3. Scrivi un messaggio tipo "Prima versione" e clicca **Commit changes**
-
-#### Opzione B — Da terminale (se hai Git installato)
-```bash
-cd /percorso/della/cartella/rana-laurea
-git init
-git add .
-git commit -m "🐸 Prima versione"
-git branch -M main
-git remote add origin https://github.com/TUO-USERNAME/rana-laurea.git
-git push -u origin main
-```
-
-### 4. Attiva GitHub Pages
-1. Vai nel repository su GitHub
-2. Clicca su **Settings** (in alto, la rotella)
-3. Nel menu a sinistra clicca **Pages**
-4. Sotto "Source" seleziona **"Deploy from a branch"**
-5. Scegli branch: **main**, cartella: **/ (root)**
-6. Clicca **Save**
-
-### 5. Aspetta 1-2 minuti e visita il sito!
-Il link sarà tipo:
-```
-https://TUO-USERNAME.github.io/rana-laurea/
-```
+Ogni push su `main` viene pubblicato automaticamente su GitHub Pages dal workflow
+`.github/workflows/deploy.yml`. In **Settings → Pages** la sorgente deve essere
+impostata su **GitHub Actions**.
 
 ---
 

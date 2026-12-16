@@ -332,6 +332,8 @@ window.updateCard = function(card, timeLeft, totalSec, pts, shots) {
 };
 
 window.showEnd = function(pts, shots) {
+  cardCount = 0;
+  document.getElementById('pjWord').textContent = '—';
   document.getElementById('gameScreen').style.display = 'none';
   document.getElementById('endScreen').style.display  = 'flex';
   document.getElementById('endPts').textContent    = pts;

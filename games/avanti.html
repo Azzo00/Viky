@@ -283,7 +283,7 @@ body::before {
 <header class="game-header">
   <a class="back-btn" href="../index.html">← Torna</a>
   <div class="hcenter">
-    <div class="hnum">Gioco VIII di VIII</div>
+    <div class="hnum">Gioco VI di IX</div>
     <div class="htitle">Avanti Magistrale</div>
   </div>
   <div style="width:80px"></div>
@@ -344,7 +344,7 @@ body::before {
 
     <!-- Question -->
     <div class="question-box" id="questionBox">
-      <span class="q-number" id="qNum">Domanda 1 / 21</span>
+      <span class="q-number" id="qNum">Domanda 1</span>
       <div class="q-text" id="qText">Caricamento…</div>
     </div>
 
@@ -436,7 +436,7 @@ function startGame(){
   totalTime = totalSeconds;
   timeLeft = totalSeconds;
   currentIdx=0; shots=0; streak=0; bestStreak=0;
-
+  SHUFFLED = shuffle(QUESTIONS);
   document.getElementById('dispName').textContent = playerName;
   document.getElementById('shotsVal').textContent = '0';
   document.getElementById('bestStreakVal').textContent = '0';
@@ -482,7 +482,7 @@ function updateTimerDisplay(){
    QUESTIONS
 ══════════════════════ */
 function shuffle(arr){ return arr.slice().sort(()=>Math.random()-.5); }
-const SHUFFLED = shuffle(QUESTIONS);
+let SHUFFLED = shuffle(QUESTIONS);
 
 function showQuestion(){
   if(currentIdx >= SHUFFLED.length){ clearInterval(timerInterval); endGame(true); return; }
@@ -582,22 +582,22 @@ function endGame(win){
   if(win){
     icon.textContent='🏆';
     title.className='result-title win';
-    title.textContent='Hai vinto, Rana!';
-    body.innerHTML=`${playerName} ha risposto a tutte le domande prima che il tempo finisse.<br>Ma questo è un gioco alcolico — <strong>bevi 3 shot lo stesso!</strong>`;
+    title.textContent=`Hai vinto, ${playerName}!`;
+    body.innerHTML=`${esc(playerName)} ha risposto a tutte le domande prima che il tempo finisse.<br>Ma questo è un gioco alcolico — <strong>bevi 3 shot lo stesso!</strong>`;
     shotsEl.textContent='3 🥂';
     launchConfetti(80);
   } else {
-    const totalShots = shots + Math.max(0, Math.ceil((totalTime-timeLeft)/30) - shots);
     icon.textContent='⏱️';
     title.className='result-title lose';
     title.textContent='Tempo scaduto!';
-    body.innerHTML=`${playerName} ha totalizzato <strong>${shots} shot</strong> durante la partita.<br>Streak record: <strong>${bestStreak}</strong> risposte di fila.<br>Ora devi bere tutto quello che hai guadagnato!`;
+    body.innerHTML=`${esc(playerName)} ha totalizzato <strong>${shots} shot</strong> durante la partita.<br>Streak record: <strong>${bestStreak}</strong> risposte di fila.<br>Ora devi bere tutto quello che hai guadagnato!`;
     shotsEl.textContent=`${shots} 🥂`;
   }
 }
 
 function restartSame(){
   timeLeft=totalTime; currentIdx=0; shots=0; streak=0; bestStreak=0;
+  SHUFFLED = shuffle(QUESTIONS);
   document.getElementById('shotsVal').textContent='0';
   document.getElementById('bestStreakVal').textContent='0';
   updateStreak();
@@ -612,6 +612,7 @@ function restartSame(){
 /* ══════════════════════
    UTILS
 ══════════════════════ */
+function esc(s){ return String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
 let toastT;
 function showToast(msg){
   const t=document.getElementById('toast');

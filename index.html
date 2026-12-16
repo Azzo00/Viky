@@ -491,7 +491,9 @@ function saveMessage(){
   const c=document.createElement('div');
   c.className='message-card';
   c.style.cssText='opacity:0;transform:translateY(16px);transition:opacity .4s,transform .4s;';
-  c.innerHTML=`<div class="message-text">${t}</div><div class="message-author">— ${a}</div>`;
+  const mt=document.createElement('div'); mt.className='message-text'; mt.textContent=t;
+  const ma=document.createElement('div'); ma.className='message-author'; ma.textContent='— '+a;
+  c.append(mt,ma);
   g.appendChild(c);
   setTimeout(()=>{c.style.opacity='1';c.style.transform='translateY(0)';},30);
   document.getElementById('modalAuthor').value='';

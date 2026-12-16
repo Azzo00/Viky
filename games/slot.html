@@ -316,7 +316,7 @@ canvas.reel-canvas {
 <header class="game-header">
   <a class="back-btn" href="../index.html">← Torna</a>
   <div class="hcenter">
-    <div class="hnum">Gioco I di VII</div>
+    <div class="hnum">Gioco I di IX</div>
     <div class="htitle">Slot Machine della Laurea</div>
   </div>
   <div style="width:80px"></div>
@@ -403,7 +403,7 @@ const SYMBOLS = [
   { e:'🍷', name:'Vino',     weight:10 },
   { e:'📊', name:'Grafico',  weight:8  },
   { e:'💶', name:'Soldi',    weight:6  },
-  { e:'🔮', name:'Oracolo',  weight:5  },
+  { e:'🧦', name:'Calze',    weight:5  },
   { e:'🏦', name:'Banca',    weight:5  },
   { e:'🍺', name:'Birra',    weight:10 },
   { e:'📐', name:'Font',     weight:4  },
@@ -694,7 +694,7 @@ function onAllStopped(syms, isJackpot){
     if(syms[0].e===syms[1].e){ reels[0].wrap.classList.add('win-glow'); reels[1].wrap.classList.add('win-glow'); }
     if(syms[1].e===syms[2].e){ reels[1].wrap.classList.add('win-glow'); reels[2].wrap.classList.add('win-glow'); }
     if(syms[0].e===syms[2].e){ reels[0].wrap.classList.add('win-glow'); reels[2].wrap.classList.add('win-glow'); }
-    rt.textContent = `✓ Due ${twoMatch?'uguali':'simboli'}! Bevi ${bet} bicchier${bet>1?'i':'e'}!`;
+    rt.textContent = `✓ Due uguali! Bevi ${bet} bicchier${bet>1?'i':'e'}!`;
     rt.className = 'result-text show';
     launchConfetti(30);
 
@@ -704,7 +704,7 @@ function onAllStopped(syms, isJackpot){
       'Tipo… niente. Bevi.',
       `${bet} sorso${bet>1?'i':''} di consolazione.`,
       'Macché. Un giro di vino.',
-      'L\'Oracolo dice: riprova.',
+      'Il Calibri dice: riprova.',
       'Diritto si è vendicato. Bevi.',
     ];
     rt.textContent = loseMsgs[Math.floor(Math.random()*loseMsgs.length)];

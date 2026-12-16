@@ -155,6 +155,9 @@ let myTokens = 0;
 let currentPhase = null;
 let currentLotIndex = null;
 let bidValue = 0;
+let lastState = null;
+let verdicts = {};
+let myName = null;
 
 /* ── NAME REGISTRATION ── */
 const savedName = localStorage.getItem('astaPlayerName');
@@ -172,15 +175,20 @@ function registerName(){
 }
 
 function ensureRegistered(name){
+  myName = name;
   document.getElementById('nameScreen').classList.add('hidden');
+  registerIfMissing();
+  startListening();
+}
+
+function registerIfMissing(){
   db.ref(`${ROOT}/players/${myId}`).once('value').then(snap => {
     if(snap.exists()){ return; }
     db.ref(`${ROOT}/config/tokenStart`).once('value').then(cfgSnap => {
       const tokenStart = cfgSnap.val() || 50;
-      db.ref(`${ROOT}/players/${myId}`).set({ name, tokens: tokenStart });
+      db.ref(`${ROOT}/players/${myId}`).set({ name: myName, tokens: tokenStart });
     });
   });
-  startListening();
 }
 
 /* ── REALTIME LISTENERS ── */
@@ -188,8 +196,15 @@ function startListening(){
   db.ref(`${ROOT}/players/${myId}`).on('value', snap => {
     const p = snap.val();
     if(p){ myTokens = p.tokens; document.getElementById('myTokens').textContent = myTokens; }
+    // Il conduttore ha azzerato l'asta: ci si registra di nuovo in automatico
+    else if(myName){ registerIfMissing(); }
   });
-  db.ref(`${ROOT}/state`).on('value', snap => render(snap.val()));
+  db.ref(`${ROOT}/state`).on('value', snap => { lastState = snap.val(); render(lastState); });
+  // I verdetti di Victoria stanno in asta/verdicts, non dentro state
+  db.ref(`${ROOT}/verdicts`).on('value', snap => {
+    verdicts = snap.val() || {};
+    if(lastState && lastState.phase === 'revealed') renderResult(lastState);
+  });
 }
 
 function render(state){
@@ -242,7 +257,7 @@ function renderResult(state){
 
   if(iLost){
     const mine = state.lowestBidders.find(l => l.id === myId);
-    const verdict = (state.verdicts || {})[myId];
+    const verdict = verdicts[myId];
     let verdictHTML = '<div class="result-verdict" style="color:rgba(201,151,58,.5);">⏳ Victoria sta decidendo…</div>';
     if(verdict === 'pass') verdictHTML = '<div class="result-verdict" style="color:var(--green);border-color:var(--green);">✅ Hai superato la prova!</div>';
     if(verdict === 'fail') verdictHTML = '<div class="result-verdict" style="color:var(--red);border-color:var(--red);">🥂 Hai fallito, bevi!</div>';
@@ -252,13 +267,14 @@ function renderResult(state){
       ${verdictHTML}
     `;
   } else {
-    const names = (state.lowestBidders || []).map(l => l.name).join(', ');
+    const names = (state.lowestBidders || []).map(l => esc(l.name)).join(', ');
     content.innerHTML = `
       <div class="result-title safe">Sei salvo questo turno</div>
       <div class="result-detail">Il rischio è andato a: <strong>${names}</strong> (puntata più bassa: 🪙 ${state.lowestAmount}).</div>
     `;
   }
 }
+function esc(s){ return String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
 </script>
 </body>
 </html>
