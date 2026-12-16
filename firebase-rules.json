@@ -7,6 +7,16 @@
     "verdetto": { ".read": true, ".write": true },
     "quiz":     { ".read": true, ".write": true },
     "regia":    { ".read": true, ".write": true },
+    "taboo":    { ".read": true, ".write": true },
+    "moderazione": { ".read": true, ".write": true },
+
+    "album": {
+      ".read": true,
+      "$id": {
+        ".write": true,
+        ".validate": "newData.hasChildren(['data', 't']) && newData.child('data').isString() && newData.child('data').val().beginsWith('data:image/') && newData.child('data').val().length < 1500000 && newData.child('t').isNumber() && (!newData.child('author').exists() || (newData.child('author').isString() && newData.child('author').val().length <= 40))"
+      }
+    },
     "serata":   { ".read": true, ".write": true },
 
     "messaggi": {

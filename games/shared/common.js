@@ -137,3 +137,17 @@ function mountSoundToggle(){
 }
 
 document.addEventListener('DOMContentLoaded', () => { Frog.mount(); mountSoundToggle(); });
+
+/* ── MODERAZIONE (Firebase: moderazione/messaggi/{id}, moderazione/album/{id} = true se nascosto) ── */
+const Mod = {
+  hidden: { messaggi: {}, album: {} },
+  watch(cb){
+    if(typeof db === 'undefined' || !db) return;
+    db.ref('moderazione').on('value', s => {
+      const v = s.val() || {};
+      Mod.hidden = { messaggi: v.messaggi || {}, album: v.album || {} };
+      cb && cb(Mod.hidden);
+    });
+  },
+  isHidden(kind, id){ return !!(Mod.hidden[kind] && Mod.hidden[kind][id]); },
+};

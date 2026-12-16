@@ -235,6 +235,9 @@ body::before{content:'';position:fixed;inset:0;z-index:0;pointer-events:none;bac
   <button class="close-btn" onclick="closeGallery()">✕ Chiudi</button>
 </div>
 
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
+<script src="shared/firebase.js"></script>
 <script src="shared/common.js"></script>
 <script>
 /* ── CARDS ── */
@@ -298,11 +301,11 @@ function openProjector(){
   if(!alreadyOpen) setTimeout(pushToProjector, 800);
 }
 
+/* Il proiettore (anche su un altro dispositivo o dentro lo Schermo della Regia) legge taboo/state */
 function pushToProjector(card){
-  if(!projectorWin || projectorWin.closed) return;
-  try {
-    projectorWin.updateCard(card || (shuffled[cardIdx] || null), timeLeft, totalSec, pts, shots);
-  } catch(e){}
+  const c = card || shuffled[cardIdx] || null;
+  if(!db || !c) return;
+  db.ref('taboo/state').set({ phase:'game', word:c.word, forbidden:c.forbidden, timeLeft, totalSec, pts, shots });
 }
 
 function openGallery(){
@@ -316,7 +319,7 @@ function openGallery(){
 function showGalleryItem(){
   const item = MEDIA_ITEMS[galleryIdx];
   document.getElementById('galleryCaption').textContent = `${galleryIdx+1}/${MEDIA_ITEMS.length} — ${item.caption||''}`;
-  if(projectorWin && !projectorWin.closed){ try{ projectorWin.showMedia(item); }catch(e){} }
+  if(db) db.ref('taboo/media').set({ file: new URL(item.file, location.href).href, caption: item.caption || '' });
 }
 
 function galleryPrev(){ galleryIdx = (galleryIdx-1+MEDIA_ITEMS.length)%MEDIA_ITEMS.length; showGalleryItem(); }
@@ -324,12 +327,7 @@ function galleryNext(){ galleryIdx = (galleryIdx+1)%MEDIA_ITEMS.length; showGall
 
 function closeGallery(){
   document.getElementById('galleryPanel').classList.add('hidden');
-  if(projectorWin && !projectorWin.closed){
-    try{ projectorWin.hideMedia(); }catch(e){}
-    if(!document.getElementById('gameScreen').classList.contains('hidden')){
-      pushToProjector(shuffled[cardIdx]);
-    }
-  }
+  if(db) db.ref('taboo/media').set(null);
 }
 
 /* ── GAME ── */
@@ -423,10 +421,7 @@ function cardResult(type){
 
 function endGame(){
   clearInterval(timerInterval);
-  // tell projector game over
-  if(projectorWin && !projectorWin.closed){
-    try{ projectorWin.showEnd(pts, shots); }catch(e){}
-  }
+  if(db) db.ref('taboo/state').set({ phase:'ended', pts, shots });
   document.getElementById('gameScreen').classList.add('hidden');
   document.getElementById('resultScreen').classList.remove('hidden');
   document.getElementById('rPts').textContent   = pts;
@@ -436,6 +431,7 @@ function endGame(){
 }
 
 function restartGame(){
+  if(db) db.ref('taboo/state').set({ phase:'idle' });
   document.getElementById('resultScreen').classList.add('hidden');
   document.getElementById('setupScreen').classList.remove('hidden');
 }

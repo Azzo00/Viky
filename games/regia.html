@@ -43,7 +43,7 @@ body{background:var(--dark);color:var(--cream);font-family:'Courier Prime',monos
 
 <main class="main">
   <div class="now" id="now">Sul proiettore: <b>—</b></div>
-  <div class="hint">Sul computer del proiettore apri <a href="schermo.html" target="_blank">schermo.html</a> e premi "Avvia a schermo intero". Da qui scegli cosa mostrare.</div>
+  <div class="hint">Sul computer del proiettore apri <a href="schermo.html" target="_blank">schermo.html</a> e premi "Avvia a schermo intero". Da qui scegli cosa mostrare. Per nascondere messaggi o foto usa la <a href="moderazione.html">Moderazione</a>.</div>
 
   <div class="section-title">Cosa mostrare</div>
   <div class="grid" id="grid"></div>
@@ -67,14 +67,16 @@ body{background:var(--dark);color:var(--cream);font-family:'Courier Prime',monos
 <script src="shared/common.js"></script>
 <script>
 /* Pagine proiettabili. I giochi a un solo schermo si usano col mouse sul computer del proiettore;
-   Asta, Verdetto e Quiz si comandano dalle loro pagine del conduttore. */
+   Asta, Verdetto, Quiz e Taboo si comandano dalle loro pagine del conduttore. */
 const SCREENS = [
+  { page:'finale.html',               icon:'🎓', label:'Gran Finale' },
   { page:'bacheca.html',              icon:'🖼️', label:'Bacheca' },
   { page:'classifica.html?big',       icon:'🏆', label:'Classifica' },
   { page:'../index.html',             icon:'🐸', label:'Home' },
   { page:'asta-proiettore.html',      icon:'🏦', label:'Asta (proiettore)' },
   { page:'verdetto-proiettore.html',  icon:'⚖️', label:'Verdetto (proiettore)' },
   { page:'quiz.html',                 icon:'🔔', label:'Quiz a Squadre' },
+  { page:'taboo-proiettore.html',     icon:'🃏', label:'Taboo (proiettore)' },
   { page:'chi-lha-detto.html',        icon:'💬', label:"Chi l'ha detto?" },
   { page:'sfida.html',                icon:'🃏', label:'Pesca la Sfida' },
   { page:'slot.html',                 icon:'🎰', label:'Slot Machine' },

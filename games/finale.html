@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>🎓 Gran Finale — Laurea di Rana</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,700;1,400&family=Special+Elite&family=Courier+Prime:wght@400;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="shared/style.css">
+<style>
+*{margin:0;padding:0;box-sizing:border-box;}
+body{background:radial-gradient(ellipse at center,#24180e 0%,#070503 75%);color:var(--cream);font-family:'Courier Prime',monospace;min-height:100vh;overflow:hidden;}
+.stage{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:5vh 6vw;}
+.scene{animation:sceneIn .9s cubic-bezier(.16,1,.3,1) both;display:flex;flex-direction:column;align-items:center;}
+@keyframes sceneIn{from{opacity:0;transform:scale(.92) translateY(20px)}to{opacity:1;transform:none}}
+.eyebrow{font-family:'Special Elite',cursive;font-size:clamp(13px,1.5vw,20px);letter-spacing:7px;color:rgba(201,151,58,.7);text-transform:uppercase;margin-bottom:2.5vh;}
+.huge{font-family:'Playfair Display',serif;font-style:italic;font-size:clamp(48px,8.5vw,140px);color:var(--gold);line-height:1;}
+.huge.cream{color:var(--cream);}
+.sub{font-family:'Special Elite',cursive;letter-spacing:3px;color:rgba(232,224,204,.75);font-size:clamp(14px,1.6vw,22px);margin-top:3vh;text-transform:uppercase;}
+.award-icon{font-size:clamp(70px,10vw,150px);animation:bounce 1.2s ease-in-out infinite;}
+@keyframes bounce{0%,100%{transform:translateY(0)}50%{transform:translateY(-14px)}}
+.award-name{font-family:'Playfair Display',serif;font-size:clamp(46px,7vw,110px);color:var(--cream);margin:1.5vh 0;}
+.award-val{font-family:'Special Elite',cursive;font-size:clamp(20px,2.4vw,36px);color:var(--gold-light);letter-spacing:3px;}
+.board{width:min(900px,90vw);margin-top:2vh;}
+.row{display:flex;justify-content:space-between;align-items:center;font-size:clamp(20px,2.4vw,36px);padding:1.1vh 10px;border-bottom:1px dashed rgba(201,151,58,.25);opacity:0;animation:rowIn .5s ease forwards;}
+@keyframes rowIn{from{opacity:0;transform:translateX(-30px)}to{opacity:1;transform:none}}
+.row .n{font-family:'Playfair Display',serif;}
+.row .v{font-family:'Special Elite',cursive;color:var(--gold-light);}
+.photo{max-width:78vw;max-height:72vh;border:12px solid #fff;border-bottom-width:56px;box-shadow:0 20px 60px rgba(0,0,0,.6);transform:rotate(var(--r));animation:photoIn 1s cubic-bezier(.16,1,.3,1) both;}
+@keyframes photoIn{from{opacity:0;transform:rotate(var(--r)) scale(1.15)}to{opacity:1;transform:rotate(var(--r)) scale(1)}}
+.caption{font-family:'Special Elite',cursive;color:var(--gold-light);letter-spacing:2px;margin-top:2vh;font-size:clamp(14px,1.4vw,20px);}
+.controls{position:fixed;right:18px;bottom:16px;display:flex;gap:8px;opacity:.25;transition:opacity .2s;z-index:10;}
+.controls:hover{opacity:1;}
+.controls button{font-family:'Special Elite',cursive;font-size:11px;letter-spacing:2px;padding:8px 12px;border:1px solid var(--gold);background:rgba(0,0,0,.5);color:var(--gold);cursor:pointer;text-transform:uppercase;}
+.start{position:fixed;inset:0;z-index:20;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:24px;background:rgba(7,5,3,.92);}
+.start button{font-family:'Special Elite',cursive;font-size:18px;letter-spacing:5px;padding:18px 50px;background:var(--gold);color:var(--brown);border:none;cursor:pointer;text-transform:uppercase;font-weight:700;}
+.cp{position:fixed;pointer-events:none;z-index:5;animation:fall linear forwards;}
+@keyframes fall{to{transform:translateY(110vh) rotate(720deg);}}
+</style>
+</head>
+<body data-no-frog>
+<div class="stage" id="stage"></div>
+<div class="controls">
+  <button onclick="prev()">◀</button>
+  <button onclick="togglePause()" id="pauseBtn">Pausa</button>
+  <button onclick="next()">▶</button>
+</div>
+<div class="start" id="start">
+  <div class="huge">🎓 Gran Finale</div>
+  <button onclick="begin()">✦ Avvia ✦</button>
+</div>
+
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
+<script src="shared/firebase.js"></script>
+<script src="shared/common.js"></script>
+<script>
+/* Sequenza automatica: apertura → premi → classifica → foto della serata → chiusura.
+   Frecce/spazio per andare avanti a mano. Se aperto dentro lo Schermo della Regia parte da solo. */
+let people = [], photos = [], scenes = [], idx = 0, timer = null, paused = false;
+
+const loadData = Promise.all([
+  db.ref('serata/giocatori').once('value').then(s => { people = Object.values(s.val() || {}); }),
+  db.ref('moderazione').once('value').then(s => { const v = s.val() || {}; Mod.hidden = { messaggi: v.messaggi || {}, album: v.album || {} }; }),
+  db.ref('album').once('value').then(s => {
+    Object.entries(s.val() || {}).forEach(([id, p]) => { if(!Mod.isHidden('album', id)) photos.push({ src: p.data, cap: p.author }); });
+  }),
+  db.ref('foto').once('value').then(s => { Object.values(s.val() || {}).forEach(d => d && photos.push({ src: d, cap: '' })); }),
+]).catch(() => {});
+
+function build(){
+  scenes = [];
+  scenes.push({ ms: 6000, sfx: 'gong', html: `<div class="eyebrow">✦ Laurea Triennale — Unimore ✦</div><div class="huge">La serata<br>di Rana</div><div class="sub">i verdetti finali</div>` });
+
+  const byShots = [...people].sort((a,b) => (b.shots||0) - (a.shots||0));
+  const byPoints = [...people].sort((a,b) => (b.points||0) - (a.points||0));
+  const drinkers = people.filter(p => (p.shots||0) > 0).sort((a,b) => (a.shots||0) - (b.shots||0));
+  const award = (icon, title, p, val) => p ? { ms: 7000, sfx: 'jackpot', confetti: 80,
+    html: `<div class="eyebrow">${title}</div><div class="award-icon">${icon}</div><div class="award-name">${esc(p.name)}</div><div class="award-val">${val}</div>` } : null;
+
+  [
+    award('🥂', 'Premio "Fegato d\'acciaio" — più shot della serata', byShots[0] && byShots[0].shots ? byShots[0] : null, byShots[0] ? `${byShots[0].shots} shot` : ''),
+    award('🧠', 'Premio "Cervellone" — più punti', byPoints[0] && byPoints[0].points ? byPoints[0] : null, byPoints[0] ? `${byPoints[0].points} punti` : ''),
+    drinkers.length > 1 ? award('😇', 'Premio "Quasi sobrio/a"', drinkers[0], `solo ${drinkers[0].shots} shot`) : null,
+  ].filter(Boolean).forEach(s => scenes.push(s));
+
+  if(byShots.length){
+    const rows = byShots.slice(0, 10).map((p,i) => `<div class="row" style="animation-delay:${i*.25}s"><span class="n">${i===0?'🏆 ':(i+1)+'. '}${esc(p.name)}</span><span class="v">🥂 ${p.shots||0} · ⭐ ${p.points||0}</span></div>`).join('');
+    scenes.push({ ms: 9000, sfx: 'win', html: `<div class="eyebrow">Classifica della serata</div><div class="board">${rows}</div>` });
+  }
+
+  if(photos.length){
+    scenes.push({ ms: 4000, sfx: 'pop', html: `<div class="eyebrow">E adesso</div><div class="huge cream">i ricordi</div>` });
+    photos.slice(-40).forEach(p => scenes.push({ ms: 4500, html: `<img class="photo" style="--r:${(Math.random()*6-3).toFixed(1)}deg" src="${esc(p.src)}" alt="">${p.cap && p.cap !== 'Anonimo' ? `<div class="caption">📷 ${esc(p.cap)}</div>` : ''}` }));
+  }
+
+  scenes.push({ ms: 0, sfx: 'jackpot', confetti: 200, html: `<div class="eyebrow">✦ Congratulazioni ✦</div><div class="huge">Dottoressa<br>Rozhko</div><div class="sub">"Tipo… ce l'ho fatta. Tipo." 🐸</div>` });
+}
+
+function showScene(i){
+  idx = Math.max(0, Math.min(i, scenes.length - 1));
+  const s = scenes[idx];
+  document.getElementById('stage').innerHTML = `<div class="scene">${s.html}</div>`;
+  if(s.sfx) Sfx.play(s.sfx);
+  if(s.confetti) confetti(s.confetti);
+  clearTimeout(timer);
+  if(s.ms && !paused) timer = setTimeout(() => showScene(idx + 1), s.ms);
+}
+function next(){ showScene(idx + 1); }
+function prev(){ showScene(idx - 1); }
+function togglePause(){
+  paused = !paused;
+  document.getElementById('pauseBtn').textContent = paused ? 'Riprendi' : 'Pausa';
+  paused ? clearTimeout(timer) : showScene(idx);
+}
+document.addEventListener('keydown', e => {
+  if(e.key === 'ArrowRight' || e.key === ' ') { e.preventDefault(); next(); }
+  if(e.key === 'ArrowLeft') prev();
+});
+
+async function begin(){
+  document.getElementById('start').style.display = 'none';
+  await loadData;
+  build();
+  showScene(0);
+}
+/* Dentro lo Schermo l'audio è già sbloccato: si parte senza clic */
+if(window.top !== window) begin();
+
+function confetti(n){
+  const colors = ['#C9973A','#E8C97A','#8B2020','#2D5A3D','#F5F0E8'];
+  for(let i=0;i<n;i++){
+    setTimeout(() => {
+      const el = document.createElement('div'); el.className = 'cp';
+      const s = 6 + Math.random()*10;
+      el.style.cssText = `left:${Math.random()*100}vw;top:-12px;width:${s}px;height:${s}px;background:${colors[Math.floor(Math.random()*colors.length)]};border-radius:${Math.random()>.4?'50%':'2px'};animation-duration:${1.8+Math.random()*2.4}s;`;
+      document.body.appendChild(el);
+      setTimeout(() => el.remove(), 4600);
+    }, i*14);
+  }
+}
+</script>
+</body>
+</html>

@@ -291,6 +291,9 @@ body::before {
   <div class="media-caption" id="mediaCaption"></div>
 </div>
 
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
+<script src="shared/firebase.js"></script>
 <script src="shared/common.js"></script>
 <script>
 let cardCount = 0;
@@ -368,6 +371,22 @@ window.showMedia = function(item) {
   }
   document.getElementById('mediaOverlay').style.display = 'flex';
 };
+
+window.showWaiting = function() {
+  document.getElementById('waitingScreen').style.display = 'flex';
+  document.getElementById('gameScreen').style.display = 'none';
+  document.getElementById('endScreen').style.display = 'none';
+};
+
+if(db){
+  db.ref('taboo/state').on('value', s => {
+    const st = s.val();
+    if(!st || st.phase === 'idle'){ window.showWaiting(); return; }
+    if(st.phase === 'ended'){ window.showEnd(st.pts || 0, st.shots || 0); return; }
+    window.updateCard({ word: st.word, forbidden: st.forbidden || [] }, st.timeLeft, st.totalSec, st.pts, st.shots);
+  });
+  db.ref('taboo/media').on('value', s => { const m = s.val(); m ? window.showMedia(m) : window.hideMedia(); });
+}
 
 window.hideMedia = function() {
   document.getElementById('mediaOverlay').style.display = 'none';

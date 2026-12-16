@@ -324,6 +324,7 @@ input[type="file"]{display:none;}
           <!-- SLIDE 2: Foto -->
           <div class="carousel-slide">
             <p style="font-family:'Special Elite',cursive;font-size:11px;letter-spacing:2px;color:var(--brown);opacity:.6;text-transform:uppercase;text-align:center;margin-bottom:20px;">📷 Clicca su ogni riquadro per caricare una foto</p>
+            <a class="add-msg-btn" href="games/foto.html" style="text-decoration:none;text-align:center;margin:0 auto 22px;max-width:360px;">📷 Scatta e condividi — foto illimitate</a>
             <div class="photo-grid">
               <div class="photo-card"><div class="photo-placeholder" onclick="triggerUpload(0)"><img id="img-0" src="" alt=""><div class="upload-icon">📷</div><div class="upload-hint">Carica foto</div></div><div class="photo-caption">Il giorno della laurea</div><div class="photo-subcaption">Modena, 2025</div><input type="file" id="file-0" accept="image/*" onchange="loadPhoto(0,this)"></div>
               <div class="photo-card"><div class="photo-placeholder" onclick="triggerUpload(1)"><img id="img-1" src="" alt=""><div class="upload-icon">📷</div><div class="upload-hint">Carica foto</div></div><div class="photo-caption">Erasmus — Bruxelles</div><div class="photo-subcaption">La casa losca, 2023</div><input type="file" id="file-1" accept="image/*" onchange="loadPhoto(1,this)"></div>
@@ -393,6 +394,7 @@ input[type="file"]{display:none;}
       <a class="game-btn reveal" href="games/quiz.html" style="transition-delay:.6s"><span class="gbicon">🔔</span><span class="gbtitle">Quiz a Squadre</span><span class="gbdesc">Buzzer dal telefono</span></a>
       <a class="game-btn reveal" href="games/sfida.html" style="transition-delay:.65s"><span class="gbicon">🃏</span><span class="gbtitle">Pesca la Sfida</span><span class="gbdesc">Il mazzo delle penitenze</span></a>
       <a class="game-btn reveal extra" href="games/classifica.html" style="transition-delay:.7s"><span class="gbicon">🏆</span><span class="gbtitle">Classifica della Serata</span><span class="gbdesc">Shot e punti di tutti</span></a>
+      <a class="game-btn reveal extra" href="games/foto.html" style="transition-delay:.72s"><span class="gbicon">📷</span><span class="gbtitle">Scatta e condividi</span><span class="gbdesc">Manda foto alla bacheca</span></a>
       <a class="game-btn reveal extra" href="games/bacheca.html" style="transition-delay:.75s"><span class="gbicon">🖼️</span><span class="gbtitle">Bacheca</span><span class="gbdesc">Messaggi e foto sul proiettore</span></a>
       <a class="game-btn reveal extra" href="games/regia.html" style="transition-delay:.8s"><span class="gbicon">🎛️</span><span class="gbtitle">Regia</span><span class="gbdesc">Telecomando del proiettore</span></a>
     </div>
@@ -485,10 +487,11 @@ function goToSlide(i){cur=i;updateCarousel();}
 function triggerUpload(i){document.getElementById('file-'+i).click();}
 function showPhoto(i,src){
   const img=document.getElementById('img-'+i);
-  if(!src){ return; }
-  img.src=src;img.style.display='block';
-  img.parentElement.querySelector('.upload-icon').style.display='none';
-  img.parentElement.querySelector('.upload-hint').style.display='none';
+  const has=!!src;
+  if(has) img.src=src; else img.removeAttribute('src');   // tolta dalla moderazione: torna il riquadro vuoto
+  img.style.display=has?'block':'none';
+  img.parentElement.querySelector('.upload-icon').style.display=has?'none':'';
+  img.parentElement.querySelector('.upload-hint').style.display=has?'none':'';
 }
 /* Riduce la foto a max 1000px in JPEG: resta leggera abbastanza da stare nel database */
 function shrinkImage(file, max=1000, quality=.72){
@@ -547,9 +550,10 @@ function saveMessage(){
 document.getElementById('modalOverlay').addEventListener('click',e=>{if(e.target===e.currentTarget)closeModal();});
 
 /* MESSAGGI IN TEMPO REALE */
-function addMessageCard(m, animate){
+function addMessageCard(m, animate, key){
   const c=document.createElement('div');
   c.className='message-card live';
+  if(key){ c.dataset.key=key; if(Mod.isHidden('messaggi',key)) c.classList.add('hidden'); }
   const mt=document.createElement('div'); mt.className='message-text'; mt.textContent=m.text;
   const ma=document.createElement('div'); ma.className='message-author'; ma.textContent='— '+m.author;
   c.append(mt,ma);
@@ -564,8 +568,12 @@ if(db){
   db.ref('messaggi').limitToLast(100).on('child_added', snap=>{
     const m=snap.val()||{};
     const fresh=(m.t||0)>openedAt;   // arrivato dopo l'apertura della pagina
-    addMessageCard(m, fresh);
+    addMessageCard(m, fresh, snap.key);
     if(fresh){ Sfx.play('pop'); Frog.say('Nuovo messaggio!'); }
+  });
+
+  Mod.watch(h=>{
+    document.querySelectorAll('.message-card[data-key]').forEach(c=>c.classList.toggle('hidden', !!h.messaggi[c.dataset.key]));
   });
 
   db.ref('foto').on('value', snap=>{

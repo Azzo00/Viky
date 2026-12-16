@@ -21,8 +21,11 @@ body{background:#2a1d14 repeating-linear-gradient(90deg,rgba(0,0,0,.05) 0 2px,tr
 .note{background:var(--paper2);border:2px solid var(--brown);padding:18px 20px;width:clamp(220px,22vw,340px);transform:rotate(var(--r));}
 .note .t{font-size:clamp(14px,1.35vw,20px);line-height:1.45;margin-bottom:10px;}
 .note .a{font-family:'Special Elite',cursive;font-size:clamp(11px,1vw,15px);color:var(--red);}
-.polaroid{background:#fff;padding:10px 10px 30px;width:clamp(200px,19vw,300px);transform:rotate(var(--r));}
+.polaroid{background:#fff;padding:10px 10px 18px;width:clamp(200px,19vw,300px);transform:rotate(var(--r));}
 .polaroid img{width:100%;aspect-ratio:4/3;object-fit:cover;display:block;}
+.join-item{text-align:center;}
+.join-item .sub{margin-top:4px;font-size:clamp(9px,.9vw,12px);}
+.polaroid .cap{font-family:'Special Elite',cursive;font-size:clamp(11px,1vw,14px);color:var(--brown);text-align:center;margin-top:8px;}
 .empty{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-family:'Special Elite',cursive;color:rgba(232,224,204,.6);letter-spacing:3px;font-size:clamp(14px,1.6vw,22px);text-transform:uppercase;}
 </style>
 </head>
@@ -33,8 +36,8 @@ body{background:#2a1d14 repeating-linear-gradient(90deg,rgba(0,0,0,.05) 0 2px,tr
     <div class="sub">Messaggi e foto in diretta dalla festa</div>
   </div>
   <div class="join">
-    <div class="sub" style="text-align:right">Lascia un messaggio<br>dal telefono →</div>
-    <div class="qr" id="qrHome"></div>
+    <div class="join-item"><div class="qr" id="qrFoto"></div><div class="sub">📷 Manda foto</div></div>
+    <div class="join-item"><div class="qr" id="qrHome"></div><div class="sub">💌 Lascia un messaggio</div></div>
   </div>
 </div>
 <div class="wall" id="wall"><div class="empty" id="empty">In attesa dei primi messaggi…</div></div>
@@ -45,31 +48,59 @@ body{background:#2a1d14 repeating-linear-gradient(90deg,rgba(0,0,0,.05) 0 2px,tr
 <script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.min.js"></script>
 <script src="shared/common.js"></script>
 <script>
-/* Bacheca da proiettore: mostra a rotazione messaggi e foto lasciati dalla home. */
+/* Bacheca da proiettore: messaggi (messaggi/), foto della home (foto/) e album dal telefono (album/).
+   Le novità vengono appese subito; poi ogni 5 secondi ruota tra tutto ciò che non è nascosto. */
 QR.render(document.getElementById('qrHome'), QR.url('../index.html'));
+QR.render(document.getElementById('qrFoto'), QR.url('foto.html'));
 
-let messages = [], photos = [], cursor = 0;
+const msgs = {}, album = {};
+let slots = [], cursor = 0, lastFresh = 0;
 const MAX_ON_WALL = 9;
 const openedAt = Date.now() - 2000;
 
-db.ref('messaggi').limitToLast(200).on('child_added', snap => {
+db.ref('messaggi').limitToLast(300).on('child_added', snap => {
   const m = snap.val() || {};
-  messages.push(m);
-  if((m.t||0) > openedAt){ place({ type:'msg', data:m }); Sfx.play('pop'); Frog.say('Nuovo messaggio!'); }
+  msgs[snap.key] = m;
+  if((m.t||0) > openedAt) fresh({ kind:'messaggi', id:snap.key, type:'msg', data:m }, 'Nuovo messaggio!');
 });
-db.ref('foto').on('value', snap => {
-  const all = snap.val() || {};
-  photos = Object.values(all).filter(Boolean);
+db.ref('album').on('child_added', snap => {
+  const p = snap.val() || {};
+  album[snap.key] = p;
+  if((p.t||0) > openedAt) fresh({ kind:'album', id:snap.key, type:'photo', data:p.data, author:p.author }, 'Nuova foto!');
+});
+db.ref('album').on('child_removed', snap => { delete album[snap.key]; removeFromWall('album', snap.key); });
+db.ref('foto').on('value', snap => { slots = Object.values(snap.val() || {}).filter(Boolean); });
+
+/* Contenuti nascosti dalla moderazione: spariscono anche dalla bacheca già appesa */
+Mod.watch(h => {
+  Object.keys(h.messaggi).forEach(id => removeFromWall('messaggi', id));
+  Object.keys(h.album).forEach(id => removeFromWall('album', id));
 });
 
 function items(){
-  return [...messages.map(m => ({ type:'msg', data:m })), ...photos.map(p => ({ type:'photo', data:p }))];
+  return [
+    ...Object.entries(msgs).filter(([id]) => !Mod.isHidden('messaggi', id)).map(([id, m]) => ({ kind:'messaggi', id, type:'msg', data:m })),
+    ...Object.entries(album).filter(([id]) => !Mod.isHidden('album', id)).map(([id, p]) => ({ kind:'album', id, type:'photo', data:p.data, author:p.author })),
+    ...slots.map((d, i) => ({ kind:'foto', id:String(i), type:'photo', data:d })),
+  ];
+}
+
+function fresh(item, text){
+  if(Mod.isHidden(item.kind, item.id)) return;
+  place(item);
+  lastFresh = Date.now();
+  Sfx.play('pop'); Frog.say(text);
+}
+
+function removeFromWall(kind, id){
+  document.querySelectorAll(`[data-key="${kind}:${CSS.escape(id)}"]`).forEach(el => el.remove());
 }
 
 function place(item){
   const wall = document.getElementById('wall');
   document.getElementById('empty').style.display = 'none';
   const el = document.createElement('div');
+  el.dataset.key = `${item.kind}:${item.id}`;
   el.style.setProperty('--r', (Math.random()*10-5).toFixed(1) + 'deg');
   if(item.type === 'msg'){
     el.className = 'note';
@@ -80,17 +111,22 @@ function place(item){
     el.className = 'polaroid';
     const img = document.createElement('img'); img.src = item.data; img.alt = '';
     el.append(img);
+    if(item.author && item.author !== 'Anonimo'){
+      const c = document.createElement('div'); c.className = 'cap'; c.textContent = item.author;
+      el.append(c);
+    }
   }
   const W = wall.clientWidth, H = wall.clientHeight;
   el.style.left = Math.round(Math.random() * Math.max(10, W - 360)) + 'px';
-  el.style.top = Math.round(Math.random() * Math.max(10, H - 260)) + 'px';
+  el.style.top = Math.round(Math.random() * Math.max(10, H - 300)) + 'px';
   wall.appendChild(el);
   const cards = wall.querySelectorAll('.note,.polaroid');
   if(cards.length > MAX_ON_WALL) cards[0].remove();
 }
 
-/* Ogni 5 secondi appunta sulla bacheca il prossimo elemento */
+/* Ogni 5 secondi appunta il prossimo elemento (pausa breve dopo una novità) */
 setInterval(() => {
+  if(Date.now() - lastFresh < 4000) return;
   const list = items();
   if(!list.length) return;
   place(list[cursor % list.length]);
