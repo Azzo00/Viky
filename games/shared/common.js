@@ -151,3 +151,45 @@ const Mod = {
   },
   isHidden(kind, id){ return !!(Mod.hidden[kind] && Mod.hidden[kind][id]); },
 };
+
+/* ── GIOCATORE (identità unica per tutti i giochi dal telefono) ──
+   Si sceglie il nome una volta sola (in gioca.html o in qualsiasi pagina giocatori) e vale ovunque.
+   Ripresi i vecchi id/nomi, così chi era già iscritto non perde nulla. */
+const Player = {
+  id(){
+    let id = localStorage.getItem('vikyPlayerId') || localStorage.getItem('astaPlayerId')
+          || localStorage.getItem('verdettoPlayerId') || localStorage.getItem('quizPlayerId');
+    if(!id) id = 'p' + Math.random().toString(36).slice(2, 10);
+    localStorage.setItem('vikyPlayerId', id);
+    return id;
+  },
+  name(){
+    return localStorage.getItem('vikyPlayerName') || localStorage.getItem('verdettoPlayerName')
+        || localStorage.getItem('astaPlayerName') || localStorage.getItem('quizName') || '';
+  },
+  setName(n){
+    n = String(n || '').trim().slice(0, 24);
+    if(n) localStorage.setItem('vikyPlayerName', n);
+    return n;
+  },
+};
+
+/* ── HUB DEI TELEFONI: regia/telefoni = {game, t} dice a gioca.html quale gioco mostrare ── */
+const Hub = {
+  setGame(game){
+    if(typeof db === 'undefined' || !db) return;
+    db.ref('regia/telefoni').set({ game, t: Date.now() });
+  },
+};
+
+/* Dentro gioca.html la pagina del gioco non mostra "← Torna": si resta nell'hub */
+(() => {
+  try{
+    if(window.parent !== window && window.parent.document.body.hasAttribute('data-hub')){
+      document.documentElement.classList.add('in-hub');
+      const st = document.createElement('style');
+      st.textContent = '.in-hub .back-btn{visibility:hidden;}';
+      document.head.appendChild(st);
+    }
+  }catch(e){}
+})();

@@ -193,6 +193,15 @@ input[type="file"]{display:none;}
 .photo-card.saving .photo-placeholder::after{content:'Salvataggio…';position:absolute;inset:auto 0 0 0;background:rgba(61,43,31,.8);color:var(--gold-light);font-family:'Special Elite',cursive;font-size:11px;letter-spacing:2px;padding:6px;text-align:center;}
 .live-note{font-family:'Special Elite',cursive;font-size:10px;letter-spacing:2px;color:var(--brown);opacity:.55;text-transform:uppercase;text-align:center;margin-top:10px;}
 .game-btn.extra{border-style:dashed;}
+
+/* QR per i giocatori: visibile solo su schermi grandi (proiettore), non sui telefoni */
+.play-qr{position:fixed;right:22px;bottom:22px;z-index:900;display:none;align-items:center;gap:14px;background:rgba(15,10,5,.92);border:2px solid var(--gold);padding:12px 16px 12px 12px;box-shadow:0 10px 40px rgba(0,0,0,.5);text-decoration:none;}
+.play-qr .q{background:#fff;padding:6px;line-height:0;}
+.play-qr .q svg,.play-qr .q img{width:130px;height:130px;}
+.play-qr .t{font-family:'Special Elite',cursive;color:var(--gold-light);letter-spacing:2px;text-transform:uppercase;font-size:12px;line-height:1.9;}
+.play-qr .t b{display:block;font-family:'Playfair Display',serif;font-style:italic;text-transform:none;letter-spacing:0;font-size:24px;color:var(--gold);font-weight:700;}
+.play-qr .x{position:absolute;top:2px;right:6px;color:var(--gold);font-size:14px;cursor:pointer;background:none;border:0;}
+@media (min-width:1000px) and (hover:hover){ .play-qr{display:flex;} }
 </style>
 </head>
 <body>
@@ -425,6 +434,7 @@ input[type="file"]{display:none;}
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
 <script src="games/shared/firebase.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.min.js"></script>
 <script src="games/shared/common.js"></script>
 <script>
 /* HERO PARTICLES */
@@ -596,6 +606,14 @@ function launchConfetti(){
     },i*15);
   }
 }
+</script>
+<a class="play-qr" id="playQr" href="games/gioca.html" target="_blank" rel="noopener">
+  <div class="q" id="playQrCode"></div>
+  <div class="t"><b>📱 Si gioca!</b>Inquadra una volta<br>e resti in gioco<br>per tutta la serata</div>
+  <button class="x" title="Nascondi" onclick="event.preventDefault();this.parentElement.remove()">✕</button>
+</a>
+<script>
+if(typeof QR !== 'undefined') QR.render(document.getElementById('playQrCode'), QR.url('games/gioca.html'), 4);
 </script>
 </body>
 </html>

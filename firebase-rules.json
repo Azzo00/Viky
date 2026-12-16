@@ -8,6 +8,7 @@
     "quiz":     { ".read": true, ".write": true },
     "regia":    { ".read": true, ".write": true },
     "taboo":    { ".read": true, ".write": true },
+    "chi":      { ".read": true, ".write": true },
     "moderazione": { ".read": true, ".write": true },
 
     "album": {

@@ -313,6 +313,7 @@ function requireDb(){
 
 function openLobby(){
   if(!requireDb()) return;
+  Hub.setGame('quiz');   // i telefoni in gioca.html passano al Quiz
   const names = [...document.querySelectorAll('.team-input')].map((i, k) => i.value.trim().slice(0, 20) || DEFAULT_TEAMS[k]);
   if(new Set(names.map(n => n.toLowerCase())).size !== names.length){ showToast('Due squadre con lo stesso nome!'); return; }
   const t = {};
@@ -356,7 +357,7 @@ function teamKeys(){ return Object.keys(teams).sort(); }
 
 /* ── LOBBY ── */
 function renderQr(){
-  const url = QR.url('quiz-buzzer.html');
+  const url = QR.url('gioca.html');
   QR.render(document.getElementById('lobbyQr'), url);
   QR.render(document.getElementById('overlayQr'), url);
   document.getElementById('lobbyUrl').textContent = url;

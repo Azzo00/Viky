@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>💬 Chi l'ha detto? — Vota</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,700;1,400&family=Special+Elite&family=Courier+Prime:wght@400;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="shared/style.css">
+<style>
+*{margin:0;padding:0;box-sizing:border-box;}
+body{background:var(--dark);color:var(--cream);font-family:'Courier Prime',monospace;min-height:100vh;}
+.hcenter{flex:1;text-align:center;}
+.hnum{font-family:'Special Elite',cursive;font-size:10px;letter-spacing:3px;color:rgba(201,151,58,.5);text-transform:uppercase;}
+.htitle{font-family:'Playfair Display',serif;font-size:22px;font-style:italic;color:var(--gold);}
+.main{max-width:480px;margin:0 auto;padding:20px 16px 50px;text-align:center;}
+.title{font-family:'Playfair Display',serif;font-style:italic;font-size:28px;color:var(--gold);margin:10px 0 8px;}
+.sub{font-family:'Special Elite',cursive;font-size:11px;letter-spacing:2px;color:rgba(232,224,204,.65);text-transform:uppercase;line-height:1.8;}
+.big{font-size:64px;margin:20px 0 6px;}
+.name-input{width:100%;font-family:'Courier Prime',monospace;font-size:20px;padding:14px;margin:18px 0 12px;background:rgba(0,0,0,.3);border:1.5px solid var(--gold);color:var(--cream);text-align:center;}
+.big-btn{display:block;width:100%;font-family:'Special Elite',cursive;font-size:15px;letter-spacing:3px;padding:18px 10px;background:var(--gold);color:var(--brown);border:none;cursor:pointer;text-transform:uppercase;font-weight:700;}
+.prog{font-family:'Special Elite',cursive;font-size:10px;letter-spacing:3px;color:var(--gold);text-transform:uppercase;margin-bottom:10px;}
+.quote{background:rgba(245,240,232,.06);border:1.5px solid rgba(201,151,58,.35);padding:18px 16px;font-family:'Playfair Display',serif;font-style:italic;font-size:19px;line-height:1.45;margin-bottom:18px;position:relative;}
+.quote:before{content:'“';position:absolute;left:8px;top:-14px;font-size:54px;color:var(--gold);opacity:.6;}
+.opts{display:flex;flex-direction:column;gap:10px;}
+.opt{display:flex;align-items:center;gap:12px;padding:16px 14px;border:2px solid rgba(201,151,58,.35);background:rgba(0,0,0,.25);color:var(--cream);font-family:'Courier Prime',monospace;font-size:17px;cursor:pointer;text-align:left;transition:all .15s;}
+.opt span{font-size:26px;}
+.opt.on{background:var(--gold);color:var(--brown);border-color:var(--gold);font-weight:700;transform:scale(1.02);}
+.opt:disabled{cursor:default;}
+.opt.right{background:var(--green);border-color:var(--gold);color:#fff;}
+.opt.wrong{background:rgba(139,32,32,.6);border-color:#c94040;color:#fff;}
+.opt.faded{opacity:.35;}
+.status{font-family:'Special Elite',cursive;letter-spacing:2px;font-size:12px;text-transform:uppercase;color:var(--gold-light);margin-top:14px;min-height:18px;}
+.result{padding:16px;margin-bottom:16px;border:2px solid var(--gold);}
+.result.ok{background:var(--green);}
+.result.ko{background:rgba(139,32,32,.7);}
+.result .r1{font-family:'Playfair Display',serif;font-size:26px;font-style:italic;color:#fff;}
+.result .r2{font-family:'Special Elite',cursive;font-size:12px;letter-spacing:2px;text-transform:uppercase;color:#fff;margin-top:6px;}
+</style>
+</head>
+<body class="phone">
+<header class="game-header">
+  <a class="back-btn" href="gioca.html">← Torna</a>
+  <div class="hcenter">
+    <div class="hnum">Vota dal telefono</div>
+    <div class="htitle">Chi l'ha detto?</div>
+  </div>
+  <div style="width:80px"></div>
+</header>
+
+<main class="main">
+  <div class="hidden" id="nameScreen">
+    <div class="title">Come ti chiami?</div>
+    <div class="sub">Il nome comparirà sotto la risposta che voti</div>
+    <input class="name-input" id="nameInput" maxlength="24" placeholder="Il tuo nome" autocomplete="off">
+    <button class="big-btn" onclick="saveName()">Entra →</button>
+  </div>
+
+  <div class="hidden" id="waitScreen">
+    <div class="big">💬</div>
+    <div class="title">Pronti?</div>
+    <div class="sub" id="waitSub">Aspetta la prima citazione sul proiettore</div>
+  </div>
+
+  <div class="hidden" id="playScreen">
+    <div class="prog" id="prog"></div>
+    <div id="result"></div>
+    <div class="quote" id="quote"></div>
+    <div class="opts" id="opts"></div>
+    <div class="status" id="status"></div>
+  </div>
+</main>
+
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
+<script src="shared/firebase.js"></script>
+<script src="shared/common.js"></script>
+<script>
+/* Legge chi/state dal proiettore e scrive il proprio voto in chi/votes/{id} = {k, name, q}.
+   Si può cambiare voto fino a "Rivela". */
+const myId = Player.id();
+let state = null, myVote = null, lastPhase = null;
+Phone.keepAwake();
+
+function show(id){
+  ['nameScreen','waitScreen','playScreen'].forEach(s => document.getElementById(s).classList.toggle('hidden', s !== id));
+}
+
+function saveName(){
+  if(!Player.setName(document.getElementById('nameInput').value)) return;
+  Sfx.play('pop');
+  start();
+}
+document.getElementById('nameInput').addEventListener('keydown', e => { if(e.key === 'Enter') saveName(); });
+
+function start(){
+  if(!db){ show('waitScreen'); document.getElementById('waitSub').textContent = 'Connessione non disponibile: ricarica.'; return; }
+  db.ref('chi/state').on('value', s => { state = s.val(); onState(); });
+  db.ref(`chi/votes/${myId}`).on('value', s => { myVote = s.val(); render(); });
+}
+
+function onState(){
+  const ph = state && state.phase;
+  if(ph === 'revealed' && lastPhase === 'question' && myVote && myVote.q === state.pos){
+    if(myVote.k === state.answer){ Sfx.play('win'); Phone.buzz(80); }
+    else { Sfx.play('lose'); Phone.buzz([120,60,120]); }
+  }
+  if(ph === 'question' && lastPhase && lastPhase !== 'question') Phone.buzz(40);
+  lastPhase = ph;
+  render();
+}
+
+function vote(k){
+  if(!state || state.phase !== 'question') return;
+  db.ref(`chi/votes/${myId}`).set({ k, name: Player.name(), q: state.pos, t: Date.now() });
+  Sfx.play('tick'); Phone.buzz(30);
+}
+
+function render(){
+  if(!state || state.phase === 'intro' || !state.phase){ show('waitScreen'); document.getElementById('waitSub').textContent = 'Aspetta la prima citazione sul proiettore'; return; }
+  if(state.phase === 'ended'){
+    show('waitScreen');
+    document.querySelector('#waitScreen .title').textContent = 'Fine!';
+    document.getElementById('waitSub').textContent = 'Tutte le citazioni sono state smascherate 🎓';
+    return;
+  }
+  document.querySelector('#waitScreen .title').textContent = 'Pronti?';
+  show('playScreen');
+  const revealed = state.phase === 'revealed';
+  const mine = myVote && myVote.q === state.pos ? myVote.k : null;
+  document.getElementById('prog').textContent = `Citazione ${state.pos + 1} di ${state.total}`;
+  document.getElementById('quote').textContent = state.text || '';
+  document.getElementById('opts').innerHTML = (state.options || []).map(o => {
+    let cls = '';
+    if(revealed){
+      if(o.k === state.answer) cls = 'right';
+      else if(o.k === mine) cls = 'wrong';
+      else cls = 'faded';
+    } else if(o.k === mine) cls = 'on';
+    return `<button class="opt ${cls}" ${revealed ? 'disabled' : ''} onclick="vote('${esc(o.k)}')"><span>${esc(o.emoji)}</span>${esc(o.name)}</button>`;
+  }).join('');
+  const res = document.getElementById('result');
+  if(revealed){
+    const ans = (state.options || []).find(o => o.k === state.answer) || { name: '?' };
+    res.innerHTML = !mine
+      ? `<div class="result ko"><div class="r1">Non hai votato!</div><div class="r2">L'ha detto: ${esc(ans.name)}</div></div>`
+      : mine === state.answer
+        ? `<div class="result ok"><div class="r1">✅ Indovinato!</div><div class="r2">+1 punto in classifica</div></div>`
+        : `<div class="result ko"><div class="r1">❌ Sbagliato, bevi! 🥂</div><div class="r2">L'ha detto: ${esc(ans.name)}</div></div>`;
+    document.getElementById('status').textContent = 'Aspetta la prossima citazione…';
+  } else {
+    res.innerHTML = '';
+    document.getElementById('status').textContent = mine ? '✓ Voto inviato — puoi cambiarlo fino alla rivelazione' : 'Tocca la tua risposta';
+  }
+}
+
+if(Player.name()) start(); else show('nameScreen');
+</script>
+</body>
+</html>

@@ -56,7 +56,7 @@ input[type=file]{display:none;}
 <script>
 /* Ogni foto viene ridotta (max 1000px, JPEG) e salvata in album/{id} = {data, author, t}. */
 const nameInput = document.getElementById('nameInput');
-nameInput.value = localStorage.getItem('fotoAuthor') || localStorage.getItem('verdettoPlayerName') || localStorage.getItem('astaPlayerName') || '';
+nameInput.value = localStorage.getItem('fotoAuthor') || Player.name();
 nameInput.addEventListener('change', () => localStorage.setItem('fotoAuthor', nameInput.value.trim()));
 
 function shrinkImage(file, max=1000, quality=.7){

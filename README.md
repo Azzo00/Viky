@@ -31,6 +31,8 @@ Sito interattivo per la festa di laurea di Victoria "Rana" Rozhko — Economia e
     ├── sfida.html               ← 🃏 Pesca la Sfida
     ├── classifica.html          ← 🏆 Classifica della serata (shot e punti da tutti i giochi)
     ├── bacheca.html             ← 🖼️ Messaggi e foto (home + album), in diretta sul proiettore
+    ├── gioca.html               ← 📱 Ingresso unico dei giocatori: nome una volta, poi segue il gioco in corso
+    ├── chi-lha-detto-voto.html  ← 💬 Voto dal telefono per "Chi l'ha detto?"
     ├── foto.html                ← 📷 Scatta e condividi: foto illimitate dal telefono (album)
     ├── moderazione.html         ← 🛡️ Nascondi/elimina messaggi e foto (codice in cima allo script)
     ├── finale.html              ← 🎓 Gran finale: premi, classifica e foto della serata
@@ -47,7 +49,9 @@ usano **Firebase Realtime Database** (progetto `verdetto-rana`). Le regole di ac
 ### Come si usa alla festa
 1. Sul PC del proiettore apri `games/schermo.html` e premi **Avvia a schermo intero**.
 2. Dal telefono del conduttore apri `games/regia.html` e scegli cosa proiettare.
-3. Per Asta, Verdetto e Quiz gli invitati inquadrano il **QR code** mostrato sullo schermo.
+3. All'inizio gli invitati inquadrano **una volta sola** il QR della home (`games/gioca.html`) e scrivono
+   il nome: il telefono passa da solo al gioco in corso (Asta, Verdetto, Quiz, Chi l'ha detto?) quando
+   il conduttore lo avvia o lo proietta dalla Regia. La Regia mostra chi è connesso.
 4. Shot e punti dei giochi con i nomi finiscono nella **Classifica**, correggibile a mano.
 5. Gli invitati mandano foto da `games/foto.html` (QR sulla Bacheca); da `games/moderazione.html`
    si nasconde ciò che non va. A fine serata, dalla Regia, **Gran Finale**.

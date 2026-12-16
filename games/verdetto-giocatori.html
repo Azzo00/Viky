@@ -111,14 +111,8 @@ body::before{content:'';position:fixed;inset:0;z-index:0;pointer-events:none;bac
 <script>
 const ROOT = 'verdetto';
 
-function getPlayerId(){
-  let id = localStorage.getItem('verdettoPlayerId');
-  if(!id){
-    id = 'p' + Math.random().toString(36).slice(2, 10);
-    localStorage.setItem('verdettoPlayerId', id);
-  }
-  return id;
-}
+/* Identità unica per tutti i giochi (vedi Player in shared/common.js) */
+function getPlayerId(){ return Player.id(); }
 const myId = getPlayerId();
 
 let currentIndex = null;
@@ -127,12 +121,12 @@ let lastPhaseSeen = null;
 Phone.keepAwake();
 
 /* Nome del giurato: serve per la classifica della serata e per lo schermo del proiettore */
-let myName = localStorage.getItem('verdettoPlayerName');
+let myName = Player.name();
 function registerName(){
   const n = document.getElementById('nameInput').value.trim();
   if(!n) return;
   myName = n.slice(0,24);
-  localStorage.setItem('verdettoPlayerName', myName);
+  Player.setName(myName);
   start();
 }
 function start(){

@@ -43,3 +43,6 @@
 body.phone{touch-action:manipulation;-webkit-tap-highlight-color:transparent;}
 body.phone button{min-height:56px;}
 body.phone .frog-mascot{display:none;}
+
+/* Pagine dei giochi aperte dentro gioca.html */
+.in-hub .back-btn{visibility:hidden;}

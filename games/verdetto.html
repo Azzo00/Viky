@@ -205,7 +205,7 @@ const ROOT = 'verdetto';
 
 document.getElementById('urlGiocatori').textContent = new URL('verdetto-giocatori.html', location.href).href;
 document.getElementById('urlVictoria').textContent = new URL('verdetto-victoria.html', location.href).href;
-QR.render(document.getElementById('qrGiocatori'), QR.url('verdetto-giocatori.html'));
+QR.render(document.getElementById('qrGiocatori'), QR.url('gioca.html'));
 QR.render(document.getElementById('qrVictoria'), QR.url('verdetto-victoria.html'));
 
 const SENTENCES = [
@@ -264,6 +264,7 @@ function renderVictoriaStatus(){
 }
 
 function startGame(){
+  Hub.setGame('verdetto');   // i telefoni in gioca.html passano al Verdetto
   shuffled=SENTENCES.slice().sort(()=>Math.random()-.5);
   sentenceIdx=0; totalShots=0;
   document.getElementById('setupScreen').classList.add('hidden');

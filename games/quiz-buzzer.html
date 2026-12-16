@@ -126,17 +126,11 @@ body::before{content:'';position:fixed;inset:0;z-index:0;pointer-events:none;bac
 const ROOT = 'quiz';
 const LETTERS = ['A','B','C','D','E','F'];
 
-function getPlayerId(){
-  let id = localStorage.getItem('quizPlayerId');
-  if(!id){
-    id = 'p' + Math.random().toString(36).slice(2, 10);
-    localStorage.setItem('quizPlayerId', id);
-  }
-  return id;
-}
+/* Identità unica per tutti i giochi (vedi Player in shared/common.js) */
+function getPlayerId(){ return Player.id(); }
 const myId = getPlayerId();
 let me = {
-  name: localStorage.getItem('quizName') || '',
+  name: Player.name(),
   team: localStorage.getItem('quizTeam') || '',
   teamName: localStorage.getItem('quizTeamName') || '',
 };
@@ -179,6 +173,8 @@ function ensureRegistered(){
 
 /* ── ISCRIZIONE ── */
 function renderJoin(){
+  const ni = document.getElementById('nameInput');
+  if(!ni.value) ni.value = me.name || Player.name();   // il nome è già noto: resta solo la squadra
   const pick = document.getElementById('teamPick');
   if(pickedTeam && !teams[pickedTeam]) pickedTeam = null;
   pick.innerHTML = teamKeys().map(k =>
@@ -191,7 +187,7 @@ function join(){
   if(!name){ showToast('Scrivi il tuo nome!'); return; }
   if(!pickedTeam || !teams[pickedTeam]){ showToast('Scegli una squadra!'); return; }
   me = { name, team: pickedTeam, teamName: teamName(pickedTeam) };
-  localStorage.setItem('quizName', me.name);
+  Player.setName(me.name);
   localStorage.setItem('quizTeam', me.team);
   localStorage.setItem('quizTeamName', me.teamName);
   editing = false;

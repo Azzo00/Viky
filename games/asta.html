@@ -292,7 +292,7 @@ const ROOT = 'asta';
 
 document.getElementById('urlGiocatori').textContent = new URL('asta-giocatori.html', location.href).href;
 document.getElementById('urlVictoria').textContent = new URL('asta-victoria.html', location.href).href;
-QR.render(document.getElementById('qrGiocatori'), QR.url('asta-giocatori.html'));
+QR.render(document.getElementById('qrGiocatori'), QR.url('gioca.html'));
 QR.render(document.getElementById('qrVictoria'), QR.url('asta-victoria.html'));
 
 const DEFAULT_ITEMS = [
@@ -317,6 +317,7 @@ db.ref(`${ROOT}/bids`).on('value', snap => { bids = snap.val() || {}; renderBidS
 db.ref(`${ROOT}/verdicts`).on('value', snap => { verdicts = snap.val() || {}; renderVerdictStatus(); });
 
 function startGame(){
+  Hub.setGame('asta');   // i telefoni in gioca.html passano all'Asta
   const tokenStart = Math.max(5, parseInt(document.getElementById('tokenInput').value) || 50);
   cur = 0;
   lotHistory = [];
