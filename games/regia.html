@@ -29,6 +29,8 @@ body{background:var(--dark);color:var(--cream);font-family:'Courier Prime',monos
 .banner-row button{font-family:'Special Elite',cursive;letter-spacing:2px;padding:0 16px;background:var(--gold);color:var(--brown);border:none;cursor:pointer;text-transform:uppercase;}
 .hint{font-size:12px;color:rgba(232,224,204,.6);line-height:1.6;margin-top:6px;}
 .hint a{color:var(--gold);}
+.tile.home{grid-column:1/-1;font-size:15px;padding:20px 10px;border-width:2px;}
+.tile.home span{font-size:30px;}
 </style>
 </head>
 <body class="phone">
@@ -69,10 +71,10 @@ body{background:var(--dark);color:var(--cream);font-family:'Courier Prime',monos
 /* Pagine proiettabili. I giochi a un solo schermo si usano col mouse sul computer del proiettore;
    Asta, Verdetto, Quiz e Taboo si comandano dalle loro pagine del conduttore. */
 const SCREENS = [
+  { page:'../',                       icon:'🐸', label:'Home — sito della laurea', home:true },
   { page:'finale.html',               icon:'🎓', label:'Gran Finale' },
   { page:'bacheca.html',              icon:'🖼️', label:'Bacheca' },
   { page:'classifica.html?big',       icon:'🏆', label:'Classifica' },
-  { page:'../index.html',             icon:'🐸', label:'Home' },
   { page:'asta-proiettore.html',      icon:'🏦', label:'Asta (proiettore)' },
   { page:'verdetto-proiettore.html',  icon:'⚖️', label:'Verdetto (proiettore)' },
   { page:'quiz.html',                 icon:'🔔', label:'Quiz a Squadre' },
@@ -90,7 +92,7 @@ const SCREENS = [
 let current = null;
 
 document.getElementById('grid').innerHTML = SCREENS.map((s,i) =>
-  `<button class="tile" data-page="${s.page}" onclick="show(${i})"><span>${s.icon}</span>${esc(s.label)}</button>`).join('');
+  `<button class="tile${s.home?' home':''}" data-page="${s.page}" onclick="show(${i})"><span>${s.icon}</span>${esc(s.label)}</button>`).join('');
 
 db.ref('regia/schermo').on('value', snap => {
   const v = snap.val();
