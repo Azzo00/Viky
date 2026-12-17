@@ -46,3 +46,108 @@ body.phone .frog-mascot{display:none;}
 
 /* Pagine dei giochi aperte dentro gioca.html */
 .in-hub .back-btn{visibility:hidden;}
+
+/* ═══════════ ESPERIENZA MODERNA: transizioni, tocco, profondità ═══════════ */
+
+/* Passaggio animato tra le pagine (browser recenti; gli altri cambiano pagina come prima) */
+@view-transition{navigation:auto;}
+::view-transition-old(root){animation:vtOut .28s cubic-bezier(.4,0,1,1) both;}
+::view-transition-new(root){animation:vtIn .42s cubic-bezier(.16,1,.3,1) both;}
+@keyframes vtOut{to{opacity:0;transform:scale(.97);filter:blur(4px);}}
+@keyframes vtIn{from{opacity:0;transform:scale(1.03);filter:blur(4px);}}
+.game-header{view-transition-name:game-header;}
+
+/* Barra di avanzamento della pagina */
+.scroll-progress{position:fixed;left:0;top:0;height:3px;width:100%;transform-origin:0 50%;transform:scaleX(0);background:linear-gradient(90deg,var(--gold),var(--gold-light),var(--gold));z-index:1000;pointer-events:none;box-shadow:0 0 10px rgba(201,151,58,.6);}
+
+/* Pressione dei pulsanti: piccolo rimbalzo (usa "scale", non tocca i transform esistenti) */
+:where(button,.btn,.big-btn,.game-btn,.back-btn,.tab,.tile,a.add-msg-btn){transition:scale .18s cubic-bezier(.34,1.56,.64,1);}
+:where(button,.btn,.big-btn,.game-btn,.back-btn,.tab,.tile,a.add-msg-btn):active{scale:.95;}
+
+/* Comparsa allo scorrimento: data-reveal="up|left|right|zoom" */
+[data-reveal]{opacity:0;transition:opacity .8s cubic-bezier(.16,1,.3,1),transform .8s cubic-bezier(.16,1,.3,1),filter .8s;transition-delay:var(--rd,0s);}
+[data-reveal="up"]{transform:translateY(40px);}
+[data-reveal="left"]{transform:translateX(-50px);}
+[data-reveal="right"]{transform:translateX(50px);}
+[data-reveal="zoom"]{transform:scale(.88);filter:blur(6px);}
+[data-reveal].in{opacity:1;transform:none;filter:none;}
+
+/* Schede che si inclinano verso il dito/mouse */
+.tilt{transform-style:preserve-3d;will-change:transform;transition:transform .5s cubic-bezier(.16,1,.3,1);}
+.tilt.tilting{transition:transform .08s linear;}
+.tilt .tilt-glare{position:absolute;inset:0;pointer-events:none;background:radial-gradient(circle at var(--gx,50%) var(--gy,50%),rgba(255,240,200,.35),transparent 55%);opacity:0;transition:opacity .3s;z-index:2;mix-blend-mode:soft-light;}
+.tilt.tilting .tilt-glare{opacity:1;}
+
+/* Effetto vetro */
+.glass{background:rgba(255,248,230,.08);border:1px solid rgba(232,201,122,.28);backdrop-filter:blur(14px) saturate(140%);-webkit-backdrop-filter:blur(14px) saturate(140%);box-shadow:0 10px 40px rgba(0,0,0,.25),inset 0 1px 0 rgba(255,255,255,.12);}
+
+/* Sagome di caricamento */
+.skeleton{position:relative;overflow:hidden;background:rgba(201,151,58,.12);}
+.skeleton::after{content:'';position:absolute;inset:0;transform:translateX(-100%);background:linear-gradient(90deg,transparent,rgba(255,248,230,.45),transparent);animation:shimmer 1.4s infinite;}
+@keyframes shimmer{to{transform:translateX(100%);}}
+
+/* Testo con riflesso dorato che scorre */
+.shine{background:linear-gradient(110deg,currentColor 35%,#fff6d8 50%,currentColor 65%);background-size:250% 100%;-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;animation:shine 4.5s ease-in-out infinite;}
+@keyframes shine{0%,30%{background-position:120% 0}70%,100%{background-position:-20% 0}}
+
+/* Lettere che entrano una alla volta (Fx.splitLetters) */
+.split-char{display:inline-block;opacity:0;transform:translateY(.6em) rotate(8deg);animation:charIn .7s cubic-bezier(.16,1,.3,1) forwards;animation-delay:calc(var(--i) * 45ms + var(--base,0ms));}
+@keyframes charIn{to{opacity:1;transform:none;}}
+
+/* Numeri che rotolano */
+.roll{display:inline-block;font-variant-numeric:tabular-nums;}
+.roll.bump{animation:bump .5s cubic-bezier(.34,1.56,.64,1);}
+@keyframes bump{40%{transform:scale(1.35);color:#fff6d8;text-shadow:0 0 14px rgba(232,201,122,.9);}}
+
+/* Momenti a tutto schermo: conto alla rovescia, vincitori, rivelazioni */
+.moment{position:fixed;inset:0;z-index:5000;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:20px;background:radial-gradient(ellipse at center,rgba(61,43,31,.82),rgba(13,10,7,.95));backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);animation:momentIn .35s ease both;pointer-events:none;}
+.moment.out{animation:momentOut .4s ease both;}
+.moment .m-emoji{font-size:clamp(60px,14vw,160px);line-height:1;animation:pop .7s cubic-bezier(.34,1.56,.64,1) both;}
+.moment .m-title{font-family:'Playfair Display',serif;font-style:italic;font-weight:700;font-size:clamp(44px,11vw,150px);line-height:1;color:var(--gold);text-shadow:0 6px 40px rgba(201,151,58,.55);animation:pop .7s .08s cubic-bezier(.34,1.56,.64,1) both;}
+.moment .m-sub{font-family:'Special Elite',cursive;font-size:clamp(14px,2.6vw,30px);letter-spacing:4px;text-transform:uppercase;color:var(--gold-light);margin-top:18px;animation:fadeUpM .6s .3s ease both;}
+.moment .m-count{font-family:'Playfair Display',serif;font-weight:700;font-size:clamp(120px,32vw,380px);line-height:1;color:var(--gold);text-shadow:0 0 60px rgba(201,151,58,.7);animation:countPop .9s cubic-bezier(.16,1,.3,1) both;}
+.moment::before{content:'';position:absolute;width:140vmax;height:140vmax;background:repeating-conic-gradient(from 0deg,transparent 0 10deg,rgba(201,151,58,.08) 10deg 20deg);animation:spin 18s linear infinite;z-index:-1;}
+@keyframes momentIn{from{opacity:0}}
+@keyframes momentOut{to{opacity:0;transform:scale(1.05)}}
+@keyframes pop{from{opacity:0;transform:scale(.4)}}
+@keyframes fadeUpM{from{opacity:0;transform:translateY(20px)}}
+@keyframes countPop{0%{opacity:0;transform:scale(2.4)}35%{opacity:1;transform:scale(1)}100%{opacity:.0;transform:scale(.6)}}
+@keyframes spin{to{transform:rotate(360deg)}}
+
+/* Coriandoli condivisi (Fx.confetti) */
+.fx-confetti{position:fixed;top:-12px;pointer-events:none;z-index:6000;animation:fxFall linear forwards;}
+@keyframes fxFall{0%{transform:translate3d(0,-20px,0) rotate(0)}100%{transform:translate3d(var(--dx,0),105vh,0) rotate(var(--rot,720deg));opacity:.6}}
+
+/* ── Rana animata (SVG) ── */
+.frog-mascot .frog-face{width:58px;height:58px;font-size:0;filter:drop-shadow(0 6px 8px rgba(0,0,0,.35));transform-origin:50% 100%;}
+.frog-svg{width:100%;height:100%;overflow:visible;}
+.frog-svg .lid{transform-box:fill-box;transform-origin:50% 0;transform:scaleY(0);animation:blink 5s infinite;}
+.frog-svg .lid.r{animation-delay:.04s;}
+@keyframes blink{0%,92%,100%{transform:scaleY(0)}95%{transform:scaleY(1)}}
+.frog-svg .pupil{transition:transform .2s;}
+.frog-svg .m-happy,.frog-svg .m-sad{transition:opacity .15s;}
+.frog-svg .m-sad{opacity:0;}
+.frog-svg .arm{transform-box:fill-box;transition:transform .3s cubic-bezier(.34,1.56,.64,1);}
+.frog-svg .arm.l{transform-origin:100% 100%;}
+.frog-svg .arm.r{transform-origin:0 100%;}
+.frog-mascot.cheer .arm.l{transform:rotate(55deg);}
+.frog-mascot.cheer .arm.r{transform:rotate(-55deg);}
+.frog-mascot.oops .m-happy{opacity:0;}
+.frog-mascot.oops .m-sad{opacity:1;}
+.frog-mascot.oops .pupil{transform:translateY(2px);}
+.frog-mascot{transition:transform .3s;}
+.frog-mascot:hover{transform:scale(1.08) rotate(-4deg);}
+.frog-bubble{left:64px;bottom:44px;border-radius:14px 14px 14px 2px;box-shadow:0 6px 18px rgba(0,0,0,.25);}
+.frog-mascot.talking .frog-bubble{animation:bubbleIn .35s cubic-bezier(.34,1.56,.64,1);}
+@keyframes bubbleIn{from{transform:scale(.6) translateY(10px);opacity:0}}
+
+/* Chi preferisce meno movimento (impostazione del telefono/PC) vede tutto fermo */
+@media (prefers-reduced-motion: reduce){
+  *,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;}
+  [data-reveal],.split-char{opacity:1!important;transform:none!important;filter:none!important;}
+  @view-transition{navigation:none;}
+}
+
+/* Lettere animate con bagliore dorato (al posto del riflesso, che non funziona sulle lettere separate) */
+.glow-letters .split-char{animation:charIn .7s cubic-bezier(.16,1,.3,1) forwards, glowPulse 3.2s ease-in-out infinite;animation-delay:calc(var(--i) * 45ms + var(--base,0ms)), calc(var(--i) * 120ms + 1.6s);}
+@keyframes glowPulse{0%,100%{text-shadow:none}50%{text-shadow:0 0 18px rgba(201,151,58,.75),0 0 2px rgba(201,151,58,.9)}}

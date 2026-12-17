@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>🐸 Laurea di Rana — Victoria Rozhko</title>
 <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,700;1,400&family=Special+Elite&family=Courier+Prime:wght@400;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="games/shared/style.css">
+<link rel="stylesheet" href="games/shared/style.css?v=2612a">
 <style>
 :root {
   --cream:#F5F0E8; --dark:#1A1410; --brown:#3D2B1F;
@@ -13,6 +13,7 @@
   --green:#2D5A3D; --paper:#E8E0CC; --paper2:#DED5BC;
 }
 *{margin:0;padding:0;box-sizing:border-box;}
+html{scroll-behavior:smooth;}
 body{background:var(--cream);color:var(--dark);font-family:'Courier Prime',monospace;overflow-x:hidden;}
 
 /* TICKER */
@@ -179,16 +180,61 @@ input[type="file"]{display:none;}
 .confetti-particle{position:fixed;pointer-events:none;z-index:9999;animation:fall linear forwards;border-radius:2px;}
 @keyframes fall{0%{transform:translateY(-20px) rotate(0deg);opacity:1}100%{transform:translateY(105vh) rotate(720deg);opacity:0}}
 
+/* ═══ RINNOVO: profondità, movimento, mattonelle ═══ */
+.hero{min-height:88vh;display:flex;flex-direction:column;justify-content:center;isolation:isolate;}
+.hero-blob{position:absolute;border-radius:50%;filter:blur(60px);opacity:.55;z-index:-1;will-change:transform;pointer-events:none;}
+.hero-blob.b1{width:46vmax;height:46vmax;left:-14vmax;top:-12vmax;background:radial-gradient(circle,rgba(201,151,58,.55),transparent 65%);}
+.hero-blob.b2{width:40vmax;height:40vmax;right:-12vmax;bottom:-14vmax;background:radial-gradient(circle,rgba(45,90,61,.45),transparent 65%);}
+.hero-blob.b3{width:22vmax;height:22vmax;left:55%;top:8%;background:radial-gradient(circle,rgba(139,32,32,.28),transparent 65%);}
+.hero-layer{will-change:transform;}
+.hero h1{opacity:1;animation:none;text-shadow:0 2px 0 rgba(255,255,255,.4);}
+.hero h1 em{color:var(--green);}
+.hero-mascot{width:96px;height:96px;margin:0 auto 8px;opacity:0;animation:fadeUp .8s .1s forwards, heroBob 3.4s 1s ease-in-out infinite;}
+.hero-mascot svg{width:100%;height:100%;overflow:visible;filter:drop-shadow(0 10px 14px rgba(61,43,31,.3));}
+@keyframes heroBob{0%,100%{transform:translateY(0) rotate(-2deg)}50%{transform:translateY(-10px) rotate(2deg)}}
+.hero-cta{display:inline-flex;gap:10px;align-items:center;margin-top:26px;padding:14px 26px;border-radius:999px;background:var(--brown);color:var(--gold-light);font-family:'Special Elite',cursive;letter-spacing:2px;text-transform:uppercase;font-size:12px;text-decoration:none;box-shadow:0 10px 30px rgba(61,43,31,.35);opacity:0;animation:fadeUp .8s 1.2s forwards;transition:transform .25s,box-shadow .25s;}
+.hero-cta:hover{transform:translateY(-3px);box-shadow:0 16px 40px rgba(61,43,31,.45);}
+
+.timeline::before{opacity:.35;}
+.tl-line{position:absolute;left:12px;top:0;width:2px;height:100%;background:linear-gradient(var(--gold),var(--gold-light));transform-origin:top;transform:scaleY(var(--p,0));box-shadow:0 0 12px rgba(201,151,58,.7);}
+.tl-item::before{transition:transform .4s cubic-bezier(.34,1.56,.64,1),color .4s,text-shadow .4s;color:rgba(201,151,58,.4);}
+.tl-item.lit::before{color:var(--gold);transform:scale(1.5);text-shadow:0 0 12px rgba(201,151,58,.9);}
+
+.carousel-slide{transition:opacity .55s,transform .55s cubic-bezier(.16,1,.3,1);}
+.carousel-slide:not(.current){opacity:.35;transform:scale(.94);}
+.carousel-track{transition:transform .7s cubic-bezier(.16,1,.3,1);}
+
+.message-card.skeleton-card{border-color:rgba(61,43,31,.2);box-shadow:none;min-height:150px;}
+.message-card.skeleton-card .sk{height:12px;margin:10px 0;border-radius:6px;}
+
+.games-grid{grid-template-columns:repeat(4,minmax(0,1fr));grid-auto-flow:dense;}
+.game-btn{border-radius:18px;background:rgba(255,248,230,.03);backdrop-filter:blur(6px);}
+.game-btn::before{border-radius:16px;}
+.game-btn.feat{order:-1;grid-column:span 2;padding:38px 24px;background:linear-gradient(135deg,rgba(201,151,58,.16),rgba(45,90,61,.14));border-color:rgba(201,151,58,.55);}
+.game-btn.feat .gbicon{font-size:52px;}
+.game-btn.feat .gbtitle{font-size:24px;}
+.game-btn .live{position:absolute;top:12px;right:12px;z-index:3;font-family:'Special Elite',cursive;font-size:9px;letter-spacing:2px;text-transform:uppercase;color:var(--brown);background:var(--gold-light);padding:3px 8px;border-radius:999px;}
+.game-btn .live::before{content:'';display:inline-block;width:6px;height:6px;border-radius:50%;background:#2d8a3d;margin-right:5px;vertical-align:1px;animation:livePulse 1.6s infinite;}
+@keyframes livePulse{50%{opacity:.25}}
+.games-section::after{content:'';position:absolute;inset:0;background:radial-gradient(ellipse at 20% 0%,rgba(201,151,58,.12),transparent 50%),radial-gradient(ellipse at 90% 100%,rgba(45,90,61,.18),transparent 50%);pointer-events:none;}
+.games-inner{position:relative;z-index:1;}
+.photo-card,.message-card,.fact-card{border-radius:4px;}
+.modal-overlay.open{animation:fadeIn .25s ease;backdrop-filter:blur(6px);}
+@keyframes fadeIn{from{opacity:0}}
+
 /* RESPONSIVE */
+@media(max-width:900px){ .games-grid{grid-template-columns:repeat(2,minmax(0,1fr));} }
 @media(max-width:680px){
   .photo-grid{grid-template-columns:1fr 1fr;}
   .games-grid{grid-template-columns:1fr 1fr;}
   .carousel-arrow{display:none;}
+  .hero{min-height:82vh;}
   .stat-num{font-size:32px;}
 }
 @media(max-width:420px){
   .photo-grid{grid-template-columns:1fr;}
   .games-grid{grid-template-columns:1fr;}
+  .game-btn.feat{grid-column:span 1;}
 }
 .photo-card.saving .photo-placeholder::after{content:'Salvataggio…';position:absolute;inset:auto 0 0 0;background:rgba(61,43,31,.8);color:var(--gold-light);font-family:'Special Elite',cursive;font-size:11px;letter-spacing:2px;padding:6px;text-align:center;}
 .live-note{font-family:'Special Elite',cursive;font-size:10px;letter-spacing:2px;color:var(--brown);opacity:.55;text-transform:uppercase;text-align:center;margin-top:10px;}
@@ -224,11 +270,16 @@ input[type="file"]{display:none;}
 
 <!-- HERO -->
 <header class="hero" id="hero">
+  <div class="hero-blob b1" data-depth="-0.25"></div>
+  <div class="hero-blob b2" data-depth="0.2"></div>
+  <div class="hero-blob b3" data-depth="0.4"></div>
+  <div class="hero-mascot hero-layer" id="heroMascot" data-depth="0.12"></div>
   <div class="hero-ornament">✦ &nbsp; Laurea Triennale — Unimore — 2025 &nbsp; ✦</div>
-  <h1>Victoria<br><em>"Rana"</em><br>Rozhko</h1>
+  <h1 id="heroTitle" class="hero-layer" data-depth="0.06">Victoria<br><em class="glow-letters">"Rana"</em><br>Rozhko</h1>
   <div class="hero-sub">Economia &amp; Marketing Internazionale</div>
   <div class="hero-frog">~ ~ ~ 🐸 piedi freddi, laurea calda 🐸 ~ ~ ~</div>
   <p class="hero-desc">Dopo 3–4 anni di appunti perfetti, lezioni in loop, font corretti al decimo di punto, un Erasmus che era più sfacimento che studio… benvenuti alla festa di laurea di Rana!</p>
+  <div><a class="hero-cta" href="#giochi">🎲 &nbsp;Vai ai giochi</a></div>
   <div class="scroll-hint">
     <span>Scorri</span>
     <div class="scroll-arrow"></div>
@@ -253,7 +304,8 @@ input[type="file"]{display:none;}
     <h2 class="section-title">La <em>Carriera</em> di Rana</h2>
     <p class="section-desc">Documentazione storica verificata — fonte: testimoni oculari</p>
   </div>
-  <div class="timeline">
+  <div class="timeline" id="timeline">
+    <div class="tl-line"></div>
     <div class="tl-item reveal-left">
       <div class="tl-year">Anno I — L'Inizio</div>
       <div class="tl-title">L'iscrizione e il grande piano</div>
@@ -347,6 +399,8 @@ input[type="file"]{display:none;}
           <!-- SLIDE 3: Messaggi -->
           <div class="carousel-slide">
             <div class="messages-grid" id="messagesGrid">
+              <div class="message-card skeleton-card"><div class="sk skeleton" style="width:90%"></div><div class="sk skeleton" style="width:75%"></div><div class="sk skeleton" style="width:40%;margin-top:24px"></div></div>
+              <div class="message-card skeleton-card"><div class="sk skeleton" style="width:80%"></div><div class="sk skeleton" style="width:60%"></div><div class="sk skeleton" style="width:35%;margin-top:24px"></div></div>
               <div class="message-card"><div class="message-text">Il tuo metodo Airdrop è un'opera d'arte incompresa. Darwin avrebbe scritto un capitolo su di te.</div><div class="message-author">— Il tuo ragazzo (patatona)</div></div>
               <div class="message-card"><div class="message-text">Bruxelles non sarà mai la stessa cosa senza di te. Congratulazioni Rana — ce l'hai fatta davvero!</div><div class="message-author">— Carlotta &amp; Annalisa, Trieste</div></div>
               <div class="message-card"><div class="message-text">Non ho mai visto nessuno studiare con così tanta cura… e così poco anticipo. Sei un'ispirazione pura.</div><div class="message-author">— Testimone oculare, Unimore</div></div>
@@ -383,7 +437,7 @@ input[type="file"]{display:none;}
 </div>
 
 <!-- GIOCHI -->
-<div class="games-section">
+<div class="games-section" id="giochi">
   <div class="games-inner">
     <div class="games-header reveal">
       <h2>I Giochi della Festa</h2>
@@ -393,14 +447,14 @@ input[type="file"]{display:none;}
       <a class="game-btn reveal" href="games/slot.html" style="transition-delay:.05s"><span class="gbicon">🎰</span><span class="gbtitle">Slot Machine</span><span class="gbdesc">Gira i rulli della laurea</span></a>
       <a class="game-btn reveal" href="games/grafici.html" style="transition-delay:.1s"><span class="gbicon">📊</span><span class="gbtitle">Grafici Assurdi</span><span class="gbdesc">Dati ufficiali su Victoria</span></a>
       <a class="game-btn reveal" href="games/paese.html" style="transition-delay:.15s"><span class="gbicon">🌍</span><span class="gbtitle">Marketing Internazionale</span><span class="gbdesc">Indovina il paese</span></a>
-      <a class="game-btn reveal" href="games/asta.html" style="transition-delay:.25s"><span class="gbicon">🏦</span><span class="gbtitle">Asta Alcolica</span><span class="gbdesc">Punta meno di tutti e affronti la prova</span></a>
+      <a class="game-btn reveal feat" href="games/asta.html" style="transition-delay:.25s"><span class="live">dal telefono</span><span class="gbicon">🏦</span><span class="gbtitle">Asta Alcolica</span><span class="gbdesc">Punta meno di tutti e affronti la prova</span></a>
       <a class="game-btn reveal" href="games/roulette.html" style="transition-delay:.3s"><span class="gbicon">🎲</span><span class="gbtitle">Roulette degli Shot</span><span class="gbdesc">Chi beve lo shot vero?</span></a>
       <a class="game-btn reveal" href="games/avanti.html" style="transition-delay:.35s"><span class="gbicon">🎤</span><span class="gbtitle">Avanti Magistrale</span><span class="gbdesc">Rispondi o bevi!</span></a>
       <a class="game-btn reveal" href="games/taboo.html" style="transition-delay:.4s"><span class="gbicon">🃏</span><span class="gbtitle">Taboo — Edizione Rana</span><span class="gbdesc">Senza dire le parole vietate</span></a>
       <a class="game-btn reveal" href="games/dado.html" style="transition-delay:.45s"><span class="gbicon">🎲</span><span class="gbtitle">Dado delle Conseguenze</span><span class="gbdesc">Il dado decide tutto</span></a>
-      <a class="game-btn reveal" href="games/verdetto.html" style="transition-delay:.5s"><span class="gbicon">⚖️</span><span class="gbtitle">Verdetto della Giuria</span><span class="gbdesc">Vero o falso? Chi sbaglia beve</span></a>
-      <a class="game-btn reveal" href="games/chi-lha-detto.html" style="transition-delay:.55s"><span class="gbicon">💬</span><span class="gbtitle">Chi l'ha detto?</span><span class="gbdesc">Victoria o un professore?</span></a>
-      <a class="game-btn reveal" href="games/quiz.html" style="transition-delay:.6s"><span class="gbicon">🔔</span><span class="gbtitle">Quiz a Squadre</span><span class="gbdesc">Buzzer dal telefono</span></a>
+      <a class="game-btn reveal feat" href="games/verdetto.html" style="transition-delay:.5s"><span class="live">dal telefono</span><span class="gbicon">⚖️</span><span class="gbtitle">Verdetto della Giuria</span><span class="gbdesc">Vero o falso? Chi sbaglia beve</span></a>
+      <a class="game-btn reveal feat" href="games/chi-lha-detto.html" style="transition-delay:.55s"><span class="live">dal telefono</span><span class="gbicon">💬</span><span class="gbtitle">Chi l'ha detto?</span><span class="gbdesc">Victoria o un professore?</span></a>
+      <a class="game-btn reveal feat" href="games/quiz.html" style="transition-delay:.6s"><span class="live">dal telefono</span><span class="gbicon">🔔</span><span class="gbtitle">Quiz a Squadre</span><span class="gbdesc">Buzzer dal telefono</span></a>
       <a class="game-btn reveal" href="games/sfida.html" style="transition-delay:.65s"><span class="gbicon">🃏</span><span class="gbtitle">Pesca la Sfida</span><span class="gbdesc">Il mazzo delle penitenze</span></a>
       <a class="game-btn reveal extra" href="games/classifica.html" style="transition-delay:.7s"><span class="gbicon">🏆</span><span class="gbtitle">Classifica della Serata</span><span class="gbdesc">Shot e punti di tutti</span></a>
       <a class="game-btn reveal extra" href="games/foto.html" style="transition-delay:.72s"><span class="gbicon">📷</span><span class="gbtitle">Scatta e condividi</span><span class="gbdesc">Manda foto alla bacheca</span></a>
@@ -433,9 +487,9 @@ input[type="file"]{display:none;}
 
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
-<script src="games/shared/firebase.js"></script>
+<script src="games/shared/firebase.js?v=2612a"></script>
 <script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.min.js"></script>
-<script src="games/shared/common.js"></script>
+<script src="games/shared/common.js?v=2612a"></script>
 <script>
 /* HERO PARTICLES */
 (function(){
@@ -479,6 +533,7 @@ const LABELS=['Copertina','Foto','Messaggi'];
 let cur=0;
 function updateCarousel(){
   document.getElementById('carouselTrack').style.transform=`translateX(-${cur*100}%)`;
+  document.querySelectorAll('.carousel-slide').forEach((sl,i)=>sl.classList.toggle('current',i===cur));
   document.querySelectorAll('.dot').forEach((d,i)=>d.classList.toggle('active',i===cur));
   document.getElementById('slideLabel').textContent=LABELS[cur];
 }
@@ -492,6 +547,45 @@ function goToSlide(i){cur=i;updateCarousel();}
   vp.addEventListener('touchstart',e=>sx=e.touches[0].clientX,{passive:true});
   vp.addEventListener('touchend',e=>{const dx=e.changedTouches[0].clientX-sx;if(Math.abs(dx)>40)moveCarousel(dx<0?1:-1);},{passive:true});
 })();
+
+updateCarousel();
+
+/* ═══ RINNOVO: rana, titolo animato, profondità, linea del tempo, schede inclinabili ═══ */
+document.getElementById('heroMascot').innerHTML = (typeof FROG_SVG !== 'undefined') ? FROG_SVG.replace(/fg(Skin|Belly)/g,'hero$1') : '🐸';
+Fx.splitLetters(document.getElementById('heroTitle'), 350);
+
+(function(){
+  const layers=[...document.querySelectorAll('#hero [data-depth]')];
+  let mx=0,my=0,tick=false;
+  function paint(){
+    tick=false;
+    const sy=Math.min(scrollY,innerHeight);
+    layers.forEach(l=>{
+      const d=+l.dataset.depth;
+      l.style.transform=`translate3d(${mx*d*60}px,${my*d*60 + sy*d*1.2}px,0)`;
+    });
+  }
+  const req=()=>{ if(!tick){ tick=true; requestAnimationFrame(paint); } };
+  if(!Fx.calm){
+    addEventListener('scroll',req,{passive:true});
+    addEventListener('pointermove',e=>{ mx=e.clientX/innerWidth-.5; my=e.clientY/innerHeight-.5; req(); },{passive:true});
+    addEventListener('deviceorientation',e=>{ if(e.gamma==null) return; mx=Math.max(-.5,Math.min(.5,e.gamma/60)); my=Math.max(-.5,Math.min(.5,(e.beta-45)/60)); req(); });
+  }
+})();
+
+(function(){
+  const tl=document.getElementById('timeline'), items=[...tl.querySelectorAll('.tl-item')];
+  function upd(){
+    const r=tl.getBoundingClientRect(), mid=innerHeight*.6;
+    const p=Math.max(0,Math.min(1,(mid-r.top)/r.height));
+    tl.style.setProperty('--p',p.toFixed(3));
+    items.forEach(it=>it.classList.toggle('lit', it.getBoundingClientRect().top < mid));
+  }
+  addEventListener('scroll',upd,{passive:true}); addEventListener('resize',upd); upd();
+})();
+
+Fx.tilt('.magazine',6);
+Fx.tilt('.photo-card,.fact-card,.game-btn',9);
 
 /* FOTO */
 function triggerUpload(i){document.getElementById('file-'+i).click();}
@@ -572,10 +666,14 @@ function addMessageCard(m, animate, key){
     setTimeout(()=>{c.style.opacity='1';c.style.transform='translateY(0)';},30);
   }
   document.getElementById('messagesGrid').appendChild(c);
+  Fx.tilt('.message-card:not(.skeleton-card)',7);
 }
+function dropSkeletons(){ document.querySelectorAll('.skeleton-card').forEach(c=>c.remove()); }
+setTimeout(dropSkeletons, 2500);
 if(db){
   const openedAt=Date.now()-2000;
   db.ref('messaggi').limitToLast(100).on('child_added', snap=>{
+    dropSkeletons();
     const m=snap.val()||{};
     const fresh=(m.t||0)>openedAt;   // arrivato dopo l'apertura della pagina
     addMessageCard(m, fresh, snap.key);
@@ -594,6 +692,7 @@ if(db){
 
 /* CONFETTI */
 function launchConfetti(){
+  if(typeof Fx!=='undefined'){ Fx.confetti(180); Sfx.play('jackpot'); Frog.cheer('Evviva!'); return; }
   const colors=['#C9973A','#2D5A3D','#8B2020','#F5F0E8','#3D2B1F','#E8C97A','#DED5BC'];
   for(let i=0;i<150;i++){
     setTimeout(()=>{

@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>🏆 Classifica della Serata — Rana Laurea</title>
 <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,700;1,400&family=Special+Elite&family=Courier+Prime:wght@400;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="shared/style.css">
+<link rel="stylesheet" href="shared/style.css?v=2612a">
 <style>
 *{margin:0;padding:0;box-sizing:border-box;}
 body{background:var(--dark);color:var(--cream);font-family:'Courier Prime',monospace;min-height:100vh;}
@@ -16,7 +16,7 @@ body{background:var(--dark);color:var(--cream);font-family:'Courier Prime',monos
 .tabs{display:flex;gap:8px;margin-bottom:16px;}
 .tab{font-family:'Special Elite',cursive;font-size:11px;letter-spacing:2px;padding:8px 16px;border:1.5px solid rgba(201,151,58,.4);background:transparent;color:var(--gold);cursor:pointer;text-transform:uppercase;}
 .tab.active{background:var(--gold);color:var(--brown);}
-.row{display:grid;grid-template-columns:44px 1fr auto auto;align-items:center;gap:12px;padding:12px 14px;border-bottom:1px dashed rgba(201,151,58,.2);animation:fadeIn .3s ease both;}
+.row{display:grid;grid-template-columns:44px 1fr auto auto;align-items:center;gap:12px;padding:12px 14px;border-bottom:1px dashed rgba(201,151,58,.2);border-radius:10px;position:relative;}
 .row:nth-child(1){background:rgba(201,151,58,.14);}
 .row:nth-child(2){background:rgba(201,151,58,.08);}
 .row:nth-child(3){background:rgba(201,151,58,.04);}
@@ -82,8 +82,8 @@ body.big .name{font-size:40px;} body.big .val{font-size:34px;} body.big .pos{fon
 
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
-<script src="shared/firebase.js"></script>
-<script src="shared/common.js"></script>
+<script src="shared/firebase.js?v=2612a"></script>
+<script src="shared/common.js?v=2612a"></script>
 <script>
 /* I giochi scrivono qui con Serata.add(); da questa pagina si corregge a mano. */
 let people = {}, sortBy = 'shots';
@@ -104,23 +104,36 @@ function setSort(k){
   render();
 }
 
+let lastVals = {}, lastSort = null;
 function render(){
   const list = Object.entries(people).map(([key, p]) => ({ key, ...p }))
     .sort((a,b) => (b[sortBy]||0) - (a[sortBy]||0) || a.name.localeCompare(b.name));
   const el = document.getElementById('board');
-  if(!list.length){ el.innerHTML = '<div class="empty">Nessuno ha ancora bevuto… per ora.</div>'; return; }
-  el.innerHTML = list.map((p,i) => `
-    <div class="row">
+  if(!list.length){ el.innerHTML = '<div class="empty">Nessuno ha ancora bevuto… per ora.</div>'; lastVals = {}; return; }
+  /* Le righe scivolano nella nuova posizione e i numeri rotolano al nuovo valore */
+  const play = Fx.flip(el);
+  const sortChanged = lastSort !== sortBy; lastSort = sortBy;
+  el.innerHTML = list.map((p,i) => {
+    const v = (sortBy==='shots' ? p.shots : p.points) || 0;
+    const old = (!sortChanged && lastVals[p.key] !== undefined) ? lastVals[p.key] : v;
+    return `
+    <div class="row" data-key="${esc(p.key)}">
       <div class="pos">${i===0?'🏆':i+1}</div>
       <div class="name">${esc(p.name)}</div>
-      <div class="val">${sortBy==='shots' ? `🥂 ${p.shots||0}` : `⭐ ${p.points||0}`}</div>
+      <div class="val">${sortBy==='shots' ? '🥂' : '⭐'} <span class="roll" data-val="${old}" data-to="${v}">${old}</span></div>
       <div class="ctrls">
         <button title="+1 shot" onclick="adj('${p.key}',1,0)">🥂+</button>
         <button title="-1 shot" onclick="adj('${p.key}',-1,0)">🥂−</button>
         <button title="+1 punto" onclick="adj('${p.key}',0,1)">⭐+</button>
         <button title="-1 punto" onclick="adj('${p.key}',0,-1)">⭐−</button>
       </div>
-    </div>`).join('');
+    </div>`; }).join('');
+  play();
+  lastVals = {};
+  el.querySelectorAll('.roll').forEach(r => {
+    const to = +r.dataset.to; lastVals[r.closest('.row').dataset.key] = to;
+    if(+r.dataset.val !== to) Fx.count(r, to);
+  });
 }
 
 function adj(key, shots, points){

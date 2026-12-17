@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>🃏 Taboo — Conduttore</title>
 <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,700;1,400&family=Special+Elite&family=Courier+Prime:wght@400;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="shared/style.css">
+<link rel="stylesheet" href="shared/style.css?v=2612a">
 <style>
 *{margin:0;padding:0;box-sizing:border-box;}
 body{background:var(--dark);color:var(--cream);font-family:'Courier Prime',monospace;min-height:100vh;display:flex;flex-direction:column;overflow-x:hidden;}
@@ -237,8 +237,8 @@ body::before{content:'';position:fixed;inset:0;z-index:0;pointer-events:none;bac
 
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
-<script src="shared/firebase.js"></script>
-<script src="shared/common.js"></script>
+<script src="shared/firebase.js?v=2612a"></script>
+<script src="shared/common.js?v=2612a"></script>
 <script>
 /* ── CARDS ── */
 const CARDS = [
@@ -331,12 +331,13 @@ function closeGallery(){
 }
 
 /* ── GAME ── */
-function startGame(){
+async function startGame(){
   totalSec = Math.max(10, parseInt(document.getElementById('secInput').value)||45);
   shuffled = CARDS.slice().sort(()=>Math.random()-.5);
   cardIdx=0; pts=0; shots=0; skips=0; taboos=0;
   ['pts','shots','taboos','skips'].forEach(id => document.getElementById(id).textContent = 0);
   document.getElementById('setupScreen').classList.add('hidden');
+  await Moment.countdown(3, 'Via!');
   document.getElementById('gameScreen').classList.remove('hidden');
   showCard();
   startTimer();

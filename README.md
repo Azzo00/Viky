@@ -248,6 +248,12 @@ Le regole sono in `firebase-rules.json` e si incollano a mano in Firebase Consol
 
 ### Consigli pratici
 - Dopo una pubblicazione il browser può tenere la versione vecchia per ~10 minuti: apri le pagine con un po' di anticipo e ricarica.
+- I file comuni sono richiamati con un numero di versione (`shared/common.js?v=2612a`): se modifichi `common.js`,
+  `style.css` o `firebase.js`, cambia quel numero in tutte le pagine, così i telefoni scaricano subito la versione nuova.
+- **Effetti grafici** (in `shared/style.css` e `shared/common.js`): passaggi animati tra le pagine, rimbalzo e vibrazione dei pulsanti,
+  rana animata, schede che si inclinano, comparse allo scorrimento (`data-reveal`, `data-stagger`), numeri che rotolano (`Fx.count`),
+  classifica che si riordina (`Fx.flip`), coriandoli (`Fx.confetti`), momenti a tutto schermo (`Moment.show`, `Moment.countdown`).
+  Chi ha attivato "riduci movimento" sul telefono vede tutto fermo.
 - Le pagine vanno aperte dal sito (https://azzo00.github.io/Viky/), non facendo doppio clic sui file: da file locale Firebase non funziona.
 - Gli strumenti comuni (suoni, rana, QR, classifica, identità del giocatore) sono in `games/shared/common.js`.
 
