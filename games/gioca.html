@@ -28,6 +28,13 @@ body{background:var(--dark);color:var(--cream);font-family:'Courier Prime',monos
 .games{display:grid;grid-template-columns:1fr 1fr;gap:8px;max-width:360px;margin:0 auto;}
 .games button{font-family:'Courier Prime',monospace;font-size:13px;padding:14px 6px;border:1.5px solid rgba(201,151,58,.35);background:rgba(0,0,0,.25);color:var(--cream);cursor:pointer;}
 .games button span{display:block;font-size:22px;margin-bottom:4px;}
+.guests{max-width:360px;margin:0 auto 14px;max-height:52vh;overflow-y:auto;border:1.5px solid rgba(201,151,58,.35);background:rgba(0,0,0,.2);}
+.guests button{display:flex;justify-content:space-between;align-items:center;width:100%;font-family:'Courier Prime',monospace;font-size:17px;text-align:left;padding:13px 14px;background:transparent;color:var(--cream);border:none;border-bottom:1px dashed rgba(201,151,58,.2);cursor:pointer;}
+.guests button:active{background:rgba(201,151,58,.2);}
+.guests button[disabled]{opacity:.4;cursor:default;}
+.guests button small{font-family:'Special Elite',cursive;font-size:10px;letter-spacing:1px;color:var(--gold);text-transform:uppercase;}
+.guests .none{padding:16px;font-size:13px;color:rgba(232,224,204,.6);}
+.linkish{background:none;border:none;color:var(--gold);font-family:'Courier Prime',monospace;font-size:14px;text-decoration:underline;cursor:pointer;padding:8px;}
 </style>
 </head>
 <body class="phone" data-hub data-no-frog>
@@ -41,9 +48,18 @@ body{background:var(--dark);color:var(--cream);font-family:'Courier Prime',monos
 <div class="panel hidden" id="nameScreen">
   <div class="wait-frog">🐸</div>
   <div class="title">Benvenuto/a alla festa!</div>
-  <div class="sub">Scrivi il tuo nome una volta sola:<br>vale per tutti i giochi della serata.</div>
-  <input class="name-input" id="nameInput" maxlength="24" placeholder="Il tuo nome" autocomplete="off">
-  <button class="big-btn" onclick="saveName()">Entra →</button>
+  <div class="sub" id="nameSub">Scrivi il tuo nome una volta sola:<br>vale per tutti i giochi della serata.</div>
+  <!-- Lista invitati (caricata dal CSV di Luma in invitati.html) -->
+  <div id="pickBox" class="hidden">
+    <input class="name-input" id="search" placeholder="🔍 Cerca il tuo nome" autocomplete="off">
+    <div class="guests" id="guestList"></div>
+    <button class="linkish" onclick="setManual(true)">Non trovi il tuo nome? Scrivilo tu</button>
+  </div>
+  <div id="manualBox">
+    <input class="name-input" id="nameInput" maxlength="24" placeholder="Il tuo nome" autocomplete="off">
+    <button class="big-btn" onclick="saveName()">Entra →</button>
+    <button class="linkish hidden" id="backToList" onclick="setManual(false)">← Torna alla lista degli invitati</button>
+  </div>
 </div>
 
 <!-- ATTESA / MENU -->
@@ -94,6 +110,50 @@ function show(id){
 function saveName(){
   const n = Player.setName(document.getElementById('nameInput').value);
   if(!n){ document.getElementById('nameInput').focus(); return; }
+  localStorage.removeItem('vikyGuestKey');
+  Sfx.play('pop'); Phone.buzz(40);
+  start();
+}
+
+/* ── Lista invitati: ognuno tocca il proprio nome ── */
+let guests = {}, players = {}, manualMode = false;
+
+function setManual(on){
+  manualMode = on;
+  renderNameScreen();
+  if(on) document.getElementById('nameInput').focus();
+}
+
+function renderNameScreen(){
+  const hasList = Object.keys(guests).length > 0;
+  const picking = hasList && !manualMode;
+  document.getElementById('pickBox').classList.toggle('hidden', !picking);
+  document.getElementById('manualBox').classList.toggle('hidden', picking);
+  document.getElementById('backToList').classList.toggle('hidden', !hasList);
+  document.getElementById('nameSub').innerHTML = picking
+    ? 'Tocca il tuo nome una volta sola:<br>vale per tutti i giochi della serata.'
+    : 'Scrivi il tuo nome una volta sola:<br>vale per tutti i giochi della serata.';
+  if(!picking) return;
+  /* Un nome già preso da un altro telefono connesso non si può scegliere di nuovo */
+  const taken = {};
+  Object.entries(players).forEach(([pid, p]) => { if(p && p.guest && pid !== myId) taken[p.guest] = true; });
+  const q = document.getElementById('search').value.trim().toLowerCase();
+  const items = Object.entries(guests)
+    .filter(([, g]) => g && g.name && (!q || g.name.toLowerCase().includes(q)))
+    .sort((a, b) => a[1].name.localeCompare(b[1].name, 'it'));
+  document.getElementById('guestList').innerHTML = items.length
+    ? items.map(([k, g]) => taken[k]
+        ? `<button disabled>${esc(g.name)} <small>già dentro</small></button>`
+        : `<button onclick="pickGuest('${k}')">${esc(g.name)} <small>Sono io →</small></button>`).join('')
+    : '<div class="none">Nessun nome trovato. Prova a cercare il cognome, o scrivilo tu qui sotto.</div>';
+}
+document.getElementById('search').addEventListener('input', renderNameScreen);
+
+function pickGuest(k){
+  const g = guests[k];
+  if(!g || !g.name) return;
+  Player.setName(g.name);
+  localStorage.setItem('vikyGuestKey', k);
   Sfx.play('pop'); Phone.buzz(40);
   start();
 }
@@ -101,6 +161,9 @@ document.getElementById('nameInput').addEventListener('keydown', e => { if(e.key
 
 function changeName(){
   document.getElementById('nameInput').value = Player.name();
+  document.getElementById('search').value = '';
+  manualMode = false;
+  renderNameScreen();
   show('nameScreen');
 }
 
@@ -110,7 +173,10 @@ function announce(){
   if(!db) return;
   presenceRef = db.ref(`regia/giocatori/${myId}`);
   presenceRef.onDisconnect().remove();
-  presenceRef.set({ name: Player.name(), t: Date.now() });
+  const p = { name: Player.name(), t: Date.now() };
+  const gk = localStorage.getItem('vikyGuestKey');
+  if(gk) p.guest = gk;
+  presenceRef.set(p);
 }
 
 function load(game){
@@ -154,6 +220,8 @@ if(!db){
     document.getElementById('dot').classList.toggle('off', !s.val());
     if(s.val() && Player.name()) announce();   // dopo una riconnessione ci si ripresenta
   });
+  db.ref('invitati').on('value', s => { guests = s.val() || {}; renderNameScreen(); });
+  db.ref('regia/giocatori').on('value', s => { players = s.val() || {}; renderNameScreen(); });
   db.ref('regia/telefoni').on('value', s => {
     const v = s.val();
     const prev = regiaGame;
@@ -168,6 +236,7 @@ if(!db){
   });
 }
 
+renderNameScreen();
 if(Player.name()) start(); else show('nameScreen');
 </script>
 </body>

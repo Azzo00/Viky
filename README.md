@@ -35,6 +35,7 @@ Sito interattivo per la festa di laurea di Victoria "Rana" Rozhko — Economia e
     ├── chi-lha-detto-voto.html  ← 💬 Voto dal telefono per "Chi l'ha detto?"
     ├── foto.html                ← 📷 Scatta e condividi: foto illimitate dal telefono (album)
     ├── moderazione.html         ← 🛡️ Nascondi/elimina messaggi e foto (codice in cima allo script)
+    ├── invitati.html            ← 🎟️ Carica il CSV degli ospiti di Luma: i nomi compaiono in gioca.html
     ├── finale.html              ← 🎓 Gran finale: premi, classifica e foto della serata
     ├── regia.html               ← 🎛️ Telecomando: sceglie cosa mostra lo schermo
     ├── schermo.html             ← 📽️ Pagina da aprire sul PC del proiettore
@@ -47,13 +48,17 @@ usano **Firebase Realtime Database** (progetto `verdetto-rana`). Le regole di ac
 `firebase-rules.json`: vanno incollate in Firebase Console → Realtime Database → Regole.
 
 ### Come si usa alla festa
-1. Sul PC del proiettore apri `games/schermo.html` e premi **Avvia a schermo intero**.
-2. Dal telefono del conduttore apri `games/regia.html` e scegli cosa proiettare.
-3. All'inizio gli invitati inquadrano **una volta sola** il QR della home (`games/gioca.html`) e scrivono
-   il nome: il telefono passa da solo al gioco in corso (Asta, Verdetto, Quiz, Chi l'ha detto?) quando
-   il conduttore lo avvia o lo proietta dalla Regia. La Regia mostra chi è connesso.
-4. Shot e punti dei giochi con i nomi finiscono nella **Classifica**, correggibile a mano.
-5. Gli invitati mandano foto da `games/foto.html` (QR sulla Bacheca); da `games/moderazione.html`
+1. Iscrizioni e ingresso con **Luma** (all'ingresso si usa la sua app gratuita per il check-in).
+   Prima della festa scarica il CSV degli ospiti da Luma e caricalo in `games/invitati.html`
+   (stesso codice della Moderazione): si salvano solo i nomi, non email né telefoni.
+2. Sul PC del proiettore apri `games/schermo.html` e premi **Avvia a schermo intero**.
+3. Dal telefono del conduttore apri `games/regia.html` e scegli cosa proiettare.
+4. All'inizio gli invitati inquadrano **una volta sola** il QR della home (`games/gioca.html`) e toccano
+   il proprio nome nella lista degli invitati (o lo scrivono, se non ci sono): il telefono passa da solo
+   al gioco in corso (Asta, Verdetto, Quiz, Chi l'ha detto?) quando il conduttore lo avvia o lo proietta
+   dalla Regia. La Regia mostra chi è connesso.
+5. Shot e punti dei giochi con i nomi finiscono nella **Classifica**, correggibile a mano.
+6. Gli invitati mandano foto da `games/foto.html` (QR sulla Bacheca); da `games/moderazione.html`
    si nasconde ciò che non va. A fine serata, dalla Regia, **Gran Finale**.
 
 ---

@@ -11,6 +11,18 @@
     "chi":      { ".read": true, ".write": true },
     "moderazione": { ".read": true, ".write": true },
 
+    "invitati": {
+      ".read": true,
+      ".write": true,
+      "$id": {
+        ".validate": "newData.hasChild('name') && newData.child('name').isString() && newData.child('name').val().length > 0 && newData.child('name').val().length <= 40",
+        "src":      { ".validate": "newData.isString()" },
+        "arrivato": { ".validate": "newData.isBoolean()" },
+        "name":     { ".validate": true },
+        "$other":   { ".validate": false }
+      }
+    },
+
     "album": {
       ".read": true,
       "$id": {

@@ -1,0 +1,220 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>🎟️ Invitati — Laurea di Rana</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,700;1,400&family=Special+Elite&family=Courier+Prime:wght@400;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="shared/style.css">
+<style>
+*{margin:0;padding:0;box-sizing:border-box;}
+body{background:var(--dark);color:var(--cream);font-family:'Courier Prime',monospace;min-height:100vh;}
+.hcenter{flex:1;text-align:center;}
+.hnum{font-family:'Special Elite',cursive;font-size:10px;letter-spacing:3px;color:rgba(201,151,58,.5);text-transform:uppercase;}
+.htitle{font-family:'Playfair Display',serif;font-size:22px;font-style:italic;color:var(--gold);}
+.main{max-width:760px;margin:0 auto;padding:22px 16px 60px;}
+.gate{max-width:340px;margin:60px auto;text-align:center;}
+.gate input{width:100%;font-family:'Courier Prime',monospace;font-size:22px;padding:12px;text-align:center;letter-spacing:6px;background:rgba(0,0,0,.3);border:1.5px solid var(--gold);color:var(--cream);margin:16px 0 12px;}
+.btn{font-family:'Special Elite',cursive;font-size:11px;letter-spacing:2px;padding:9px 14px;border:1.5px solid var(--gold);background:transparent;color:var(--gold);cursor:pointer;text-transform:uppercase;}
+.btn.solid{background:var(--gold);color:var(--brown);}
+.btn.danger{border-color:#c94040;color:#ff8a8a;}
+.gate .btn.solid{width:100%;padding:14px;}
+.box{border:1.5px dashed rgba(201,151,58,.4);padding:18px;margin-bottom:18px;}
+.box h3{font-family:'Special Elite',cursive;font-size:11px;letter-spacing:3px;color:var(--gold);text-transform:uppercase;margin-bottom:10px;}
+.note{font-size:13px;color:rgba(232,224,204,.7);line-height:1.6;margin-bottom:12px;}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;}
+.row input[type=text]{flex:1;min-width:160px;font-family:'Courier Prime',monospace;font-size:15px;padding:10px;background:rgba(0,0,0,.3);border:1.5px solid rgba(201,151,58,.5);color:var(--cream);}
+.result{margin-top:10px;font-size:13px;color:var(--gold-light);line-height:1.6;}
+.stats{font-family:'Special Elite',cursive;font-size:11px;letter-spacing:2px;color:rgba(232,224,204,.7);text-transform:uppercase;margin:4px 0 10px;}
+.guest{display:flex;align-items:center;gap:10px;padding:9px 4px;border-bottom:1px dashed rgba(201,151,58,.2);}
+.guest .n{flex:1;font-size:15px;}
+.tag{font-family:'Special Elite',cursive;font-size:10px;letter-spacing:1px;padding:3px 7px;border:1px solid rgba(201,151,58,.4);color:rgba(232,224,204,.7);text-transform:uppercase;white-space:nowrap;}
+.tag.on{border-color:#5c9e6b;color:#8fd19e;}
+.guest .x{background:none;border:none;color:#ff8a8a;font-size:16px;cursor:pointer;padding:2px 6px;}
+.empty{color:rgba(232,224,204,.5);font-family:'Special Elite',cursive;letter-spacing:2px;padding:24px 0;text-align:center;}
+</style>
+</head>
+<body class="phone">
+<header class="game-header">
+  <a class="back-btn" href="regia.html">← Regia</a>
+  <div class="hcenter">
+    <div class="hnum">Extra — solo per il conduttore</div>
+    <div class="htitle">🎟️ Invitati</div>
+  </div>
+  <div style="width:80px"></div>
+</header>
+
+<main class="main">
+  <div class="gate" id="gate">
+    <div class="htitle">Codice del conduttore</div>
+    <input id="pin" type="password" inputmode="numeric" maxlength="12" autocomplete="off">
+    <button class="btn solid" onclick="unlock()">Entra</button>
+  </div>
+
+  <div class="hidden" id="panel">
+    <div class="box">
+      <h3>1 · Carica la lista da Luma</h3>
+      <div class="note">Su Luma: evento → <b>Ospiti</b> → <b>Scarica CSV</b>. Poi scegli il file qui sotto.
+        Si caricano <b>solo i nomi</b> degli iscritti approvati: email e telefoni restano sul tuo PC.
+        Puoi ricaricarlo quante volte vuoi: i nuovi iscritti si aggiungono, chi ha disdetto sparisce.</div>
+      <input type="file" id="csv" accept=".csv,text/csv">
+      <div class="result" id="result"></div>
+    </div>
+
+    <div class="box">
+      <h3>2 · Aggiungi qualcuno a mano</h3>
+      <div class="note">Per chi arriva senza essersi iscritto su Luma.</div>
+      <div class="row">
+        <input type="text" id="manualName" maxlength="40" placeholder="Nome e cognome">
+        <button class="btn solid" onclick="addManual()">Aggiungi</button>
+      </div>
+    </div>
+
+    <div class="box">
+      <h3>Lista sui telefoni</h3>
+      <div class="note">Nella pagina Gioca ognuno tocca il proprio nome in questa lista.</div>
+      <div class="stats" id="stats"></div>
+      <div id="list"></div>
+      <div class="row" style="margin-top:14px;"><button class="btn danger" onclick="clearAll()">Svuota tutta la lista</button></div>
+    </div>
+  </div>
+</main>
+
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
+<script src="shared/firebase.js"></script>
+<script src="shared/common.js"></script>
+<script>
+/* Stesso codice della Moderazione: tiene lontani i curiosi, non è una vera protezione. */
+const PIN = '2025';
+
+let guests = {}, players = {};
+
+function unlock(){
+  if(document.getElementById('pin').value !== PIN){ Sfx.play('lose'); Frog.oops('Codice sbagliato'); return; }
+  sessionStorage.setItem('modOk', '1');
+  start();
+}
+document.getElementById('pin').addEventListener('keydown', e => { if(e.key === 'Enter') unlock(); });
+
+function start(){
+  document.getElementById('gate').classList.add('hidden');
+  document.getElementById('panel').classList.remove('hidden');
+  if(!db){ document.getElementById('list').innerHTML = '<div class="empty">Connessione non disponibile</div>'; return; }
+  db.ref('invitati').on('value', s => { guests = s.val() || {}; render(); });
+  db.ref('regia/giocatori').on('value', s => { players = s.val() || {}; render(); });
+}
+if(sessionStorage.getItem('modOk') === '1') start();
+
+/* CSV con virgolette, virgole e a capo dentro ai campi */
+function parseCsv(text){
+  const rows = []; let row = [], field = '', q = false;
+  text = text.replace(/^﻿/, '');
+  for(let i = 0; i < text.length; i++){
+    const c = text[i];
+    if(q){
+      if(c === '"'){ if(text[i+1] === '"'){ field += '"'; i++; } else q = false; }
+      else field += c;
+    }else if(c === '"') q = true;
+    else if(c === ','){ row.push(field); field = ''; }
+    else if(c === '\n' || c === '\r'){
+      if(c === '\r' && text[i+1] === '\n') i++;
+      row.push(field); field = '';
+      if(row.some(v => v !== '')) rows.push(row);
+      row = [];
+    }else field += c;
+  }
+  row.push(field);
+  if(row.some(v => v !== '')) rows.push(row);
+  return rows;
+}
+
+function cleanName(n){ return String(n || '').replace(/\s+/g, ' ').trim().slice(0, 40); }
+
+document.getElementById('csv').addEventListener('change', async e => {
+  const file = e.target.files[0];
+  const out = document.getElementById('result');
+  if(!file) return;
+  const rows = parseCsv(await file.text());
+  const head = (rows.shift() || []).map(h => h.trim().toLowerCase());
+  const col = k => head.indexOf(k);
+  const iId = col('guest_id'), iName = col('name'), iFirst = col('first_name'), iLast = col('last_name');
+  const iStatus = col('approval_status'), iIn = col('checked_in_at');
+  if(iId < 0 || (iName < 0 && iFirst < 0)){
+    out.textContent = '⚠️ Questo non sembra il CSV degli ospiti di Luma (mancano le colonne guest_id / name).';
+    Sfx.play('lose'); e.target.value = ''; return;
+  }
+
+  const fromCsv = {}; let skipped = 0;
+  rows.forEach(r => {
+    const id = (r[iId] || '').trim();
+    const status = iStatus >= 0 ? (r[iStatus] || '').trim().toLowerCase() : 'approved';
+    let name = iName >= 0 ? r[iName] : '';
+    if(!cleanName(name)) name = [r[iFirst], r[iLast]].filter(Boolean).join(' ');
+    name = cleanName(name);
+    if(!/^[A-Za-z0-9_-]+$/.test(id) || !name){ skipped++; return; }
+    if(status && status !== 'approved'){ skipped++; return; }
+    fromCsv[id] = { name, src: 'luma', arrivato: iIn >= 0 && !!(r[iIn] || '').trim() };
+  });
+
+  /* Un solo update: aggiunge/aggiorna chi è nel CSV, toglie gli ospiti Luma non più presenti,
+     lascia stare quelli aggiunti a mano. Si scrive solo il nome (niente email/telefono). */
+  const updates = {};
+  Object.entries(guests).forEach(([k, g]) => { if(g && g.src === 'luma' && !fromCsv[k]) updates[k] = null; });
+  Object.assign(updates, fromCsv);
+  const added = Object.keys(fromCsv).filter(k => !guests[k]).length;
+  const removed = Object.values(updates).filter(v => v === null).length;
+  try{
+    await db.ref('invitati').update(updates);
+    out.innerHTML = `✅ ${Object.keys(fromCsv).length} invitati da Luma (${added} nuovi${removed ? `, ${removed} tolti` : ''}).`
+      + (skipped ? `<br>${skipped} righe saltate (non approvati o senza nome).` : '');
+    Sfx.play('win');
+  }catch(err){
+    out.textContent = '⚠️ Salvataggio non riuscito: ' + err.message + ' — hai aggiunto la regola "invitati" su Firebase?';
+    Sfx.play('lose');
+  }
+  e.target.value = '';
+});
+
+function addManual(){
+  const inp = document.getElementById('manualName');
+  const name = cleanName(inp.value);
+  if(!name){ inp.focus(); return; }
+  db.ref('invitati').push({ name, src: 'mano' });
+  inp.value = ''; Sfx.play('pop');
+}
+document.getElementById('manualName').addEventListener('keydown', e => { if(e.key === 'Enter') addManual(); });
+
+function removeGuest(k){
+  const g = guests[k];
+  if(!g || !confirm(`Togliere "${g.name}" dalla lista?`)) return;
+  db.ref('invitati/' + k).remove();
+}
+
+function clearAll(){
+  if(!Object.keys(guests).length || !confirm('Svuotare tutta la lista degli invitati?')) return;
+  db.ref('invitati').remove();
+}
+
+function render(){
+  const list = document.getElementById('list');
+  const connected = {};
+  Object.values(players).forEach(p => { if(p && p.guest) connected[p.guest] = true; });
+  const entries = Object.entries(guests).filter(([, g]) => g && g.name)
+    .sort((a, b) => a[1].name.localeCompare(b[1].name, 'it'));
+  const nIn = entries.filter(([k]) => connected[k]).length;
+  document.getElementById('stats').textContent = entries.length
+    ? `${entries.length} invitati · ${nIn} connessi ai giochi` : '';
+  if(!entries.length){ list.innerHTML = '<div class="empty">Lista vuota: carica il CSV di Luma</div>'; return; }
+  list.innerHTML = entries.map(([k, g]) => `
+    <div class="guest">
+      <div class="n">${esc(g.name)}</div>
+      ${g.src === 'mano' ? '<span class="tag">a mano</span>' : ''}
+      ${g.arrivato ? '<span class="tag">✓ entrato</span>' : ''}
+      ${connected[k] ? '<span class="tag on">📱 connesso</span>' : ''}
+      <button class="x" title="Togli" onclick="removeGuest('${k}')">✕</button>
+    </div>`).join('');
+}
+</script>
+</body>
+</html>
