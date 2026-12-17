@@ -63,6 +63,196 @@ usano **Firebase Realtime Database** (progetto `verdetto-rana`). Le regole di ac
 
 ---
 
+## 📖 Guida pagina per pagina
+
+Legenda: **👤 conduttore** · **📽️ proiettore** · **📱 telefoni degli invitati** · **🎓 Victoria**.
+Il codice per le pagine riservate (Moderazione, Invitati) è `2025` (`const PIN` in cima allo script).
+
+### Prima e durante la festa: le pagine di servizio
+
+**🎛️ `regia.html` — Telecomando** (👤 dal telefono; tile "Regia" nella home)
+- Dice cosa c'è ora sul proiettore e cosa sui telefoni, e mostra **📱 Giocatori connessi (N)** con i nomi.
+- **Cosa mostrare**: tocchi una tile e il proiettore cambia pagina. Alcune tile spostano anche i telefoni sul gioco giusto:
+
+  | Tile | Sul proiettore | Sui telefoni |
+  |---|---|---|
+  | 🐸 Home | sito della laurea | attesa |
+  | 🎓 Gran Finale | `finale.html` | attesa |
+  | 🖼️ Bacheca | `bacheca.html` | 📷 manda foto |
+  | 🏆 Classifica | `classifica.html?big` | — |
+  | 🏦 Asta | `asta-proiettore.html` | asta |
+  | ⚖️ Verdetto | `verdetto-proiettore.html` | verdetto |
+  | 🔔 Quiz | `quiz.html` | buzzer |
+  | 🃏 Taboo | `taboo-proiettore.html` | — |
+  | 💬 Chi l'ha detto? | `chi-lha-detto.html` | voto |
+  | Sfida, Slot, Roulette, Dado, Avanti, Grafici, Marketing, Copertina | la pagina del gioco | — |
+
+- **Effetti sullo schermo**: 🎉 Coriandoli, 🔔 Gong, 🔨 Martello, 📣 Sirena.
+- **Scritta sullo schermo**: fino a 80 caratteri, resta in alto per 6 secondi.
+- Link a Schermo, Moderazione e Invitati nel testo d'aiuto.
+- I giochi "a schermo unico" (Chi l'ha detto, Sfida, Slot, Dado…) si giocano col mouse sul PC del proiettore.
+  Asta, Verdetto e Taboo si comandano dalla loro pagina del conduttore; il Quiz proiettato è la pagina del conduttore stessa.
+
+**📽️ `schermo.html` — PC del proiettore**
+- Premi **Avvia a schermo intero** (sblocca anche l'audio). Parte con la Bacheca.
+- Poi segue da sola la Regia: cambia pagina, mostra coriandoli, suoni e scritte.
+
+**🎟️ `invitati.html` — Lista invitati da Luma** (👤; link nella Regia; codice)
+1. Su Luma: evento → Ospiti → **Scarica CSV**, poi scegli il file qui.
+   - Si salvano **solo i nomi** degli iscritti approvati: email e telefoni non vengono caricati.
+   - Si può ricaricare quando vuoi: i nuovi si aggiungono, chi ha disdetto sparisce, quelli aggiunti a mano restano.
+2. **Aggiungi a mano** chi arriva senza iscrizione.
+3. Lista con etichette "a mano", "✓ entrato" (check-in fatto su Luma al momento dell'export), "📱 connesso".
+   ✕ toglie una persona, "Svuota tutta la lista" cancella tutto.
+- All'ingresso si usa l'**app di Luma** per il check-in: il QR del Wallet è leggibile solo da Luma.
+
+**📱 `gioca.html` — Ingresso unico dei giocatori** (📱; QR sulla home proiettata e nei giochi)
+- La prima volta ognuno **tocca il proprio nome** nella lista invitati (con ricerca), oppure "Non trovi il tuo nome? Scrivilo tu".
+  Un nome già preso da un altro telefono connesso è segnato "già dentro".
+- Poi il telefono **passa da solo** al gioco che il conduttore avvia o proietta (Asta, Verdetto, Quiz, Chi l'ha detto?, Foto).
+- **☰ Menu**: torna al gioco in corso, manda foto, entra a mano in un gioco, cambia nome.
+- Il pallino in alto è verde se connesso, rosso se no. Lo schermo del telefono resta acceso.
+
+**🛡️ `moderazione.html`** (👤; link nella Regia; codice)
+- 💌 Messaggi: **Nascondi / Rimetti** (non si cancellano).
+- 📷 Album: Nascondi / Rimetti, oppure **Elimina** per sempre.
+- 🖼️ Foto della home: **Togli** svuota il riquadro.
+- Ciò che nascondi sparisce subito da home, Bacheca e Gran Finale.
+
+**🏆 `classifica.html` — Classifica della serata** (home; dalla Regia in versione grande)
+- Raccoglie shot 🥂 e punti ⭐ dai giochi con i nomi (vedi tabella sotto) e mostra gli ultimi 12 eventi.
+- Ordina per shot o per punti; "📽️ Vista proiettore" per i caratteri grandi.
+- Pulsanti 🥂+ 🥂− ⭐+ ⭐− per correggere a mano, "Aggiungi una persona", **Azzera classifica** (con conferma).
+
+**🖼️ `bacheca.html` — Bacheca** (📽️)
+- Messaggi, foto dell'album e foto della home appaiono come foglietti e polaroid.
+- Ciò che arriva di nuovo compare subito; poi ruota un elemento ogni 5 secondi, al massimo 9 sul muro (`MAX_ON_WALL`).
+- Due QR: "📷 Manda foto" (→ `foto.html`) e "💌 Lascia un messaggio" (→ home).
+
+**📷 `foto.html` — Scatta e condividi** (📱)
+- Nome facoltativo, poi **Scatta una foto** o **Scegli dalla galleria** (anche più foto insieme). Nessun limite di numero.
+- Le foto vengono ridotte (max 1000 px) e finiscono nell'album, in Bacheca e nel Gran Finale.
+
+**🎓 `finale.html` — Gran Finale** (📽️ dalla Regia; parte da solo)
+1. Apertura → 2. **Fegato d'acciaio** (più shot) → 3. **Cervellone** (più punti) →
+4. **Quasi sobrio/a** (meno shot, se ci sono almeno 2 bevitori) → 5. Classifica top 10 →
+6. **I ricordi** (ultime 40 foto) → 7. Chiusura "Dottoressa Rozhko" con coriandoli.
+- Comandi ◀ / Pausa / ▶, oppure frecce e Spazio.
+
+**🐸 `index.html` — Home**
+- Ticker, titolo, statistiche animate, carriera di Rana, carosello (copertina, **6 riquadri foto**, **messaggi**), fatti di marketing,
+  elenco giochi, pulsante "🎉 Festeggia!".
+- Foto: chiunque tocca un riquadro e carica una foto (salvata su Firebase, la vedono tutti).
+- Messaggi: "+ Aggiungi il tuo messaggio" (nome + testo), compaiono in diretta.
+- Sul proiettore (schermo grande con mouse) compare in basso a destra il **QR "📱 Si gioca!"** verso `gioca.html`; ✕ per chiuderlo.
+
+### I giochi
+
+**🏦 Asta Alcolica** — `asta.html` (👤) + `asta-giocatori.html` (📱) + `asta-victoria.html` (🎓) + `asta-proiettore.html` (📽️)
+- Ogni giocatore parte con dei token (predefinito 50). A ogni lotto (prova) tutti puntano di nascosto dal telefono.
+- **🔨 Rivela**: tutti perdono i token puntati; chi ha puntato **meno** deve fare la prova (pari merito = tutti).
+- Victoria, dal suo telefono, giudica: ✅ supera la prova / 🥂 beve. Chi beve prende **+1 shot** in classifica.
+- Lotti nella costante `DEFAULT_ITEMS` (7 prove); "+ Nuovo Lotto" ne aggiunge al volo. "Salta lotto" non dà shot.
+- QR di Victoria nella pagina del conduttore.
+
+**⚖️ Verdetto della Giuria** — `verdetto.html` (👤) + `verdetto-giocatori.html` (📱) + `verdetto-victoria.html` (🎓) + `verdetto-proiettore.html` (📽️)
+- Appare una frase su Victoria; la giuria vota **VERO / FALSO** dal telefono, Victoria risponde dal suo.
+- **⚖️ Rivela** (serve la risposta di Victoria e almeno un voto): chi ha indovinato **+1 punto**, chi ha sbagliato **+1 shot**.
+- Frasi nella costante `SENTENCES` (20), mescolate a ogni partita.
+
+**🔔 Quiz a Squadre** — `quiz.html` (👤 + 📽️) + `quiz-buzzer.html` (📱)
+- Da 2 a 4 squadre (nomi modificabili). "Apri la lobby" → i giocatori scelgono la squadra dal telefono.
+- Domanda a schermo, chi preme **BUZZ** per primo risponde a voce. ✓ Giusta = +1 alla squadra e **+1 punto**;
+  ✗ Sbagliata = **+1 shot** e il buzz si riapre per gli altri.
+- "👁 Tieni premuto: risposta" la mostra solo al conduttore. +/− per correggere i punteggi. Podio finale.
+- Domande nella costante `QUESTIONS` (16). Se la pagina si ricarica, "↻ Riprendi partita".
+
+**💬 Chi l'ha detto?** — `chi-lha-detto.html` (📽️, col mouse) + `chi-lha-detto-voto.html` (📱)
+- Appare una frase: l'ha detta Victoria, un professore, Kotler, il fidanzato o le amiche?
+- Ognuno vota dal telefono (può cambiare fino alla rivelazione); a schermo si vede solo quanti hanno votato.
+- **🔍 Rivela**: sotto ogni opzione compaiono i nomi di chi l'ha votata (verdi sulla giusta, rossi sulle sbagliate).
+  Giusto **+1 punto**, sbagliato **+1 shot**.
+- Frasi nella costante `QUOTES` (21). Tastiera: Spazio/Invio = rivela, poi prossima.
+
+**🃏 Taboo** — `taboo.html` (👤) + `taboo-proiettore.html` (📽️)
+- Si fa indovinare la parola senza dire le 5 parole vietate. Secondi per carta: predefinito 45.
+- ✓ Indovinato (+1 punto alla partita), ↷ Salta, ✕ Taboo! (+2 shot), tempo scaduto (+1 shot).
+- Il proiettore mostra parola, vietate, timer, punti e shot in diretta.
+- **Galleria 🖼️**: foto/video da proiettare (`MEDIA_ITEMS`, istruzioni in `games/media/taboo/README.md`) — ancora vuota.
+- Non usa i nomi: non scrive in classifica.
+- Carte nella costante `CARDS` (30).
+
+**🃏 Pesca la Sfida** — `sfida.html` (📽️, col mouse)
+- Carte di 5 tipi: prova, verità, tutti, salvo, regola (la regola resta in vigore a schermo).
+- "Gioca a turni" con i nomi oppure "Senza nomi". "🥂 Ha bevuto" scrive gli shot in classifica.
+- Tastiera: Spazio = pesca, N = prossimo giocatore. Carte nella costante `CARDS` (30).
+
+**🎤 Avanti Magistrale** — `avanti.html` (un giocatore alla volta)
+- Si va avanti **solo sbagliando** la risposta; se rispondi giusto bevi e ricominci da capo. Tempo predefinito 2 minuti.
+- Domande nella costante `QUESTIONS` (25).
+
+**🎲 Roulette degli Shot** — `roulette.html`
+- Nomi uno per riga, bicchierini totali (predefinito 8) e veri (predefinito 2). Si gira a turno.
+
+**🎲 Dado delle Conseguenze** — `dado.html`
+- Nomi uno per riga; 6 facce: 1 shot, 2 shot, 3 shot + prova, sfida, tutti bevono, salvato.
+
+**🎰 Slot Machine** — `slot.html`
+- Puntata ×1/×2/×3; tre uguali = jackpot "110 e lode", due uguali = bevi. Solo per divertimento, niente classifica.
+
+**📊 Grafici Assurdi** — `grafici.html` · **🌍 Marketing Internazionale** — `paese.html` (quiz di 7 domande) ·
+**📰 Copertina** — `copertina.html` (rivista "RANA", solo dalla Regia).
+
+### Cosa finisce in Classifica
+
+| Gioco | ⭐ Punti | 🥂 Shot |
+|---|---|---|
+| Asta | — | +1 a chi Victoria fa bere |
+| Verdetto | +1 a chi indovina | +1 a chi sbaglia |
+| Quiz | +1 a chi risponde giusto | +1 a chi sbaglia |
+| Chi l'ha detto? | +1 a chi indovina | +1 a chi sbaglia |
+| Pesca la Sfida | — | gli shot della carta, con "🥂 Ha bevuto" |
+| Correzioni manuali | dalla pagina Classifica | dalla pagina Classifica |
+
+Taboo, Slot, Grafici, Marketing e Copertina non usano la classifica.
+⚠️ Avanti, Roulette e Dado provano a scrivere in classifica ma oggi non ci riescono (non caricano Firebase): da sistemare.
+
+### Dove si cambiano i contenuti
+
+| Cosa | File | Dove |
+|---|---|---|
+| Codice conduttore | `moderazione.html`, `invitati.html` | `const PIN` |
+| Prove dell'Asta | `asta.html` | `DEFAULT_ITEMS` |
+| Frasi del Verdetto | `verdetto.html` | `SENTENCES` |
+| Domande del Quiz e squadre | `quiz.html` | `QUESTIONS`, `DEFAULT_TEAMS` |
+| Frasi di Chi l'ha detto | `chi-lha-detto.html` | `QUOTES`, `OPTIONS` |
+| Carte e galleria Taboo | `taboo.html` | `CARDS`, `MEDIA_ITEMS` |
+| Carte della Sfida | `sfida.html` | `CARDS` |
+| Domande di Avanti | `avanti.html` | `QUESTIONS` |
+| Messaggi fissi della home | `index.html` | `#messagesGrid` |
+
+### Dati su Firebase (Realtime Database `verdetto-rana`)
+
+| Percorso | Cosa contiene |
+|---|---|
+| `asta`, `verdetto`, `quiz`, `taboo`, `chi` | stato dei singoli giochi |
+| `regia/schermo`, `regia/fx` | cosa mostra il proiettore ed effetti |
+| `regia/telefoni`, `regia/giocatori` | gioco sui telefoni e chi è connesso |
+| `serata/giocatori`, `serata/eventi` | classifica |
+| `messaggi`, `foto/0-5`, `album` | messaggi, foto della home, album |
+| `moderazione` | contenuti nascosti |
+| `invitati` | nomi della lista Luma |
+
+Le regole sono in `firebase-rules.json` e si incollano a mano in Firebase Console → Realtime Database → Regole
+(dopo ogni modifica al file). Per pulire dopo le prove: Azzera classifica, "Nuova partita" nei giochi, Svuota lista invitati.
+
+### Consigli pratici
+- Dopo una pubblicazione il browser può tenere la versione vecchia per ~10 minuti: apri le pagine con un po' di anticipo e ricarica.
+- Le pagine vanno aperte dal sito (https://azzo00.github.io/Viky/), non facendo doppio clic sui file: da file locale Firebase non funziona.
+- Gli strumenti comuni (suoni, rana, QR, classifica, identità del giocatore) sono in `games/shared/common.js`.
+
+---
+
 ## 🚀 Pubblicazione
 
 Ogni push su `main` viene pubblicato automaticamente su GitHub Pages
