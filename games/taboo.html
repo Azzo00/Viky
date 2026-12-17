@@ -179,6 +179,12 @@ body::before{content:'';position:fixed;inset:0;z-index:0;pointer-events:none;bac
       </div>
     </div>
 
+    <div class="field-wrap" style="margin:4px 0 14px;">
+      <span class="field-label">Chi descrive adesso? (va in classifica)</span>
+      <input class="setup-input" id="turnName" maxlength="24" placeholder="Nome del giocatore di turno" autocomplete="off" list="turnNames">
+      <datalist id="turnNames"></datalist>
+    </div>
+
     <div class="timer-section">
       <div class="timer-bar-wrap">
         <div class="timer-bar" id="timerBar"></div>
@@ -302,10 +308,25 @@ function openProjector(){
 }
 
 /* Il proiettore (anche su un altro dispositivo o dentro lo Schermo della Regia) legge taboo/state */
+/* Giocatore di turno: punti e shot vanno a lui/lei nella classifica della serata */
+function turnPlayer(){ const el = document.getElementById('turnName'); return el ? el.value.trim().slice(0, 24) : ''; }
+function toSerata(delta){ const n = turnPlayer(); if(n) Serata.add(n, delta, 'Taboo'); }
+(() => {
+  const el = document.getElementById('turnName');
+  el.value = localStorage.getItem('tabooTurn') || '';
+  el.addEventListener('input', () => { localStorage.setItem('tabooTurn', el.value); pushToProjector(); });
+  if(db){
+    const fill = names => { document.getElementById('turnNames').innerHTML = [...new Set(names)].sort().map(n => `<option value="${esc(n)}">`).join(''); };
+    let a = [], b = [];
+    db.ref('serata/giocatori').on('value', s => { a = Object.values(s.val() || {}).map(p => p.name).filter(Boolean); fill(a.concat(b)); });
+    db.ref('invitati').on('value', s => { b = Object.values(s.val() || {}).map(p => p.name).filter(Boolean); fill(a.concat(b)); });
+  }
+})();
+
 function pushToProjector(card){
   const c = card || shuffled[cardIdx] || null;
   if(!db || !c) return;
-  db.ref('taboo/state').set({ phase:'game', word:c.word, forbidden:c.forbidden, timeLeft, totalSec, pts, shots });
+  db.ref('taboo/state').set({ phase:'game', word:c.word, forbidden:c.forbidden, timeLeft, totalSec, pts, shots, player: turnPlayer() });
 }
 
 function openGallery(){
@@ -370,6 +391,7 @@ function startTimer(){
       clearInterval(timerInterval);
       advancing=true; setTimeout(()=>{ advancing=false; }, 700);
       shots++;
+      toSerata({ shots: 1 });
       document.getElementById('shots').textContent = shots;
       showToast('Tempo scaduto! +1 shot 🥂');
       Sfx.play('timeup');
@@ -401,12 +423,14 @@ function cardResult(type){
   clearInterval(timerInterval);
   if(type==='ok'){
     pts++;
+    toSerata({ points: 1 });
     document.getElementById('pts').textContent = pts;
     showToast('✓ Indovinato! +1 punto');
     Sfx.play('win'); Frog.cheer();
     launchConfetti(20);
   } else if(type==='taboo'){
     shots+=2; taboos++;
+    toSerata({ shots: 2 });
     document.getElementById('shots').textContent = shots;
     document.getElementById('taboos').textContent = taboos;
     showToast('✕ TABOO! +2 shot 🥂🥂');

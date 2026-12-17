@@ -37,6 +37,10 @@ Sito interattivo per la festa di laurea di Victoria "Rana" Rozhko — Economia e
     ├── moderazione.html         ← 🛡️ Nascondi/elimina messaggi e foto (codice in cima allo script)
     ├── invitati.html            ← 🎟️ Carica il CSV degli ospiti di Luma: i nomi compaiono in gioca.html
     ├── finale.html              ← 🎓 Gran finale: premi, classifica e foto della serata
+    ├── premi.html               ← 🏅 Premi votati dagli invitati (proiettore)
+    │   └── premi-voto.html      ←    voto dal telefono
+    ├── dedica.html              ← 💌 Dedica dal telefono (va a schermo dopo l'approvazione)
+    ├── controllo.html           ← ✅ Prova generale: controlla che sia tutto pronto
     ├── regia.html               ← 🎛️ Telecomando: sceglie cosa mostra lo schermo
     ├── schermo.html             ← 📽️ Pagina da aprire sul PC del proiettore
     ├── copertina.html           ← 📰 Copertina Vintage (extra, non linkata dalla home)
@@ -78,6 +82,7 @@ Il codice per le pagine riservate (Moderazione, Invitati) è `2025` (`const PIN`
   |---|---|---|
   | 🐸 Home | sito della laurea | attesa |
   | 🎓 Gran Finale | `finale.html` | attesa |
+  | 🏅 Premi della serata | `premi.html` | voto dei premi |
   | 🖼️ Bacheca | `bacheca.html` | 📷 manda foto |
   | 🏆 Classifica | `classifica.html?big` | — |
   | 🏦 Asta | `asta-proiettore.html` | asta |
@@ -89,13 +94,34 @@ Il codice per le pagine riservate (Moderazione, Invitati) è `2025` (`const PIN`
 
 - **Effetti sullo schermo**: 🎉 Coriandoli, 🔔 Gong, 🔨 Martello, 📣 Sirena.
 - **Scritta sullo schermo**: fino a 80 caratteri, resta in alto per 6 secondi.
-- Link a Schermo, Moderazione e Invitati nel testo d'aiuto.
+- **🎉 Data e ora della festa**: salvata qui, fa comparire il conto alla rovescia sulla home
+  ("Alla festa mancano…"); all'ora indicata diventa "🎉 Ci siamo!" e sparisce 8 ore dopo. Svuota il campo e Salva per toglierlo.
+- Link a Schermo, Moderazione, Invitati e **✅ Prova generale** nel testo d'aiuto.
 - I giochi "a schermo unico" (Chi l'ha detto, Sfida, Slot, Dado…) si giocano col mouse sul PC del proiettore.
   Asta, Verdetto e Taboo si comandano dalla loro pagina del conduttore; il Quiz proiettato è la pagina del conduttore stessa.
 
 **📽️ `schermo.html` — PC del proiettore**
 - Premi **Avvia a schermo intero** (sblocca anche l'audio). Parte con la Bacheca.
-- Poi segue da sola la Regia: cambia pagina, mostra coriandoli, suoni e scritte.
+- Poi segue da sola la Regia: cambia pagina, mostra coriandoli, suoni, scritte e le **dediche** approvate (9 secondi a tutto schermo).
+- Segnala di essere collegato (`regia/schermoOnline`): la Prova generale lo vede.
+
+**✅ `controllo.html` — Prova generale** (👤; link nella Regia) — da aprire il giorno prima e un'ora prima.
+- Controlla da sola: database collegato e velocità, **regole di Firebase** per tutte le sezioni (se manca qualcosa dice di reincollarle),
+  proiettore collegato, telefoni connessi, lista invitati, data della festa, classifica vuota, dediche in attesa, premi non ancora avviati.
+- Pulsanti di prova: audio, vibrazione, animazione, coriandoli sul proiettore.
+- Verde = tutto pronto; ⚠️ = da guardare; ❌ = da sistemare.
+
+**💌 `dedica.html` — Dediche sullo schermo** (📱 dal menu di Gioca)
+- L'invitato scrive nome e dedica (max 140 caratteri). **Non va subito a schermo**: arriva nella Moderazione, scheda 💌 Dediche.
+- Lì il conduttore preme **📽️ Mostra** e la dedica compare in grande sul proiettore; ✕ la elimina.
+- Sul telefono l'invitato vede "in attesa" oppure "✓ mostrata sullo schermo".
+
+**🏅 `premi.html` — Premi della serata** (📽️ col mouse, tile nella Regia) + `premi-voto.html` (📱)
+- La tile della Regia porta i telefoni sulla votazione. **🗳️ Apri le votazioni** → ognuno, per ogni premio, sceglie una persona
+  dalla lista invitati + connessi (o scrive un nome). Si può cambiare voto fino alla rivelazione; a schermo si vede solo quanti hanno votato.
+- **🏆 Chiudi e rivela**: un premio alla volta con vincitore e podio dei voti (in caso di pari merito vincono tutti, "A & B").
+  Alla fine il riepilogo; i vincitori compaiono anche nel **Gran Finale**. "↺ Ricomincia" cancella voti e risultati.
+- Tastiera: Spazio/Invio = passo successivo. Categorie nella costante `CATS` di `premi.html` (6).
 
 **🎟️ `invitati.html` — Lista invitati da Luma** (👤; link nella Regia; codice)
 1. Su Luma: evento → Ospiti → **Scarica CSV**, poi scegli il file qui.
@@ -172,6 +198,8 @@ Il codice per le pagine riservate (Moderazione, Invitati) è `2025` (`const PIN`
 - Ognuno vota dal telefono (può cambiare fino alla rivelazione); a schermo si vede solo quanti hanno votato.
 - **🔍 Rivela**: sotto ogni opzione compaiono i nomi di chi l'ha votata (verdi sulla giusta, rossi sulle sbagliate).
   Giusto **+1 punto**, sbagliato **+1 shot**.
+- Regola: chi vota "Victoria" 3 volte di fila e sbaglia **beve doppio** (+2 shot); i nomi compaiono nella rivelazione.
+- Il contatore in alto mostra a che frase si è (es. 3/20).
 - Frasi nella costante `QUOTES` (21). Tastiera: Spazio/Invio = rivela, poi prossima.
 
 **🃏 Taboo** — `taboo.html` (👤) + `taboo-proiettore.html` (📽️)
@@ -179,7 +207,8 @@ Il codice per le pagine riservate (Moderazione, Invitati) è `2025` (`const PIN`
 - ✓ Indovinato (+1 punto alla partita), ↷ Salta, ✕ Taboo! (+2 shot), tempo scaduto (+1 shot).
 - Il proiettore mostra parola, vietate, timer, punti e shot in diretta.
 - **Galleria 🖼️**: foto/video da proiettare (`MEDIA_ITEMS`, istruzioni in `games/media/taboo/README.md`) — ancora vuota.
-- Non usa i nomi: non scrive in classifica.
+- Campo **"Chi descrive adesso?"** (suggerisce i nomi di invitati e giocatori): il nome compare sul proiettore e va in classifica —
+  indovinato **+1 punto**, Taboo **+2 shot**, tempo scaduto **+1 shot**. Lasciato vuoto, non scrive in classifica.
 - Carte nella costante `CARDS` (30).
 
 **🃏 Pesca la Sfida** — `sfida.html` (📽️, col mouse)
@@ -212,10 +241,12 @@ Il codice per le pagine riservate (Moderazione, Invitati) è `2025` (`const PIN`
 | Quiz | +1 a chi risponde giusto | +1 a chi sbaglia |
 | Chi l'ha detto? | +1 a chi indovina | +1 a chi sbaglia |
 | Pesca la Sfida | — | gli shot della carta, con "🥂 Ha bevuto" |
+| Taboo | +1 a chi descrive, se indovinano | +2 con Taboo, +1 a tempo scaduto |
+| Avanti Magistrale | la serie migliore del giocatore | gli shot bevuti nella partita |
+| Roulette, Dado | — | gli shot usciti |
 | Correzioni manuali | dalla pagina Classifica | dalla pagina Classifica |
 
-Taboo, Slot, Grafici, Marketing e Copertina non usano la classifica.
-⚠️ Avanti, Roulette e Dado provano a scrivere in classifica ma oggi non ci riescono (non caricano Firebase): da sistemare.
+Slot, Grafici, Marketing, Copertina e Premi non usano la classifica.
 
 ### Dove si cambiano i contenuti
 
@@ -229,6 +260,7 @@ Taboo, Slot, Grafici, Marketing e Copertina non usano la classifica.
 | Carte e galleria Taboo | `taboo.html` | `CARDS`, `MEDIA_ITEMS` |
 | Carte della Sfida | `sfida.html` | `CARDS` |
 | Domande di Avanti | `avanti.html` | `QUESTIONS` |
+| Categorie dei premi | `premi.html` | `CATS` |
 | Messaggi fissi della home | `index.html` | `#messagesGrid` |
 
 ### Dati su Firebase (Realtime Database `verdetto-rana`)
@@ -236,7 +268,10 @@ Taboo, Slot, Grafici, Marketing e Copertina non usano la classifica.
 | Percorso | Cosa contiene |
 |---|---|
 | `asta`, `verdetto`, `quiz`, `taboo`, `chi` | stato dei singoli giochi |
-| `regia/schermo`, `regia/fx` | cosa mostra il proiettore ed effetti |
+| `regia/schermo`, `regia/fx` | cosa mostra il proiettore ed effetti (anche le dediche) |
+| `regia/festa`, `regia/schermoOnline` | data della festa, proiettore collegato |
+| `premi` | stato, voti e vincitori dei premi |
+| `dediche` | dediche dai telefoni (nome ≤ 40, testo ≤ 140) |
 | `regia/telefoni`, `regia/giocatori` | gioco sui telefoni e chi è connesso |
 | `serata/giocatori`, `serata/eventi` | classifica |
 | `messaggi`, `foto/0-5`, `album` | messaggi, foto della home, album |
@@ -244,7 +279,8 @@ Taboo, Slot, Grafici, Marketing e Copertina non usano la classifica.
 | `invitati` | nomi della lista Luma |
 
 Le regole sono in `firebase-rules.json` e si incollano a mano in Firebase Console → Realtime Database → Regole
-(dopo ogni modifica al file). Per pulire dopo le prove: Azzera classifica, "Nuova partita" nei giochi, Svuota lista invitati.
+(dopo ogni modifica al file). Per pulire dopo le prove: Azzera classifica, "Nuova partita" nei giochi, Svuota lista invitati, "Ricomincia" nei Premi.
+Le foto si scaricano tutte insieme dalla Moderazione → Album → **⬇️ Scarica tutte le foto** (file .zip con album e foto della home).
 
 ### Consigli pratici
 - Dopo una pubblicazione il browser può tenere la versione vecchia per ~10 minuti: apri le pagine con un po' di anticipo e ricarica.

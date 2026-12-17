@@ -49,7 +49,14 @@ body{background:var(--dark);color:var(--cream);font-family:'Courier Prime',monos
 
 <main class="main">
   <div class="now" id="now">Sul proiettore: <b>—</b></div>
-  <div class="hint">Sul computer del proiettore apri <a href="schermo.html" target="_blank">schermo.html</a> e premi "Avvia a schermo intero". Da qui scegli cosa mostrare. Per nascondere messaggi o foto usa la <a href="moderazione.html">Moderazione</a>. La lista degli invitati (CSV di Luma) si carica in <a href="invitati.html">Invitati</a>.</div>
+  <div class="hint">Sul computer del proiettore apri <a href="schermo.html" target="_blank">schermo.html</a> e premi "Avvia a schermo intero". Da qui scegli cosa mostrare. Per nascondere messaggi o foto usa la <a href="moderazione.html">Moderazione</a>. La lista degli invitati (CSV di Luma) si carica in <a href="invitati.html">Invitati</a>. Le dediche dai telefoni si approvano e si mandano a schermo dalla Moderazione. Prima della festa: <a href="controllo.html">✅ Prova generale</a>.</div>
+
+  <div class="section-title">🎉 Data e ora della festa</div>
+  <div class="banner-row" style="margin-top:0">
+    <input type="datetime-local" id="festaAt" style="color-scheme:dark">
+    <button onclick="saveFesta()">Salva</button>
+  </div>
+  <div class="hint" id="festaHint">Sulla home compare il conto alla rovescia; il giorno stesso diventa "Ci siamo!".</div>
 
   <div class="section-title">📱 Giocatori connessi <span id="pCount"></span></div>
   <div class="players" id="players"><span class="muted">Nessuno: fate inquadrare il QR della home</span></div>
@@ -81,6 +88,7 @@ body{background:var(--dark);color:var(--cream);font-family:'Courier Prime',monos
 const SCREENS = [
   { page:'../',                       icon:'🐸', label:'Home — sito della laurea', home:true },
   { page:'finale.html',               icon:'🎓', label:'Gran Finale' },
+  { page:'premi.html',                icon:'🏅', label:'Premi della serata', phone:'premi' },
   { page:'bacheca.html',              icon:'🖼️', label:'Bacheca', phone:'foto' },
   { page:'classifica.html?big',       icon:'🏆', label:'Classifica' },
   { page:'asta-proiettore.html',      icon:'🏦', label:'Asta (proiettore)', phone:'asta' },
@@ -110,7 +118,7 @@ db.ref('regia/schermo').on('value', snap => {
   document.querySelectorAll('.tile').forEach(t => t.classList.toggle('active', t.dataset.page === current));
 });
 
-const PHONE_LABEL = { asta:'🏦 Asta', verdetto:'⚖️ Verdetto', quiz:'🔔 Quiz', chi:"💬 Chi l'ha detto?", foto:'📷 Manda foto', lobby:'🐸 Attesa' };
+const PHONE_LABEL = { asta:'🏦 Asta', verdetto:'⚖️ Verdetto', quiz:'🔔 Quiz', chi:"💬 Chi l'ha detto?", foto:'📷 Manda foto', premi:'🏅 Premi', dedica:'💌 Dedica', lobby:'🐸 Attesa' };
 db.ref('regia/giocatori').on('value', s => {
   const list = Object.values(s.val() || {}).map(p => p.name).filter(Boolean).sort((a,b) => a.localeCompare(b));
   document.getElementById('pCount').textContent = list.length ? `(${list.length})` : '';
@@ -140,6 +148,24 @@ function sendBanner(){
   fx('banner', t.slice(0,80));
   document.getElementById('bannerText').value = '';
 }
+/* Data della festa → conto alla rovescia sulla home */
+function saveFesta(){
+  const v = document.getElementById('festaAt').value;
+  db.ref('regia/festa').set(v ? { at: new Date(v).getTime() } : null);
+  Phone.buzz(40); Sfx.play('pop');
+}
+db.ref('regia/festa').on('value', s => {
+  const at = s.val() && s.val().at;
+  const el = document.getElementById('festaAt');
+  if(at && document.activeElement !== el){
+    const d = new Date(at), p = n => String(n).padStart(2,'0');
+    el.value = `${d.getFullYear()}-${p(d.getMonth()+1)}-${p(d.getDate())}T${p(d.getHours())}:${p(d.getMinutes())}`;
+  }
+  document.getElementById('festaHint').textContent = at
+    ? `Salvata: ${new Date(at).toLocaleString('it-IT',{weekday:'long',day:'numeric',month:'long',hour:'2-digit',minute:'2-digit'})}. Per toglierla svuota il campo e premi Salva.`
+    : 'Sulla home compare il conto alla rovescia; il giorno stesso diventa "Ci siamo!".';
+});
+
 document.getElementById('bannerText').addEventListener('keydown', e => { if(e.key === 'Enter') sendBanner(); });
 </script>
 </body>

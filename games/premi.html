@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>🏅 Premi della serata — Laurea di Rana</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,700;1,400&family=Special+Elite&family=Courier+Prime:wght@400;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="shared/style.css?v=2612a">
+<style>
+*{margin:0;padding:0;box-sizing:border-box;}
+body{background:radial-gradient(ellipse at 50% 0%,#3d2b1f 0%,var(--dark) 70%);color:var(--cream);font-family:'Courier Prime',monospace;min-height:100vh;}
+.hcenter{flex:1;text-align:center;}
+.hnum{font-family:'Special Elite',cursive;font-size:10px;letter-spacing:3px;color:rgba(201,151,58,.5);text-transform:uppercase;}
+.htitle{font-family:'Playfair Display',serif;font-size:22px;font-style:italic;color:var(--gold);}
+.stage{max-width:1200px;margin:0 auto;padding:3vh 3vw 6vh;text-align:center;}
+.eyebrow{font-family:'Special Elite',cursive;letter-spacing:5px;text-transform:uppercase;color:var(--gold);font-size:clamp(12px,1.4vw,18px);}
+.big-title{font-family:'Playfair Display',serif;font-style:italic;font-weight:700;color:var(--gold);font-size:clamp(40px,6vw,86px);line-height:1.05;margin:1vh 0 2vh;}
+.lead{font-size:clamp(14px,1.5vw,20px);color:rgba(232,224,204,.8);max-width:760px;margin:0 auto 3vh;line-height:1.6;}
+.cats{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:16px;margin:3vh 0;}
+.cat{padding:22px 16px;border-radius:18px;text-align:center;}
+.cat .i{font-size:44px;}
+.cat .t{font-family:'Playfair Display',serif;font-style:italic;font-size:22px;color:var(--gold-light);margin-top:6px;}
+.cat .n{font-family:'Special Elite',cursive;letter-spacing:2px;text-transform:uppercase;font-size:12px;color:rgba(232,224,204,.7);margin-top:8px;}
+.cat.won .w{font-family:'Playfair Display',serif;font-size:26px;color:#fff;margin-top:8px;}
+.btn{font-family:'Special Elite',cursive;font-size:14px;letter-spacing:3px;padding:16px 30px;border:2px solid var(--gold);background:var(--gold);color:var(--brown);cursor:pointer;text-transform:uppercase;font-weight:700;border-radius:999px;margin:6px;}
+.btn.ghost{background:transparent;color:var(--gold);}
+.award-icon{font-size:clamp(80px,12vw,150px);line-height:1;margin-top:2vh;}
+.award-title{font-family:'Special Elite',cursive;letter-spacing:4px;text-transform:uppercase;color:var(--gold-light);font-size:clamp(16px,2vw,26px);margin:1vh 0;}
+.winner{font-family:'Playfair Display',serif;font-style:italic;font-weight:700;font-size:clamp(48px,8vw,120px);color:var(--gold);text-shadow:0 6px 40px rgba(201,151,58,.5);line-height:1.05;}
+.podium{max-width:640px;margin:3vh auto;display:flex;flex-direction:column;gap:10px;}
+.pod{display:grid;grid-template-columns:40px 1fr 70px;align-items:center;gap:12px;font-size:20px;}
+.pod .bar{height:26px;border-radius:13px;background:rgba(201,151,58,.2);overflow:hidden;position:relative;}
+.pod .bar i{position:absolute;inset:0 auto 0 0;background:linear-gradient(90deg,var(--gold),var(--gold-light));border-radius:13px;animation:grow 1.2s cubic-bezier(.16,1,.3,1) both;}
+.pod .bar span{position:relative;z-index:1;padding-left:12px;line-height:26px;color:var(--brown);font-weight:700;}
+@keyframes grow{from{width:0!important}}
+.qr-grid{margin-top:1vh;}
+.foot{margin-top:2vh;font-size:13px;color:rgba(232,224,204,.55);}
+</style>
+</head>
+<body data-no-frog>
+<header class="game-header">
+  <a class="back-btn" href="../index.html">← Torna</a>
+  <div class="hcenter">
+    <div class="hnum">Votano gli invitati dal telefono</div>
+    <div class="htitle">🏅 Premi della serata</div>
+  </div>
+  <div style="width:80px"></div>
+</header>
+
+<main class="stage" id="stage"></main>
+
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
+<script src="shared/firebase.js?v=2612a"></script>
+<script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.min.js"></script>
+<script src="shared/common.js?v=2612a"></script>
+<script>
+/* Premi votati dagli invitati. Si usa col mouse sul PC del proiettore (o da qui con Spazio).
+   Firebase: premi/state = {phase:'idle'|'voting'|'reveal'|'done', cats:[{icon,title}], cur}
+             premi/votes/{categoria}/{playerId} = {name (votato), by (chi vota), t}
+             premi/results/{categoria} = {icon, title, winner, votes}  → usati dal Gran Finale */
+
+/* Categorie: modificale qui */
+const CATS = [
+  { icon:'💃', title:'Re/Regina della pista' },
+  { icon:'🥂', title:'Più brillo/a della serata' },
+  { icon:'👗', title:'Più elegante' },
+  { icon:'😂', title:'Più simpatico/a' },
+  { icon:'📸', title:'Paparazzo/a ufficiale' },
+  { icon:'🐸', title:'Più "Rana" di tutti' },
+];
+
+let state = null, votes = {}, results = {};
+db.ref('premi/state').on('value', s => { state = s.val(); render(); });
+db.ref('premi/votes').on('value', s => { votes = s.val() || {}; if(state && state.phase === 'voting') render(); });
+db.ref('premi/results').on('value', s => { results = s.val() || {}; });
+
+function tally(c){
+  const count = {};
+  Object.values((votes && votes[c]) || {}).forEach(v => { if(v && v.name) count[v.name] = (count[v.name] || 0) + 1; });
+  return Object.entries(count).sort((a,b) => b[1] - a[1] || a[0].localeCompare(b[0]));
+}
+function voters(){
+  const set = new Set();
+  Object.values(votes || {}).forEach(cat => Object.keys(cat || {}).forEach(id => set.add(id)));
+  return set.size;
+}
+
+function openVoting(){
+  db.ref('premi').set({ state: { phase: 'voting', cats: CATS, cur: 0, t: Date.now() } });
+  Hub.setGame('premi');
+  Moment.show({ emoji: '🗳️', title: 'Votate!', sub: 'dal telefono', ms: 2000, sound: 'gong' });
+}
+function startReveal(){
+  if(!voters() && !confirm('Nessuno ha ancora votato. Rivelare comunque?')) return;
+  db.ref('premi/state').update({ phase: 'reveal', cur: -1 });
+  Hub.setGame('premi');
+  setTimeout(nextAward, 200);
+}
+function nextAward(){
+  const cats = (state && state.cats) || CATS;
+  const cur = (state && typeof state.cur === 'number' ? state.cur : -1) + 1;
+  if(cur >= cats.length){ db.ref('premi/state').update({ phase: 'done' }); return; }
+  const top = tally(cur);
+  const best = top.length ? top[0][1] : 0;
+  const winners = top.filter(([, n]) => n === best).map(([name]) => name);
+  db.ref(`premi/results/${cur}`).set({ icon: cats[cur].icon, title: cats[cur].title, winner: winners.join(' & ') || '—', votes: best });
+  db.ref('premi/state').update({ cur });
+  if(winners.length) Moment.show({ emoji: cats[cur].icon, title: winners.join(' & '), sub: cats[cur].title, ms: 3200, confetti: true, sound: 'jackpot' });
+  else Sfx.play('lose');
+}
+function resetAll(){
+  if(!confirm('Ricominciare i premi da capo? Voti e risultati verranno cancellati.')) return;
+  db.ref('premi').set({ state: { phase: 'idle' } });
+  Hub.setGame('lobby');
+}
+
+function render(){
+  const el = document.getElementById('stage');
+  const phase = (state && state.phase) || 'idle';
+  const cats = (state && state.cats) || CATS;
+
+  if(phase === 'idle'){
+    el.innerHTML = `
+      <div class="eyebrow">✦ Votano gli invitati ✦</div>
+      <div class="big-title">I premi della serata</div>
+      <div class="lead">Ognuno vota dal telefono chi merita ogni premio. Si apre la votazione, si lascia qualche minuto e poi si rivelano i vincitori uno alla volta.</div>
+      <div class="cats" data-stagger="80" data-reveal-kind="zoom">${cats.map(c => `<div class="cat glass"><div class="i">${c.icon}</div><div class="t">${esc(c.title)}</div></div>`).join('')}</div>
+      <button class="btn" onclick="openVoting()">🗳️ Apri le votazioni</button>`;
+    Fx.reveal(el);
+    return;
+  }
+
+  if(phase === 'voting'){
+    el.innerHTML = `
+      <div class="eyebrow">Votazioni aperte</div>
+      <div class="big-title">Votate dal telefono!</div>
+      <div class="qr-grid"><div class="qr-card"><div class="qr" id="qrJoin"></div><div class="qr-lbl">Inquadra e vota</div></div></div>
+      <div class="cats">${cats.map((c, i) => { const n = Object.keys((votes && votes[i]) || {}).length;
+        return `<div class="cat glass"><div class="i">${c.icon}</div><div class="t">${esc(c.title)}</div><div class="n">🗳️ ${n} ${n === 1 ? 'voto' : 'voti'}</div></div>`; }).join('')}</div>
+      <div class="foot">${voters()} persone hanno votato · i risultati restano segreti fino alla rivelazione</div>
+      <button class="btn" onclick="startReveal()">🏆 Chiudi e rivela</button>`;
+    QR.render(document.getElementById('qrJoin'), QR.url('gioca.html'));
+    return;
+  }
+
+  if(phase === 'reveal'){
+    const cur = state.cur;
+    if(cur < 0 || !cats[cur]){ el.innerHTML = `<div class="big-title">🥁 Si comincia…</div>`; return; }
+    const c = cats[cur], top = tally(cur).slice(0, 3), max = top.length ? top[0][1] : 1;
+    const winner = top.length ? top.filter(([, n]) => n === max).map(([name]) => name).join(' & ') : 'Nessun voto';
+    el.innerHTML = `
+      <div class="eyebrow">Premio ${cur + 1} di ${cats.length}</div>
+      <div class="award-icon">${c.icon}</div>
+      <div class="award-title">${esc(c.title)}</div>
+      <div class="winner">${esc(winner)}</div>
+      <div class="podium">${top.map(([name, n], i) => `<div class="pod"><span>${['🥇','🥈','🥉'][i]}</span><div class="bar"><i style="width:${Math.max(18, n / max * 100)}%"></i><span>${esc(name)}</span></div><span>${n} ${n === 1 ? 'voto' : 'voti'}</span></div>`).join('')}</div>
+      <button class="btn" onclick="nextAward()">${cur + 1 < cats.length ? 'Prossimo premio →' : 'Riepilogo 🏆'}</button>`;
+    return;
+  }
+
+  if(phase === 'done'){
+    el.innerHTML = `
+      <div class="eyebrow">E i vincitori sono…</div>
+      <div class="big-title">I premi della serata</div>
+      <div class="cats" data-stagger="120" data-reveal-kind="zoom">${cats.map((c, i) => { const r = results[i] || {};
+        return `<div class="cat glass won"><div class="i">${c.icon}</div><div class="t">${esc(c.title)}</div><div class="w">${esc(r.winner || '—')}</div></div>`; }).join('')}</div>
+      <div class="foot">I vincitori compaiono anche nel Gran Finale.</div>
+      <button class="btn ghost" onclick="resetAll()">↺ Ricomincia</button>`;
+    Fx.reveal(el);
+    Fx.confetti(120);
+  }
+}
+
+document.addEventListener('keydown', e => {
+  if(e.key !== ' ' && e.key !== 'Enter') return;
+  const phase = (state && state.phase) || 'idle';
+  if(document.activeElement && document.activeElement.tagName === 'BUTTON') return;
+  e.preventDefault();
+  if(phase === 'idle') openVoting();
+  else if(phase === 'voting') startReveal();
+  else if(phase === 'reveal') nextAward();
+});
+render();
+</script>
+</body>
+</html>

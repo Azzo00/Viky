@@ -384,6 +384,13 @@ if(db){
     if(!st || st.phase === 'idle'){ window.showWaiting(); return; }
     if(st.phase === 'ended'){ window.showEnd(st.pts || 0, st.shots || 0); return; }
     window.updateCard({ word: st.word, forbidden: st.forbidden || [] }, st.timeLeft, st.totalSec, st.pts, st.shots);
+    let pl = document.getElementById('pjPlayer');
+    if(!pl){
+      pl = document.createElement('div'); pl.id = 'pjPlayer';
+      pl.style.cssText = "font-family:'Special Elite',cursive;letter-spacing:3px;text-transform:uppercase;color:#E8C97A;font-size:clamp(14px,2vw,24px);margin-bottom:1vh;text-align:center;";
+      const w = document.getElementById('pjWord'); w.parentNode.insertBefore(pl, w);
+    }
+    pl.textContent = st.player ? `🎤 Descrive: ${st.player}` : '';
   });
   db.ref('taboo/media').on('value', s => { const m = s.val(); m ? window.showMedia(m) : window.hideMedia(); });
 }

@@ -10,6 +10,20 @@
     "taboo":    { ".read": true, ".write": true },
     "chi":      { ".read": true, ".write": true },
     "moderazione": { ".read": true, ".write": true },
+    "premi":    { ".read": true, ".write": true },
+
+    "dediche": {
+      ".read": true,
+      "$id": {
+        ".write": true,
+        ".validate": "newData.hasChildren(['author', 'text', 't'])",
+        "author": { ".validate": "newData.isString() && newData.val().length > 0 && newData.val().length <= 40" },
+        "text":   { ".validate": "newData.isString() && newData.val().length > 0 && newData.val().length <= 140" },
+        "t":      { ".validate": "newData.isNumber()" },
+        "shown":  { ".validate": "newData.isNumber()" },
+        "$other": { ".validate": false }
+      }
+    },
 
     "invitati": {
       ".read": true,

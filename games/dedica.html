@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>💌 Dedica sullo schermo — Laurea di Rana</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,700;1,400&family=Special+Elite&family=Courier+Prime:wght@400;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="shared/style.css?v=2612a">
+<style>
+*{margin:0;padding:0;box-sizing:border-box;}
+body{background:var(--dark);color:var(--cream);font-family:'Courier Prime',monospace;min-height:100vh;}
+.hcenter{flex:1;text-align:center;}
+.hnum{font-family:'Special Elite',cursive;font-size:10px;letter-spacing:3px;color:rgba(201,151,58,.5);text-transform:uppercase;}
+.htitle{font-family:'Playfair Display',serif;font-size:22px;font-style:italic;color:var(--gold);}
+.main{max-width:480px;margin:0 auto;padding:20px 16px 60px;text-align:center;}
+.big{font-size:60px;margin:14px 0 4px;}
+.title{font-family:'Playfair Display',serif;font-style:italic;font-size:26px;color:var(--gold);margin-bottom:6px;}
+.sub{font-family:'Special Elite',cursive;font-size:11px;letter-spacing:2px;color:rgba(232,224,204,.65);text-transform:uppercase;line-height:1.8;margin-bottom:18px;}
+input,textarea{width:100%;font-family:'Courier Prime',monospace;font-size:18px;padding:14px;margin-bottom:10px;background:rgba(0,0,0,.3);border:1.5px solid var(--gold);color:var(--cream);border-radius:14px;}
+textarea{min-height:130px;resize:none;font-family:'Playfair Display',serif;font-style:italic;}
+.count{font-size:12px;color:rgba(232,224,204,.55);text-align:right;margin:-6px 4px 12px;}
+.big-btn{display:block;width:100%;font-family:'Special Elite',cursive;font-size:15px;letter-spacing:3px;padding:18px 10px;background:var(--gold);color:var(--brown);border:none;cursor:pointer;text-transform:uppercase;font-weight:700;border-radius:14px;box-shadow:0 8px 24px rgba(201,151,58,.25);}
+.err{color:#ff8a8a;font-size:13px;min-height:18px;margin-bottom:8px;}
+.sent{padding:16px;border-radius:14px;background:rgba(45,90,61,.4);border:1.5px solid var(--gold);margin-top:16px;}
+.mine{margin-top:22px;text-align:left;}
+.mine div{padding:10px 12px;border-bottom:1px dashed rgba(201,151,58,.2);font-family:'Playfair Display',serif;font-style:italic;}
+.mine small{display:block;font-family:'Special Elite',cursive;font-style:normal;font-size:10px;letter-spacing:2px;color:var(--gold);text-transform:uppercase;margin-top:3px;}
+</style>
+</head>
+<body class="phone">
+<header class="game-header">
+  <a class="back-btn" href="gioca.html">← Torna</a>
+  <div class="hcenter">
+    <div class="hnum">Dal tuo telefono al proiettore</div>
+    <div class="htitle">💌 Dedica</div>
+  </div>
+  <div style="width:80px"></div>
+</header>
+
+<main class="main">
+  <div class="big">💌</div>
+  <div class="title">Una dedica per Rana</div>
+  <div class="sub">Scrivila qui: comparirà in grande sul proiettore<br>appena il conduttore la approva</div>
+  <input id="author" maxlength="40" placeholder="Il tuo nome" autocomplete="off">
+  <textarea id="text" maxlength="140" placeholder="Congratulazioni Dottoressa!"></textarea>
+  <div class="count" id="count">0/140</div>
+  <div class="err" id="err"></div>
+  <button class="big-btn" onclick="send()">Invia la dedica ✦</button>
+  <div id="sent"></div>
+  <div class="mine" id="mine"></div>
+</main>
+
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
+<script src="shared/firebase.js?v=2612a"></script>
+<script src="shared/common.js?v=2612a"></script>
+<script>
+/* Le dediche vanno in dediche/{id} = {author, text, t}; la Moderazione decide quando mostrarle. */
+const authorEl = document.getElementById('author'), textEl = document.getElementById('text');
+authorEl.value = Player.name();
+textEl.addEventListener('input', () => { document.getElementById('count').textContent = `${textEl.value.length}/140`; document.getElementById('err').textContent = ''; });
+authorEl.addEventListener('input', () => { document.getElementById('err').textContent = ''; });
+
+const mine = JSON.parse(localStorage.getItem('vikyDediche') || '[]');
+const watched = new Set(), shownMap = {};
+const stTxt = id => shownMap[id] ? '✓ mostrata sullo schermo' : 'in attesa di approvazione';
+function drawMine(){
+  document.getElementById('mine').innerHTML = mine.length
+    ? '<div class="sub" style="margin:0 0 6px">Le tue dediche</div>' + mine.slice().reverse().map(m => `<div>“${esc(m.text)}”<small id="st-${esc(m.id)}">${stTxt(m.id)}</small></div>`).join('')
+    : '';
+  mine.forEach(m => {
+    if(!db || watched.has(m.id)) return;
+    watched.add(m.id);
+    db.ref(`dediche/${m.id}/shown`).on('value', s => {
+      shownMap[m.id] = !!s.val();
+      const el = document.getElementById('st-' + m.id);
+      if(el) el.textContent = stTxt(m.id);
+    });
+  });
+}
+drawMine();
+
+async function send(){
+  const author = authorEl.value.trim().slice(0, 40);
+  const text = textEl.value.trim().slice(0, 140);
+  const err = document.getElementById('err');
+  if(!author){ err.textContent = 'Scrivi il tuo nome.'; authorEl.focus(); return; }
+  if(!text){ err.textContent = 'Scrivi la dedica.'; textEl.focus(); return; }
+  if(!db){ err.textContent = 'Connessione non disponibile: riprova tra poco.'; return; }
+  try{
+    const ref = db.ref('dediche').push();
+    await ref.set({ author, text, t: Date.now() });
+    mine.push({ id: ref.key, text });
+    localStorage.setItem('vikyDediche', JSON.stringify(mine.slice(-10)));
+    textEl.value = ''; document.getElementById('count').textContent = '0/140';
+    document.getElementById('sent').innerHTML = '<div class="sent">✓ Inviata! Guarda il proiettore 📽️</div>';
+    Sfx.play('win'); Phone.buzz([40,30,40]); Fx.confetti(40);
+    drawMine();
+  }catch(e){
+    err.textContent = 'Invio non riuscito: riprova.';
+  }
+}
+</script>
+</body>
+</html>

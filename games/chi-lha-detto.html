@@ -114,7 +114,7 @@ body::before{content:'';position:fixed;inset:0;z-index:0;pointer-events:none;bac
           <li>Compare una frase: chi l'ha detta?</li>
           <li>Tutti votano dal telefono (o ad alta voce) prima della rivelazione.</li>
           <li>Il conduttore preme <b>Rivela</b>: chi ha sbagliato beve.</li>
-          <li>Chi risponde "Victoria" a tutto, beve doppio.</li>
+          <li>Chi vota "Victoria" 3 volte di fila e sbaglia, beve doppio.</li>
         </ul>
       </div>
       <div class="join-qr"><div class="qr" id="qrJoin"></div><div class="t">Inquadra<br>per votare<br>dal telefono</div></div>
@@ -127,7 +127,7 @@ body::before{content:'';position:fixed;inset:0;z-index:0;pointer-events:none;bac
     <div class="top-bar">
       <div>
         <div class="prog-lbl">Citazione</div>
-        <div class="prog-num" id="progNum">1 / 20</div>
+        <div class="prog-num" id="progNum">—</div>
       </div>
       <div class="prog-track"><div class="prog-fill" id="progFill"></div></div>
       <div style="text-align:right">
@@ -231,6 +231,7 @@ const QUOTES = [
    Firebase: chi/state = {phase:'intro'|'question'|'revealed'|'ended', pos, total, text, options, answer, comment}
              chi/votes/{playerId} = {k, name, q}   (q = numero della citazione, i voti vecchi si ignorano) */
 let deck = [], pos = 0, revealed = false, votes = {};
+let vicStreak = {};   // playerId → quante volte di fila ha votato "Victoria"
 QR.render(document.getElementById('qrJoin'), QR.url('gioca.html'), 4);
 
 function pushState(extra){
@@ -275,6 +276,7 @@ function show(id){
 async function startGame(){
   deck = shuffle(QUOTES);
   pos = 0;
+  vicStreak = {};
   Hub.setGame('chi');   // i telefoni in gioca.html passano al voto
   await Moment.countdown(3, "Chi l'ha detto?");
   show('gameScreen');
@@ -326,11 +328,21 @@ function reveal(){
   Moment.show({ emoji: o.emoji, title: o.name, sub: "L'ha detto", ms: 1800 });
   pushState({ phase: 'revealed', answer: q.who, comment: q.comment || '' });
   renderVotes();
-  /* Classifica della serata: chi indovina prende un punto, chi sbaglia uno shot */
-  currentVotes().forEach(([, v]) => {
+  /* Classifica della serata: chi indovina prende un punto, chi sbaglia uno shot.
+     Chi vota "Victoria" 3 volte di fila (o più) e sbaglia, beve doppio. */
+  const doubles = [];
+  currentVotes().forEach(([id, v]) => {
+    vicStreak[id] = v.k === 'victoria' ? (vicStreak[id] || 0) + 1 : 0;
     if(!v.name) return;
-    Serata.add(v.name, v.k === q.who ? { points: 1 } : { shots: 1 }, "Chi l'ha detto?");
+    const ok = v.k === q.who;
+    const dbl = !ok && v.k === 'victoria' && vicStreak[id] >= 3;
+    if(dbl) doubles.push(v.name);
+    Serata.add(v.name, ok ? { points: 1 } : { shots: dbl ? 2 : 1 }, "Chi l'ha detto?");
   });
+  if(doubles.length){
+    document.querySelector('#revealWrap .reveal-box').insertAdjacentHTML('beforeend',
+      `<div class="reveal-drink">🥂🥂 Bevono doppio (sempre "Victoria"): ${doubles.map(esc).join(', ')}</div>`);
+  }
   document.getElementById('revealBtn').classList.add('hidden');
   const nb = document.getElementById('nextBtn');
   nb.textContent = pos + 1 < deck.length ? 'Prossima →' : 'Fine 🎓';

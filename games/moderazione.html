@@ -61,6 +61,7 @@ body{background:var(--dark);color:var(--cream);font-family:'Courier Prime',monos
       <button class="tab active" data-tab="messaggi" onclick="setTab('messaggi')">💌 Messaggi</button>
       <button class="tab" data-tab="album" onclick="setTab('album')">📷 Album</button>
       <button class="tab" data-tab="foto" onclick="setTab('foto')">🖼️ Foto della home</button>
+      <button class="tab" data-tab="dediche" onclick="setTab('dediche')">💌 Dediche <span id="dedCount"></span></button>
     </div>
     <div id="list"></div>
   </div>
@@ -69,12 +70,13 @@ body{background:var(--dark);color:var(--cream);font-family:'Courier Prime',monos
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
 <script src="shared/firebase.js?v=2612a"></script>
+<script src="https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js"></script>
 <script src="shared/common.js?v=2612a"></script>
 <script>
 /* Codice semplice: tiene lontani i curiosi, non è una vera protezione. Cambialo qui. */
 const PIN = '2025';
 
-let tab = 'messaggi', msgs = {}, album = {}, slots = {};
+let tab = 'messaggi', msgs = {}, album = {}, slots = {}, dediche = {};
 
 function unlock(){
   if(document.getElementById('pin').value !== PIN){ Sfx.play('lose'); Frog.oops('Codice sbagliato'); return; }
@@ -89,6 +91,12 @@ function start(){
   db.ref('messaggi').on('value', s => { msgs = s.val() || {}; render(); });
   db.ref('album').on('value', s => { album = s.val() || {}; render(); });
   db.ref('foto').on('value', s => { slots = s.val() || {}; render(); });
+  db.ref('dediche').on('value', s => {
+    dediche = s.val() || {};
+    const nuove = Object.values(dediche).filter(d => d && !d.shown).length;
+    document.getElementById('dedCount').textContent = nuove ? `(${nuove})` : '';
+    render();
+  });
   Mod.watch(render);
 }
 if(sessionStorage.getItem('modOk') === '1') start();
@@ -113,8 +121,57 @@ function deleteSlot(i){
   db.ref(`foto/${i}`).remove();
 }
 
+/* Dediche: arrivano dai telefoni, si leggono qui e si mandano sullo schermo solo se vanno bene */
+function showDedica(id){
+  const d = dediche[id]; if(!d) return;
+  db.ref('regia/fx').set({ type: 'dedica', text: d.text, author: d.author || '', t: Date.now() });
+  db.ref(`dediche/${id}/shown`).set(Date.now());
+  Sfx.play('win'); Phone.buzz(40);
+}
+function deleteDedica(id){
+  if(!confirm('Eliminare questa dedica?')) return;
+  db.ref(`dediche/${id}`).remove();
+}
+
+/* Scarica tutte le foto (album + riquadri della home) in un unico file .zip */
+async function downloadAll(){
+  const btn = document.getElementById('dlBtn');
+  if(typeof JSZip === 'undefined'){ alert('Libreria per lo zip non caricata: controlla la connessione.'); return; }
+  const zip = new JSZip();
+  const ext = d => (d.match(/^data:image\/(\w+)/) || [,'jpg'])[1].replace('jpeg','jpg');
+  const clean = s => String(s || 'anonimo').replace(/[^\w\-àèéìòù ]+/gi, '').trim().replace(/\s+/g, '_').slice(0, 30) || 'anonimo';
+  let n = 0;
+  Object.entries(album).sort((a,b) => (a[1].t||0) - (b[1].t||0)).forEach(([id, p]) => {
+    if(!p || !p.data) return;
+    n++;
+    zip.file(`album/${String(n).padStart(3,'0')}_${clean(p.author)}.${ext(p.data)}`, p.data.split(',')[1], { base64: true });
+  });
+  Object.entries(slots).forEach(([i, d]) => { if(d){ n++; zip.file(`home/riquadro_${+i+1}.${ext(d)}`, d.split(',')[1], { base64: true }); } });
+  if(!n){ alert('Non ci sono foto da scaricare.'); return; }
+  btn.textContent = 'Preparo il file…'; btn.disabled = true;
+  try{
+    const blob = await zip.generateAsync({ type: 'blob' });
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = `foto-laurea-rana-${new Date().toISOString().slice(0,10)}.zip`;
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(a.href), 5000);
+  } finally {
+    btn.textContent = `⬇️ Scarica tutte le foto`; btn.disabled = false;
+  }
+}
+
 function render(){
   const el = document.getElementById('list');
+  if(tab === 'dediche'){
+    const list = Object.entries(dediche).filter(([,d]) => d).sort((a,b) => (!!a[1].shown - !!b[1].shown) || (b[1].t||0) - (a[1].t||0));
+    el.innerHTML = list.length ? list.map(([id, d]) => `
+      <div class="msg ${d.shown ? 'is-hidden' : ''}"><div class="body"><div class="t">${esc(d.text)}</div><div class="a">— ${esc(d.author || 'Anonimo')}${d.shown ? ' · già mostrata' : ''}</div></div>
+        <button class="btn on" style="background:var(--gold);border-color:var(--gold);color:var(--brown)" onclick="showDedica('${esc(id)}')">📽️ ${d.shown ? 'Di nuovo' : 'Mostra'}</button>
+        <button class="btn danger" onclick="deleteDedica('${esc(id)}')">✕</button></div>`).join('')
+      : '<div class="empty">Nessuna dedica per ora</div>';
+    return;
+  }
   if(tab === 'messaggi'){
     const list = Object.entries(msgs).sort((a,b) => (b[1].t||0) - (a[1].t||0));
     el.innerHTML = list.length ? list.map(([id, m]) => {
@@ -130,6 +187,7 @@ function render(){
         <div class="acts"><button class="btn ${h?'on':''}" onclick="toggleHide('album','${esc(id)}')">${h?'Rimetti':'Nascondi'}</button>
         <button class="btn danger" onclick="deleteAlbum('${esc(id)}')">Elimina</button></div></div>`;
     }).join('') + '</div>' : '<div class="empty">Nessuna foto nell\'album</div>';
+    el.insertAdjacentHTML('afterbegin', `<button class="btn" id="dlBtn" style="margin-bottom:14px" onclick="downloadAll()">⬇️ Scarica tutte le foto</button> <span class="note">${Object.keys(album).length} nell'album + le foto della home, in un file .zip</span>`);
   } else {
     const list = Object.entries(slots).filter(([,d]) => d);
     el.innerHTML = list.length ? '<div class="grid">' + list.map(([i, d]) => `

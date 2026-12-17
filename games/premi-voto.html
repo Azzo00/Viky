@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>🏅 Premi della serata — Vota</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,700;1,400&family=Special+Elite&family=Courier+Prime:wght@400;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="shared/style.css?v=2612a">
+<style>
+*{margin:0;padding:0;box-sizing:border-box;}
+body{background:var(--dark);color:var(--cream);font-family:'Courier Prime',monospace;min-height:100vh;}
+.hcenter{flex:1;text-align:center;}
+.hnum{font-family:'Special Elite',cursive;font-size:10px;letter-spacing:3px;color:rgba(201,151,58,.5);text-transform:uppercase;}
+.htitle{font-family:'Playfair Display',serif;font-size:22px;font-style:italic;color:var(--gold);}
+.main{max-width:480px;margin:0 auto;padding:20px 16px 60px;text-align:center;}
+.title{font-family:'Playfair Display',serif;font-style:italic;font-size:28px;color:var(--gold);margin:10px 0 8px;}
+.sub{font-family:'Special Elite',cursive;font-size:11px;letter-spacing:2px;color:rgba(232,224,204,.65);text-transform:uppercase;line-height:1.8;margin-bottom:16px;}
+.big{font-size:64px;margin:20px 0 6px;}
+.cat{display:flex;align-items:center;gap:12px;width:100%;padding:14px;margin-bottom:10px;border-radius:16px;border:1.5px solid rgba(201,151,58,.35);background:rgba(255,248,230,.05);color:var(--cream);cursor:pointer;text-align:left;font-family:'Courier Prime',monospace;}
+.cat .i{font-size:30px;}
+.cat .t{flex:1;font-family:'Playfair Display',serif;font-style:italic;font-size:18px;color:var(--gold-light);}
+.cat .v{display:block;font-family:'Courier Prime',monospace;font-style:normal;font-size:14px;color:rgba(232,224,204,.6);margin-top:3px;}
+.cat.done{border-color:var(--gold);background:rgba(45,90,61,.35);}
+.cat.done .v{color:#9fe0a9;}
+.picker{position:fixed;inset:0;background:rgba(13,10,7,.96);z-index:800;display:flex;flex-direction:column;padding:16px;animation:pIn .25s ease;}
+@keyframes pIn{from{opacity:0;transform:translateY(20px)}}
+.picker .head{display:flex;align-items:center;gap:10px;margin-bottom:10px;}
+.picker .head .t{flex:1;font-family:'Playfair Display',serif;font-style:italic;font-size:20px;color:var(--gold);}
+.picker .close{background:none;border:1.5px solid var(--gold);color:var(--gold);width:44px;height:44px;font-size:18px;border-radius:12px;cursor:pointer;}
+.picker input{width:100%;font-family:'Courier Prime',monospace;font-size:18px;padding:12px;background:rgba(0,0,0,.3);border:1.5px solid var(--gold);color:var(--cream);border-radius:12px;margin-bottom:10px;}
+.picker .list{flex:1;overflow-y:auto;}
+.picker .list button{display:block;width:100%;text-align:left;font-family:'Courier Prime',monospace;font-size:18px;padding:14px;background:none;border:none;border-bottom:1px dashed rgba(201,151,58,.2);color:var(--cream);cursor:pointer;}
+.picker .list button.on{color:var(--gold);font-weight:700;}
+.picker .none{padding:14px;color:rgba(232,224,204,.6);font-size:14px;}
+.res{padding:12px;border-radius:14px;margin-bottom:8px;background:rgba(201,151,58,.1);border:1px solid rgba(201,151,58,.35);}
+.res b{display:block;font-family:'Playfair Display',serif;font-size:22px;color:#fff;}
+</style>
+</head>
+<body class="phone">
+<header class="game-header">
+  <a class="back-btn" href="gioca.html">← Torna</a>
+  <div class="hcenter">
+    <div class="hnum">Vota dal telefono</div>
+    <div class="htitle">🏅 Premi della serata</div>
+  </div>
+  <div style="width:80px"></div>
+</header>
+
+<main class="main" id="main"></main>
+
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
+<script src="shared/firebase.js?v=2612a"></script>
+<script src="shared/common.js?v=2612a"></script>
+<script>
+/* Voto dei premi: per ogni categoria si sceglie una persona (lista invitati + chi è connesso). */
+const myId = Player.id();
+let state = null, myVotes = {}, results = {}, names = [], guestNames = [], onlineNames = [];
+Phone.keepAwake();
+
+function refreshNames(){
+  names = [...new Set(guestNames.concat(onlineNames).map(n => String(n).trim()).filter(Boolean))].sort((a,b) => a.localeCompare(b, 'it'));
+}
+db.ref('invitati').on('value', s => { guestNames = Object.values(s.val() || {}).map(g => g && g.name); refreshNames(); });
+db.ref('regia/giocatori').on('value', s => { onlineNames = Object.values(s.val() || {}).map(p => p && p.name); refreshNames(); });
+db.ref('premi/state').on('value', s => {
+  const prev = state && state.phase;
+  state = s.val();
+  if(state && state.phase !== prev && prev){ Phone.buzz([60,40,60]); Sfx.play('pop'); }
+  render();
+});
+db.ref('premi/results').on('value', s => { results = s.val() || {}; render(); });
+/* I miei voti, categoria per categoria */
+db.ref('premi/votes').on('value', s => {
+  const all = s.val() || {};
+  myVotes = {};
+  Object.entries(all).forEach(([c, byId]) => { if(byId && byId[myId]) myVotes[c] = byId[myId].name; });
+  render();
+});
+
+function render(){
+  const el = document.getElementById('main');
+  if(document.querySelector('.picker')) return;   // non disturbare chi sta scegliendo
+  const phase = (state && state.phase) || 'idle';
+  const cats = (state && state.cats) || [];
+
+  if(phase === 'idle'){
+    el.innerHTML = `<div class="big">🏅</div><div class="title">Premi della serata</div><div class="sub">Le votazioni non sono ancora aperte.<br>Tieni aperta questa pagina!</div>`;
+    return;
+  }
+  if(phase === 'voting'){
+    const done = cats.filter((c, i) => myVotes[i]).length;
+    el.innerHTML = `<div class="title">Chi merita il premio?</div>
+      <div class="sub">Tocca un premio e scegli una persona.<br>Puoi cambiare idea fino alla rivelazione · ${done}/${cats.length} votati</div>
+      ${cats.map((c, i) => `<button class="cat ${myVotes[i] ? 'done' : ''}" onclick="pick(${i})"><span class="i">${c.icon}</span><span class="t">${esc(c.title)}<span class="v">${myVotes[i] ? '✓ ' + esc(myVotes[i]) : 'Tocca per votare'}</span></span></button>`).join('')}`;
+    return;
+  }
+  /* Rivelazione in corso o finita: si mostrano i premi già assegnati */
+  const shown = Object.keys(results).map(Number).sort((a,b) => a - b).filter(i => phase === 'done' || i <= (state.cur ?? -1));
+  el.innerHTML = `<div class="big">🏆</div><div class="title">${phase === 'done' ? 'I vincitori' : 'Guarda lo schermo!'}</div>
+    <div class="sub">${phase === 'done' ? 'Grazie per aver votato' : 'Si rivelano i premi uno alla volta'}</div>
+    ${shown.map(i => `<div class="res">${esc(results[i].icon || '')} ${esc(results[i].title || '')}<b>${esc(results[i].winner || '—')}</b></div>`).join('')}`;
+}
+
+function pick(c){
+  const cat = state.cats[c];
+  const box = document.createElement('div');
+  box.className = 'picker';
+  box.innerHTML = `<div class="head"><span style="font-size:28px">${cat.icon}</span><span class="t">${esc(cat.title)}</span><button class="close" aria-label="Chiudi">✕</button></div>
+    <input placeholder="🔍 Cerca un nome" autocomplete="off"><div class="list"></div>`;
+  document.body.appendChild(box);
+  const input = box.querySelector('input'), list = box.querySelector('.list');
+  const draw = () => {
+    const q = input.value.trim().toLowerCase();
+    const items = names.filter(n => !q || n.toLowerCase().includes(q));
+    list.innerHTML = items.length ? items.map(n => `<button class="${myVotes[c] === n ? 'on' : ''}">${myVotes[c] === n ? '✓ ' : ''}${esc(n)}</button>`).join('')
+      : `<div class="none">Nessun nome trovato.${q ? ` <button style="color:var(--gold);border:none;background:none;text-decoration:underline;font-size:14px">Vota "${esc(input.value.trim())}"</button>` : ''}</div>`;
+    list.querySelectorAll('button').forEach((b, i) => b.onclick = () => vote(c, items[i] || input.value.trim(), box));
+  };
+  input.addEventListener('input', draw);
+  box.querySelector('.close').onclick = () => { box.remove(); render(); };
+  draw();
+}
+
+function vote(c, name, box){
+  name = String(name || '').trim().slice(0, 40);
+  if(!name || !state || state.phase !== 'voting') return;
+  db.ref(`premi/votes/${c}/${myId}`).set({ name, by: Player.name() || '', t: Date.now() });
+  Sfx.play('pop'); Phone.buzz(30);
+  box.remove();
+  myVotes[c] = name;
+  render();
+}
+
+render();
+</script>
+</body>
+</html>

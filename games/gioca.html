@@ -73,12 +73,14 @@ body{background:var(--dark);color:var(--cream);font-family:'Courier Prime',monos
   <div class="sub" id="lobbySub">Sei connesso/a. Tieni aperta questa pagina:<br>il telefono passa da solo al gioco in corso.</div>
   <button class="big-btn hidden" id="backToGame" onclick="followRegia()">↩ Torna al gioco in corso</button>
   <a class="big-btn alt" href="foto.html" onclick="return openGame('foto')">📷 Manda foto alla bacheca</a>
+  <a class="big-btn alt" href="dedica.html" onclick="return openGame('dedica')">💌 Manda una dedica sullo schermo</a>
   <div class="list-title">Oppure entra a mano in</div>
   <div class="games" data-stagger="60" data-reveal-kind="zoom">
     <button onclick="openGame('asta')"><span>🏦</span>Asta</button>
     <button onclick="openGame('verdetto')"><span>⚖️</span>Verdetto</button>
     <button onclick="openGame('quiz')"><span>🔔</span>Quiz</button>
     <button onclick="openGame('chi')"><span>💬</span>Chi l'ha detto?</button>
+    <button onclick="openGame('premi')"><span>🏅</span>Premi</button>
   </div>
   <div class="list-title">Il tuo nome</div>
   <button class="big-btn alt" onclick="changeName()">✎ Cambia nome</button>
@@ -99,6 +101,8 @@ const GAMES = {
   quiz:     'quiz-buzzer.html',
   chi:      'chi-lha-detto-voto.html',
   foto:     'foto.html',
+  premi:    'premi-voto.html',
+  dedica:   'dedica.html',
 };
 const myId = Player.id();
 let regiaGame = 'lobby';     // cosa chiede la regia

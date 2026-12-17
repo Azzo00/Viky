@@ -60,6 +60,27 @@ db.ref('regia/fx').on('value', s => {
   if(fx.type === 'hammer') Sfx.play('hammer');
   if(fx.type === 'buzz') Sfx.play('buzz');
   if(fx.type === 'banner') banner(fx.text || '');
+  if(fx.type === 'dedica') dedica(fx.text || '', fx.author || '');
+});
+
+/* Dedica approvata dalla Moderazione: a tutto schermo per qualche secondo */
+function dedica(text, author){
+  const m = document.createElement('div');
+  m.className = 'moment';
+  m.innerHTML = `<div class="m-emoji">💌</div>
+    <div style="font-family:'Playfair Display',serif;font-style:italic;color:var(--cream);font-size:clamp(32px,5.5vw,84px);line-height:1.2;max-width:85vw;text-shadow:0 4px 30px rgba(0,0,0,.6);animation:pop .7s .1s cubic-bezier(.34,1.56,.64,1) both">“${esc(text)}”</div>
+    ${author ? `<div class="m-sub">— ${esc(author)}</div>` : ''}`;
+  document.body.appendChild(m);
+  Sfx.play('win'); Fx.confetti(60);
+  setTimeout(() => { m.classList.add('out'); setTimeout(() => m.remove(), 400); }, 9000);
+}
+
+/* Presenza dello schermo: la Prova generale vede se il proiettore è collegato */
+db.ref('.info/connected').on('value', s => {
+  if(!s.val()) return;
+  const ref = db.ref('regia/schermoOnline');
+  ref.onDisconnect().remove();
+  ref.set({ t: Date.now() });
 });
 
 let bannerT;

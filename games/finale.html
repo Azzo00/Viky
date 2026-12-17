@@ -56,7 +56,7 @@ body{background:radial-gradient(ellipse at center,#24180e 0%,#070503 75%);color:
 <script>
 /* Sequenza automatica: apertura → premi → classifica → foto della serata → chiusura.
    Frecce/spazio per andare avanti a mano. Se aperto dentro lo Schermo della Regia parte da solo. */
-let people = [], photos = [], scenes = [], idx = 0, timer = null, paused = false;
+let people = [], photos = [], scenes = [], idx = 0, timer = null, paused = false, premi = [];
 
 const loadData = Promise.all([
   db.ref('serata/giocatori').once('value').then(s => { people = Object.values(s.val() || {}); }),
@@ -64,6 +64,7 @@ const loadData = Promise.all([
   db.ref('album').once('value').then(s => {
     Object.entries(s.val() || {}).forEach(([id, p]) => { if(!Mod.isHidden('album', id)) photos.push({ src: p.data, cap: p.author }); });
   }),
+  db.ref('premi/results').once('value').then(s => { const v = s.val() || {}; premi = Object.keys(v).sort((a,b) => a - b).map(k => v[k]).filter(r => r && r.winner && r.winner !== '—'); }),
   db.ref('foto').once('value').then(s => { Object.values(s.val() || {}).forEach(d => d && photos.push({ src: d, cap: '' })); }),
 ]).catch(() => {});
 
@@ -82,6 +83,12 @@ function build(){
     award('🧠', 'Premio "Cervellone" — più punti', byPoints[0] && byPoints[0].points ? byPoints[0] : null, byPoints[0] ? `${byPoints[0].points} punti` : ''),
     drinkers.length > 1 ? award('😇', 'Premio "Quasi sobrio/a"', drinkers[0], `solo ${drinkers[0].shots} shot`) : null,
   ].filter(Boolean).forEach(s => scenes.push(s));
+
+  /* Premi votati dagli invitati (pagina premi.html) */
+  if(premi.length){
+    scenes.push({ ms: 4000, sfx: 'pop', html: `<div class="eyebrow">Votati da voi</div><div class="huge cream">i premi<br>degli invitati</div>` });
+    premi.forEach(r => scenes.push(award(r.icon || '🏅', esc(r.title || ''), { name: r.winner }, r.votes ? `${r.votes} ${r.votes == 1 ? 'voto' : 'voti'}` : '')));
+  }
 
   if(byShots.length){
     const rows = byShots.slice(0, 10).map((p,i) => `<div class="row" style="animation-delay:${i*.25}s"><span class="n">${i===0?'🏆 ':(i+1)+'. '}${esc(p.name)}</span><span class="v">🥂 ${p.shots||0} · ⭐ ${p.points||0}</span></div>`).join('');

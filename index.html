@@ -222,6 +222,14 @@ input[type="file"]{display:none;}
 .modal-overlay.open{animation:fadeIn .25s ease;backdrop-filter:blur(6px);}
 @keyframes fadeIn{from{opacity:0}}
 
+/* Conto alla rovescia alla festa (data impostata dalla Regia) */
+.party-cd{display:inline-flex;gap:10px;margin:18px auto 0;padding:12px 16px;border-radius:18px;background:rgba(61,43,31,.08);border:1px solid rgba(201,151,58,.35);backdrop-filter:blur(8px);opacity:0;animation:fadeUp .8s 1.1s forwards;}
+.party-cd .u{min-width:58px;text-align:center;}
+.party-cd .u b{display:block;font-family:'Playfair Display',serif;font-size:30px;color:var(--brown);line-height:1;font-variant-numeric:tabular-nums;}
+.party-cd .u small{font-family:'Special Elite',cursive;font-size:9px;letter-spacing:2px;color:var(--gold);text-transform:uppercase;}
+.party-cd.now{font-family:'Playfair Display',serif;font-style:italic;font-size:26px;color:var(--green);padding:12px 26px;}
+.party-cd-lbl{font-family:'Special Elite',cursive;font-size:10px;letter-spacing:3px;color:var(--gold);text-transform:uppercase;margin-top:14px;opacity:0;animation:fadeUp .8s 1s forwards;}
+
 /* RESPONSIVE */
 @media(max-width:900px){ .games-grid{grid-template-columns:repeat(2,minmax(0,1fr));} }
 @media(max-width:680px){
@@ -277,6 +285,7 @@ input[type="file"]{display:none;}
   <div class="hero-ornament">✦ &nbsp; Laurea Triennale — Unimore — 2025 &nbsp; ✦</div>
   <h1 id="heroTitle" class="hero-layer" data-depth="0.06">Victoria<br><em class="glow-letters">"Rana"</em><br>Rozhko</h1>
   <div class="hero-sub">Economia &amp; Marketing Internazionale</div>
+  <div id="partyCdWrap" class="hidden"><div class="party-cd-lbl" id="partyCdLbl">Alla festa mancano</div><div class="party-cd" id="partyCd"></div></div>
   <div class="hero-frog">~ ~ ~ 🐸 piedi freddi, laurea calda 🐸 ~ ~ ~</div>
   <p class="hero-desc">Dopo 3–4 anni di appunti perfetti, lezioni in loop, font corretti al decimo di punto, un Erasmus che era più sfacimento che studio… benvenuti alla festa di laurea di Rana!</p>
   <div><a class="hero-cta" href="#giochi">🎲 &nbsp;Vai ai giochi</a></div>
@@ -582,6 +591,23 @@ Fx.splitLetters(document.getElementById('heroTitle'), 350);
     items.forEach(it=>it.classList.toggle('lit', it.getBoundingClientRect().top < mid));
   }
   addEventListener('scroll',upd,{passive:true}); addEventListener('resize',upd); upd();
+})();
+
+/* Conto alla rovescia: regia/festa = {at: millisecondi}. Il giorno stesso diventa "Ci siamo!", dopo sparisce */
+(function(){
+  if(!db) return;
+  let at = 0, t = null;
+  const wrap = document.getElementById('partyCdWrap'), box = document.getElementById('partyCd'), lbl = document.getElementById('partyCdLbl');
+  function tick(){
+    const left = at - Date.now();
+    if(!at || left < -8*3600e3){ wrap.classList.add('hidden'); clearInterval(t); return; }
+    wrap.classList.remove('hidden');
+    if(left <= 0){ box.className='party-cd now'; box.textContent='🎉 Ci siamo! 🎉'; lbl.textContent='La festa è adesso'; return; }
+    box.className='party-cd'; lbl.textContent='Alla festa mancano';
+    const d=Math.floor(left/864e5), h=Math.floor(left/36e5)%24, m=Math.floor(left/6e4)%60, s=Math.floor(left/1e3)%60;
+    box.innerHTML=[[d,'giorni'],[h,'ore'],[m,'min'],[s,'sec']].map(([v,l])=>`<div class="u"><b>${String(v).padStart(2,'0')}</b><small>${l}</small></div>`).join('');
+  }
+  db.ref('regia/festa').on('value', s => { at = (s.val() && +s.val().at) || 0; clearInterval(t); tick(); t = setInterval(tick, 1000); });
 })();
 
 Fx.tilt('.magazine',6);
