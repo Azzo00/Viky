@@ -80,7 +80,7 @@ canvas{display:block;border-radius:50%;}
 </style>
 <link rel="stylesheet" href="../tema-spongebob/css/tema-spongebob.css?v=1">
 <link rel="stylesheet" href="../tema-spongebob/css/override-esistente.css?v=2">
-<link rel="stylesheet" href="../tema-spongebob/css/override-sito.css?v=52">
+<link rel="stylesheet" href="../tema-spongebob/css/override-sito.css?v=53">
 </head>
 <body class="sb-body sb-roulette" data-sb-scene="meduse">
 
@@ -126,9 +126,9 @@ canvas{display:block;border-radius:50%;}
   <div class="players-row" id="playersRow"></div>
 
   <!-- CANVAS -->
-  <div class="wheel-wrap" id="wheelWrap">
+  <div class="wheel-stage"><div class="wheel-pointer" aria-hidden="true"></div><div class="wheel-wrap" id="wheelWrap">
     <canvas id="c"></canvas>
-  </div>
+  </div><div class="wheel-base" aria-hidden="true"></div></div>
 
   <div class="result-area">
     <div class="result-msg" id="resultMsg"></div>
@@ -187,16 +187,16 @@ function startGame(){
 
 function initCanvas(){
   const wrap=document.getElementById('wheelWrap');
-  const size=Math.min(window.innerWidth-48,420);
+  const size=Math.max(300,Math.min(window.innerWidth-36,window.innerHeight*0.52,560));
   const canvas=document.getElementById('c');
   canvas.width=canvas.height=size;
   wrap.style.width=wrap.style.height=size+'px';
 
   CX=CY=size/2;
-  R_OUTER = size/2 - 4;          // ball track outer edge
-  R_WHEEL = R_OUTER - 28;        // wheel face starts here
-  R_SLOT  = R_WHEEL - 18;        // center of number slots (pockets)
-  R_BALL  = 7;
+  R_OUTER = size/2 - 8;
+  R_WHEEL = R_OUTER - Math.max(34,size*0.075);
+  R_SLOT  = R_WHEEL - Math.max(24,size*0.055);
+  R_BALL  = Math.max(9,size*0.023);
 
   ballRadius = R_OUTER - 10;     // ball starts on outer track
   drawFrame();
@@ -238,37 +238,25 @@ function drawFrame(landedSlot=-1){
 }
 
 function drawTable(ctx,size){
-  // dark outer ring
-  ctx.beginPath();
-  ctx.arc(CX,CY,R_OUTER+4,0,Math.PI*2);
-  const outerGrad=ctx.createRadialGradient(CX,CY,R_OUTER-4,CX,CY,R_OUTER+4);
-  outerGrad.addColorStop(0,'#1a1000');
-  outerGrad.addColorStop(1,'#0a0800');
-  ctx.fillStyle=outerGrad;
-  ctx.fill();
-
-  // gold outer border
-  ctx.beginPath();
-  ctx.arc(CX,CY,R_OUTER+4,0,Math.PI*2);
-  ctx.strokeStyle='rgba(201,151,58,0.9)';
-  ctx.lineWidth=3;
-  ctx.stroke();
-
-  // ball track ring (lighter)
-  ctx.beginPath();
-  ctx.arc(CX,CY,R_OUTER,0,Math.PI*2);
-  ctx.strokeStyle='rgba(201,151,58,0.35)';
-  ctx.lineWidth=18;
-  ctx.stroke();
-
-  // inner border of track
-  ctx.beginPath();
-  ctx.arc(CX,CY,R_WHEEL+2,0,Math.PI*2);
-  ctx.strokeStyle='rgba(201,151,58,0.7)';
-  ctx.lineWidth=2;
-  ctx.stroke();
+  // Ombra e scocca legno/dorata con profondità.
+  ctx.save();
+  ctx.beginPath();ctx.ellipse(CX,CY+R_OUTER*.96,R_OUTER*.82,R_OUTER*.13,0,0,Math.PI*2);
+  ctx.fillStyle='rgba(2,35,52,.38)';ctx.fill();
+  let wood=ctx.createRadialGradient(CX-R_OUTER*.35,CY-R_OUTER*.42,R_OUTER*.1,CX,CY,R_OUTER*1.08);
+  wood.addColorStop(0,'#d99a4e');wood.addColorStop(.48,'#9a5a24');wood.addColorStop(.78,'#673711');wood.addColorStop(1,'#3d210d');
+  ctx.beginPath();ctx.arc(CX,CY,R_OUTER+5,0,Math.PI*2);ctx.fillStyle=wood;ctx.fill();
+  ctx.lineWidth=Math.max(5,size*.012);ctx.strokeStyle='#f6c453';ctx.stroke();
+  ctx.beginPath();ctx.arc(CX,CY,R_OUTER-3,0,Math.PI*2);ctx.lineWidth=Math.max(10,size*.026);ctx.strokeStyle='rgba(255,224,130,.88)';ctx.stroke();
+  // pista pallina turchese profonda
+  ctx.beginPath();ctx.arc(CX,CY,(R_OUTER+R_WHEEL)/2,0,Math.PI*2);
+  ctx.lineWidth=R_OUTER-R_WHEEL;ctx.strokeStyle='#087f9c';ctx.stroke();
+  ctx.beginPath();ctx.arc(CX,CY,R_WHEEL+3,0,Math.PI*2);ctx.lineWidth=5;ctx.strokeStyle='#ffe08a';ctx.stroke();
+  // borchie dorate
+  for(let i=0;i<24;i++){const a=i/24*Math.PI*2;const x=CX+Math.cos(a)*(R_OUTER-2),y=CY+Math.sin(a)*(R_OUTER-2);
+    const g=ctx.createRadialGradient(x-2,y-2,1,x,y,6);g.addColorStop(0,'#fff6bf');g.addColorStop(.55,'#f2b83b');g.addColorStop(1,'#8a5410');
+    ctx.beginPath();ctx.arc(x,y,Math.max(4,size*.010),0,Math.PI*2);ctx.fillStyle=g;ctx.fill();}
+  ctx.restore();
 }
-
 function drawWheel(ctx, landedSlot){
   const sliceAngle=(Math.PI*2)/numSlots;
 
@@ -284,18 +272,11 @@ function drawWheel(ctx, landedSlot){
     ctx.arc(CX,CY,R_WHEEL,start,end);
     ctx.closePath();
 
-    let fill;
-    if(isLanded){
-      // bright highlight for landed slot
-      const g=ctx.createRadialGradient(CX,CY,0,CX,CY,R_WHEEL);
-      g.addColorStop(0,isPoison?'#7a1010':'#c9973a');
-      g.addColorStop(1,isPoison?'#3d0505':'#7a5a10');
-      fill=g;
-    } else if(isPoison){
-      fill= i%2===0 ? '#3d0808' : '#300606';
-    } else {
-      fill= i%2===0 ? '#0f1a10' : '#0a1209';
-    }
+    const palette=['#fff0c2','#19b8c7','#ffd23f','#ff7a66'];
+    const base=isPoison?'#d92f2f':palette[i%palette.length];
+    const g=ctx.createRadialGradient(CX,CY,R_WHEEL*.08,CX,CY,R_WHEEL);
+    g.addColorStop(0,'#ffffff');g.addColorStop(.28,base);g.addColorStop(1,isPoison?'#8f1111':base);
+    let fill=g;
 
     ctx.fillStyle=fill;
     ctx.fill();
@@ -305,8 +286,8 @@ function drawWheel(ctx, landedSlot){
     ctx.moveTo(CX,CY);
     ctx.arc(CX,CY,R_WHEEL,start,end);
     ctx.closePath();
-    ctx.strokeStyle='rgba(201,151,58,0.3)';
-    ctx.lineWidth=1;
+    ctx.strokeStyle='#fff3cf';
+    ctx.lineWidth=Math.max(3,R_WHEEL*.012);
     ctx.stroke();
 
     // pocket / number circle
@@ -315,49 +296,44 @@ function drawWheel(ctx, landedSlot){
     const py=CY+Math.sin(midA)*R_SLOT;
 
     ctx.beginPath();
-    ctx.arc(px,py,11,0,Math.PI*2);
-    ctx.fillStyle=isLanded
-      ? (isPoison ? '#ff4444' : '#e8c97a')
-      : (isPoison ? '#6b1010' : '#1a2e1a');
+    ctx.arc(px,py,Math.max(17,R_WHEEL*.075),0,Math.PI*2);
+ctx.fillStyle=isLanded?'#ffffff':(isPoison?'#7c0d0d':'#073b5a');
     ctx.fill();
-    ctx.strokeStyle=isLanded ? 'rgba(255,255,255,0.6)' : 'rgba(201,151,58,0.4)';
-    ctx.lineWidth=1.5;
+    ctx.strokeStyle='#ffe08a';ctx.lineWidth=3;
     ctx.stroke();
 
     // number
     ctx.save();
     ctx.translate(px,py);
-    ctx.font=`bold 10px 'Fredoka','Nunito',sans-serif`;
+    ctx.font=`900 ${Math.max(17,R_WHEEL*.075)}px 'Fredoka','Nunito',sans-serif`;
     ctx.textAlign='center';
     ctx.textBaseline='middle';
-    ctx.fillStyle=isLanded
-      ? (isPoison ? '#fff' : '#3d2b1f')
-      : (isPoison ? '#ff8888' : '#4a7a4a');
+ctx.fillStyle=isLanded?'#b3231b':'#ffffff';
     ctx.fillText(String(i+1),0,0);
     ctx.restore();
 
     // emoji on slice body
-    const eR=R_WHEEL*0.55;
+    const eR=R_WHEEL*0.58;
     const ex=CX+Math.cos(midA)*eR;
     const ey=CY+Math.sin(midA)*eR;
     ctx.save();
     ctx.translate(ex,ey);
     ctx.rotate(midA+Math.PI/2);
-    ctx.font='14px serif';
+    ctx.font=`${Math.max(34,R_WHEEL*.16)}px serif`;
     ctx.textAlign='center';
     ctx.textBaseline='middle';
-    ctx.globalAlpha=isLanded?1:0.65;
+    ctx.globalAlpha=1;ctx.shadowColor='rgba(4,38,58,.35)';ctx.shadowBlur=5;ctx.shadowOffsetY=3;
     ctx.fillText(isPoison?'🍺':'🥂',0,0);
     ctx.restore();
   }
 
   // center hub
-  const hubGrad=ctx.createRadialGradient(CX-6,CY-6,3,CX,CY,22);
+  const hubGrad=ctx.createRadialGradient(CX-10,CY-12,3,CX,CY,Math.max(38,R_WHEEL*.17));
   hubGrad.addColorStop(0,'#E8C97A');
   hubGrad.addColorStop(0.5,'#C9973A');
   hubGrad.addColorStop(1,'#6b4c10');
   ctx.beginPath();
-  ctx.arc(CX,CY,20,0,Math.PI*2);
+  ctx.arc(CX,CY,Math.max(34,R_WHEEL*.15),0,Math.PI*2);
   ctx.fillStyle=hubGrad;
   ctx.fill();
   ctx.strokeStyle='rgba(0,0,0,0.5)';
@@ -366,7 +342,7 @@ function drawWheel(ctx, landedSlot){
 
   // hub shine
   ctx.beginPath();
-  ctx.arc(CX-5,CY-5,6,0,Math.PI*2);
+  ctx.arc(CX-11,CY-12,Math.max(9,R_WHEEL*.04),0,Math.PI*2);
   ctx.fillStyle='rgba(255,255,255,0.18)';
   ctx.fill();
 }
