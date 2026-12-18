@@ -2361,3 +2361,25 @@ body.sb-roulette .sb-waiting-decor .sb-wait-frog.sb-viky-rana-3d{
   body.sb-body[data-hub] .title{font-size:34px!important;margin-bottom:6px!important;}
   body.sb-body[data-hub] .sub{margin-bottom:16px!important;}
 }
+
+/* Viky Rana personaggio vero 3D: canvas sopra fallback immagine */
+.sb-viky-rana-personaggio{position:relative;display:inline-grid;place-items:center;width:190px;height:220px;pointer-events:none;}
+.sb-viky-rana-personaggio img{grid-area:1/1;}
+.sb-viky-rana-canvas{grid-area:1/1;width:190px;height:220px;display:block;opacity:0;transition:opacity .35s ease;filter:drop-shadow(0 18px 24px rgba(4,38,58,.38));}
+.sb-viky-rana-personaggio.sb-viky-3d-pronta .sb-viky-rana-canvas{opacity:1;}
+.sb-viky-rana-personaggio.sb-viky-3d-pronta img{opacity:0;}
+.sb-loading .sb-viky-rana-personaggio{width:210px;height:240px;}
+.sb-loading .sb-viky-rana-canvas{width:210px;height:240px;}
+.sb-transition .sb-viky-rana-personaggio{width:190px;height:220px;}
+.sb-waiting-decor .sb-viky-rana-personaggio{position:absolute;left:8px;bottom:8px;width:112px;height:132px;z-index:2;}
+.sb-waiting-decor .sb-viky-rana-canvas{width:112px;height:132px;}
+.sb-waiting-decor .sb-viky-rana-personaggio .sb-wait-frog{position:static!important;left:auto!important;bottom:auto!important;}
+body.sb-roulette .sb-waiting-decor .sb-viky-rana-personaggio{bottom:72px;}
+@media(max-width:680px){
+  .sb-loading .sb-viky-rana-personaggio,.sb-loading .sb-viky-rana-canvas{width:168px;height:196px;}
+  .sb-transition .sb-viky-rana-personaggio,.sb-transition .sb-viky-rana-canvas{width:150px;height:178px;}
+  .sb-waiting-decor .sb-viky-rana-personaggio{width:88px;height:106px;left:4px;bottom:4px;}
+  .sb-waiting-decor .sb-viky-rana-canvas{width:88px;height:106px;}
+  body.sb-roulette .sb-waiting-decor .sb-viky-rana-personaggio{bottom:66px;}
+}
+@media(prefers-reduced-motion:reduce){.sb-viky-rana-canvas{display:none!important;}}
