@@ -50,6 +50,7 @@ button.ic-face{cursor:pointer}
    proiezione e restano in Regia; fuori Schermo restano compatti a sinistra. */
 @media(min-width:1000px){
   body.sb-body:has(.ic-main)::after{display:none!important}
+  body.sb-body:has(.ic-main){padding-bottom:0!important}  /* niente spazio in fondo: la pagina sta tutta nello schermo */
   body.sb-body:has(.ic-main) .game-header{min-height:72px!important;padding:8px 150px 8px 16px!important}
   body.sb-body:has(.ic-main) .sb-host{width:58px;height:66px;bottom:3px}
   .ic-main{display:grid;grid-template-columns:minmax(300px,360px) minmax(0,1fr);
