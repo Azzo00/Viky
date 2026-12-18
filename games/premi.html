@@ -40,6 +40,9 @@ body{background:radial-gradient(ellipse at 50% 0%,#3d2b1f 0%,var(--dark) 70%);co
 @keyframes bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-10px)}}
 .pod .bar .rana-av{position:relative;z-index:1;margin-left:6px;padding:0;vertical-align:middle;}
 .foot{margin-top:2vh;font-size:13px;color:rgba(232,224,204,.55);}
+.tot{display:inline-flex;align-items:center;gap:14px;margin:2vh auto 0;padding:10px 26px;border-radius:999px;background:#fff7df;border:3px solid #a06a32;color:#073b5a;box-shadow:0 8px 22px rgba(4,38,58,.35);}
+.tot b{font-family:'Luckiest Guy','Fredoka',sans-serif;font-size:clamp(34px,5vw,58px);line-height:1;color:#073b5a;}
+.tot span{font-size:clamp(15px,1.6vw,20px);font-weight:800;text-align:left;line-height:1.2;color:#073b5a;}
 </style>
 <link rel="stylesheet" href="../tema-spongebob/css/tema-spongebob.css?v=1">
 <link rel="stylesheet" href="../tema-spongebob/css/override-esistente.css?v=2">
@@ -66,7 +69,8 @@ body{background:radial-gradient(ellipse at 50% 0%,#3d2b1f 0%,var(--dark) 70%);co
 /* Premi votati dagli invitati. Si usa col mouse sul PC del proiettore (o da qui con Spazio).
    Firebase: premi/state = {phase:'idle'|'voting'|'reveal'|'done', cats:[{icon,title}], cur}
              premi/votes/{categoria}/{playerId} = {name (votato), by (chi vota), t}
-             premi/results/{categoria} = {icon, title, winner, votes}  → usati dal Gran Finale */
+             premi/results/{categoria} = {icon, title, winner, votes}  → usati dal Gran Finale
+             premi/candidati/{key} = {name, t}  → nomi votabili, si mettono dalla Regia (restano tra una partita e l'altra) */
 
 /* Categorie: modificale qui */
 const CATS = [
@@ -95,8 +99,12 @@ function voters(){
   return set.size;
 }
 
+function totalVotes(){
+  return Object.values(votes || {}).reduce((n, cat) => n + Object.keys(cat || {}).length, 0);
+}
+
 function openVoting(){
-  db.ref('premi').set({ state: { phase: 'voting', cats: CATS, cur: 0, t: Date.now() } });
+  db.ref('premi').update({ state: { phase: 'voting', cats: CATS, cur: 0, t: Date.now() }, votes: null, results: null });
   Hub.setGame('premi');
   Moment.show({ emoji: '🗳️', title: 'Votate!', sub: 'dal telefono', ms: 2000, sound: 'gong' });
 }
@@ -120,7 +128,7 @@ function nextAward(){
 }
 function resetAll(){
   if(!confirm('Ricominciare i premi da capo? Voti e risultati verranno cancellati.')) return;
-  db.ref('premi').set({ state: { phase: 'idle' } });
+  db.ref('premi').update({ state: { phase: 'idle' }, votes: null, results: null });
   Hub.setGame('lobby');
 }
 
@@ -145,9 +153,10 @@ function render(){
       <div class="eyebrow">Votazioni aperte</div>
       <div class="big-title">Votate dal telefono!</div>
       <div class="qr-grid"><div class="qr-card"><div class="qr" id="qrJoin"></div><div class="qr-lbl">Inquadra e vota</div></div></div>
+      <div class="tot"><b>${voters()}</b><span>${voters() === 1 ? 'persona ha votato' : 'persone hanno votato'}<br>${totalVotes()} ${totalVotes() === 1 ? 'voto' : 'voti'} in tutto</span></div>
       <div class="cats">${cats.map((c, i) => { const n = Object.keys((votes && votes[i]) || {}).length;
         return `<div class="cat glass"><div class="i">${c.icon}</div><div class="t">${esc(c.title)}</div><div class="n">🗳️ ${n} ${n === 1 ? 'voto' : 'voti'}</div></div>`; }).join('')}</div>
-      <div class="foot">${voters()} persone hanno votato · i risultati restano segreti fino alla rivelazione</div>
+      <div class="foot">I risultati restano segreti fino alla rivelazione</div>
       <button class="btn" onclick="startReveal()">🏆 Chiudi e rivela</button>`;
     QR.render(document.getElementById('qrJoin'), QR.url('gioca.html'));
     return;

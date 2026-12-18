@@ -57,15 +57,18 @@ body{background:var(--dark);color:var(--cream);font-family:'Courier Prime',monos
 <script src="shared/firebase.js?v=2612c"></script>
 <script src="shared/common.js?v=2612d"></script>
 <script>
-/* Voto dei premi: per ogni categoria si sceglie una persona (lista invitati + chi è connesso). */
+/* Voto dei premi: per ogni categoria si sceglie una persona.
+   Nomi votabili: quelli messi dalla Regia (premi/candidati); se la lista è vuota, invitati + chi è connesso. */
 const myId = Player.id();
-let state = null, myVotes = {}, results = {}, names = [], guestNames = [], onlineNames = [];
+let state = null, myVotes = {}, results = {}, names = [], guestNames = [], onlineNames = [], candNames = [];
 Phone.keepAwake();
 Rana.watch();
 
 function refreshNames(){
-  names = [...new Set(guestNames.concat(onlineNames).map(n => String(n).trim()).filter(Boolean))].sort((a,b) => a.localeCompare(b, 'it'));
+  const src = candNames.length ? candNames : guestNames.concat(onlineNames);
+  names = [...new Set(src.map(n => String(n || '').trim()).filter(Boolean))].sort((a,b) => a.localeCompare(b, 'it'));
 }
+db.ref('premi/candidati').on('value', s => { candNames = Object.values(s.val() || {}).map(c => c && c.name); refreshNames(); render(); });
 db.ref('invitati').on('value', s => { guestNames = Object.values(s.val() || {}).map(g => g && g.name); refreshNames(); });
 db.ref('regia/giocatori').on('value', s => { onlineNames = Object.values(s.val() || {}).map(p => p && p.name); refreshNames(); });
 db.ref('premi/state').on('value', s => {
@@ -112,13 +115,14 @@ function pick(c){
   const box = document.createElement('div');
   box.className = 'picker';
   box.innerHTML = `<div class="head"><span style="font-size:28px">${cat.icon}</span><span class="t">${esc(cat.title)}</span><button class="close" aria-label="Chiudi">✕</button></div>
-    <input placeholder="🔍 Cerca un nome" autocomplete="off"><div class="list"></div>`;
+    ${names.length > 8 ? '<input placeholder="🔍 Cerca un nome" autocomplete="off">' : '<input type="hidden">'}<div class="list"></div>`;
   document.body.appendChild(box);
   const input = box.querySelector('input'), list = box.querySelector('.list');
   const draw = () => {
     const q = input.value.trim().toLowerCase();
     const items = names.filter(n => !q || n.toLowerCase().includes(q));
     list.innerHTML = items.length ? items.map(n => `<button class="${myVotes[c] === n ? 'on' : ''}">${Rana.chip(n, 30)} ${myVotes[c] === n ? '✓ ' : ''}${esc(n)}</button>`).join('')
+      : candNames.length ? `<div class="none">Nessun nome trovato.</div>`
       : `<div class="none">Nessun nome trovato.${q ? ` <button style="color:var(--gold);border:none;background:none;text-decoration:underline;font-size:14px">Vota "${esc(input.value.trim())}"</button>` : ''}</div>`;
     list.querySelectorAll('button').forEach((b, i) => b.onclick = () => vote(c, items[i] || input.value.trim(), box));
   };

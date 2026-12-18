@@ -20,6 +20,14 @@ body{background:var(--dark);color:var(--cream);font-family:'Courier Prime',monos
 .players{display:flex;flex-wrap:wrap;gap:6px;}
 .players .p{font-family:'Special Elite',cursive;font-size:12px;padding:5px 9px;border:1px solid rgba(201,151,58,.45);background:rgba(45,90,61,.35);}
 .players .muted,.phone-now{font-size:12px;color:rgba(232,224,204,.55);}
+.cand-box .players .p{display:inline-flex;align-items:center;gap:6px;}
+.cand-box .players .p button{border:0;background:none;color:inherit;font-size:14px;cursor:pointer;padding:0 2px;opacity:.7;}
+.cand-actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px;}
+.cand-actions button{font:inherit;font-size:13px;font-weight:700;padding:8px 12px;border-radius:12px;border:2px solid #a06a32;background:#fffdf4;color:#073b5a;cursor:pointer;}
+.cand-res{margin-top:10px;}
+.cand-res summary{cursor:pointer;font-weight:700;font-size:14px;}
+.cand-res .rc{margin-top:8px;font-size:14px;line-height:1.5;}
+.cand-res .rc b{display:block;}
 .phone-now{margin-top:8px;font-family:'Special Elite',cursive;letter-spacing:1px;}
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px;}
 .tile{display:flex;flex-direction:column;align-items:center;gap:4px;padding:14px 8px;border:1.5px solid rgba(201,151,58,.35);background:rgba(0,0,0,.25);color:var(--cream);cursor:pointer;font-family:'Courier Prime',monospace;font-size:13px;text-align:center;min-height:78px;transition:all .15s;}
@@ -144,6 +152,23 @@ body{background:var(--dark);color:var(--cream);font-family:'Courier Prime',monos
   <div class="section-title">📱 Giocatori connessi <span id="pCount"></span></div>
   <div class="players" id="players"><span class="muted">Nessuno: fate inquadrare il QR della home</span></div>
   <div class="phone-now" id="phoneNow"></div>
+
+  <div class="section-title">🏅 Nomi da votare nei Premi <span id="candCount"></span></div>
+  <div class="cand-box">
+    <div class="players" id="candList"><span class="muted">Nessun nome: i telefoni vedranno invitati e giocatori connessi</span></div>
+    <div class="banner-row">
+      <input id="candInput" maxlength="30" placeholder="Nome da aggiungere" autocomplete="off">
+      <button onclick="addCand()">+ Aggiungi</button>
+    </div>
+    <div class="cand-actions">
+      <button onclick="addConnected()">+ Tutti i giocatori connessi</button>
+      <button onclick="clearCand()">Svuota la lista</button>
+    </div>
+    <details class="cand-res">
+      <summary>🔒 Risultati in diretta (li vedi solo tu)</summary>
+      <div id="candRes" class="muted">Nessun voto ancora.</div>
+    </details>
+  </div>
 
   <div class="section-title">Cosa mostrare</div>
   <div class="grid" id="grid"></div>
@@ -352,6 +377,46 @@ function startNext(){
   if(n < 0) return;
   goStep(n);
 }
+/* Premi: nomi votabili (premi/candidati/{key} = {name,t}) e risultati privati per il conduttore */
+let candidati = {}, connessi = [], premiVotes = {}, premiCats = [];
+function renderCand(){
+  const list = Object.entries(candidati).filter(([, c]) => c && c.name).sort((a, b) => a[1].name.localeCompare(b[1].name, 'it'));
+  document.getElementById('candCount').textContent = list.length ? `(${list.length})` : '';
+  document.getElementById('candList').innerHTML = list.length
+    ? list.map(([k, c]) => `<span class="p">${esc(c.name)}<button title="Togli" onclick="delCand('${k}')">✕</button></span>`).join('')
+    : '<span class="muted">Nessun nome: i telefoni vedranno invitati e giocatori connessi</span>';
+}
+function addCandName(n){
+  n = String(n || '').trim().slice(0, 30);
+  if(n) db.ref(`premi/candidati/${Serata.key(n)}`).set({ name: n, t: Date.now() });
+  return n;
+}
+function addCand(){
+  const el = document.getElementById('candInput');
+  if(addCandName(el.value)){ el.value = ''; el.focus(); }
+}
+document.getElementById('candInput').addEventListener('keydown', e => { if(e.key === 'Enter') addCand(); });
+function addConnected(){
+  if(!connessi.length){ alert('Nessun giocatore connesso in questo momento.'); return; }
+  connessi.forEach(addCandName);
+}
+function delCand(k){ db.ref(`premi/candidati/${k}`).remove(); }
+function clearCand(){ if(confirm('Togliere tutti i nomi dalla lista dei Premi?')) db.ref('premi/candidati').remove(); }
+function renderRes(){
+  const el = document.getElementById('candRes');
+  const blocks = premiCats.map((c, i) => {
+    const count = {};
+    Object.values(premiVotes[i] || {}).forEach(v => { if(v && v.name) count[v.name] = (count[v.name] || 0) + 1; });
+    const top = Object.entries(count).sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0])).slice(0, 3);
+    return `<div class="rc"><b>${c.icon} ${esc(c.title)}</b>${top.length ? top.map(([n, v], j) => `${['🥇','🥈','🥉'][j]} ${esc(n)} · ${v}`).join('<br>') : 'nessun voto'}</div>`;
+  });
+  el.innerHTML = blocks.length ? blocks.join('') : 'Le votazioni non sono ancora aperte.';
+}
+db.ref('premi/candidati').on('value', s => { candidati = s.val() || {}; renderCand(); });
+db.ref('regia/giocatori').on('value', s => { connessi = Object.values(s.val() || {}).map(p => p && p.name).filter(Boolean); });
+db.ref('premi/votes').on('value', s => { premiVotes = s.val() || {}; renderRes(); });
+db.ref('premi/state/cats').on('value', s => { premiCats = s.val() || []; renderRes(); });
+
 function premiCmd(what){
   db.ref('premi/cmd').set({ do: what, t: Date.now() });
   Phone.buzz(40);
