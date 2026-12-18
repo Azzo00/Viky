@@ -93,7 +93,6 @@ const obs=new IntersectionObserver(entries=>{
 },{threshold:.25});
 document.querySelectorAll('.chart-card').forEach(c=>obs.observe(c));
 </script>
-<script>let __chartI=-1;Remote.host('grafici','Grafici Assurdi',{next:['📊 Grafico successivo',()=>{const c=document.querySelectorAll('.chart-card');__chartI=Math.min(c.length-1,__chartI+1);c[__chartI].scrollIntoView({behavior:'smooth',block:'center'});}],top:['⬆ Torna su',()=>{__chartI=-1;window.scrollTo({top:0,behavior:'smooth'});}]});</script>
-<script src="../tema-spongebob/js/tema-spongebob.js?v=5" defer></script>
+<script src="../tema-spongebob/js/tema-spongebob.js?v=6" defer></script>
 </body>
 </html>

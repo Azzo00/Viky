@@ -160,19 +160,19 @@ const SCREENS = [
   { page:'finale.html',               icon:'🎓', label:'Gran Finale' },
   { page:'premi.html',                icon:'🏅', label:'Premi della serata', phone:'premi' },
   { page:'bacheca.html',              icon:'🖼️', label:'Bacheca', phone:'foto' },
-  { page:'classifica.html?big',       icon:'🏆', label:'Classifica', phone:'classifica' },
+  { page:'classifica.html?big',       icon:'🏆', label:'Classifica' },
   { page:'asta-proiettore.html',      icon:'🏦', label:'Asta (proiettore)', phone:'asta' },
   { page:'verdetto-proiettore.html',  icon:'⚖️', label:'Verdetto (proiettore)', phone:'verdetto' },
   { page:'quiz.html',                 icon:'🔔', label:'Quiz a Squadre', phone:'quiz' },
   { page:'taboo-proiettore.html',     icon:'🃏', label:'Taboo (proiettore)', phone:'taboo' },
   { page:'chi-lha-detto.html',        icon:'💬', label:"Chi l'ha detto?", phone:'chi' },
-  { page:'sfida.html',                icon:'🃏', label:'Pesca la Sfida', phone:'sfida' },
-  { page:'slot.html',                 icon:'🎰', label:'Slot Machine', phone:'slot' },
-  { page:'roulette.html',             icon:'🎲', label:'Roulette', phone:'roulette' },
-  { page:'dado.html',                 icon:'🎲', label:'Dado', phone:'dado' },
-  { page:'avanti.html',               icon:'🎤', label:'Avanti Magistrale', phone:'avanti' },
-  { page:'grafici.html',              icon:'📊', label:'Grafici Assurdi', phone:'grafici' },
-  { page:'paese.html',                icon:'🌍', label:'Marketing Int.', phone:'paese' },
+  { page:'sfida.html',                icon:'🃏', label:'Pesca la Sfida' },
+  { page:'slot.html',                 icon:'🎰', label:'Slot Machine' },
+  { page:'roulette.html',             icon:'🎲', label:'Roulette' },
+  { page:'dado.html',                 icon:'🎲', label:'Dado' },
+  { page:'avanti.html',               icon:'🎤', label:'Avanti Magistrale' },
+  { page:'grafici.html',              icon:'📊', label:'Grafici Assurdi' },
+  { page:'paese.html',                icon:'🌍', label:'Marketing Int.' },
   { page:'copertina.html',            icon:'📰', label:'Copertina' },
 ];
 let current = null;
@@ -190,7 +190,7 @@ db.ref('regia/schermo').on('value', snap => {
 
 let lastPlayers = {};
 Rana.watch(() => db.ref('regia/giocatori').once('value').then(s => { const v = s.val(); if(v) document.getElementById('players').innerHTML = Object.values(v).map(p => p.name).filter(Boolean).sort((a,b) => a.localeCompare(b)).map(n => `<span class="p">${Rana.chip(n, 22)} ${esc(n)}</span>`).join(''); }));
-const PHONE_LABEL = { asta:'🏦 Asta', verdetto:'⚖️ Verdetto', quiz:'🔔 Quiz', chi:"💬 Chi l'ha detto?", foto:'📷 Manda foto', premi:'🏅 Premi', dedica:'💌 Dedica', taboo:'🃏 Taboo', slot:'🎰 Slot', roulette:'🎲 Roulette', dado:'🎲 Dado', sfida:'🃏 Sfida', avanti:'🎤 Avanti', grafici:'📊 Grafici', paese:'🌍 Marketing', classifica:'🏆 Classifica', lobby:'🐸 Attesa' };
+const PHONE_LABEL = { asta:'🏦 Asta', verdetto:'⚖️ Verdetto', quiz:'🔔 Quiz', chi:"💬 Chi l'ha detto?", foto:'📷 Manda foto', premi:'🏅 Premi', dedica:'💌 Dedica', taboo:'🃏 Taboo', lobby:'🐸 Attesa' };
 db.ref('regia/giocatori').on('value', s => {
   lastPlayers = s.val() || {};
   const list = Object.values(lastPlayers).map(p => p.name).filter(Boolean).sort((a,b) => a.localeCompare(b));
@@ -279,8 +279,8 @@ const DEFAULT_STEPS = [
   { icon:'🏦', title:'Asta alcolica', page:'asta-proiettore.html', phone:'asta', dur:25, sigla:true,
     copione:'Presenta la prova all\'asta, i giocatori offrono dal telefono.\nVictoria giudica se la prova è riuscita.' },
   { icon:'🃏', title:'Taboo', page:'taboo-proiettore.html', phone:'taboo', dur:20, sigla:true,
-    copione:'Dalla pagina Taboo scrivi chi descrive: va in classifica.\nTaboo = 2 shot, tempo scaduto = 1 shot.' },
-  { icon:'🎲', title:'Giochi liberi', page:'roulette.html', phone:'roulette', dur:25, sigla:true,
+    copione:'Gli invitati entrano nel Taboo dal telefono. Dalla pagina Taboo scegli chi descrive: solo il suo telefono vede la parola.\nIndovinata = +1 e la parola compare sul proiettore. Taboo = 2 shot, tempo scaduto = 1 shot.' },
+  { icon:'🎲', title:'Giochi liberi', page:'roulette.html', phone:'lobby', dur:25, sigla:true,
     copione:'Spazio flessibile: Roulette, Dado, Sfida o Slot dalla griglia qui sotto.\nAllunga o accorcia in base all\'atmosfera.' },
   { icon:'🏅', title:'Rivelazione dei Premi', page:'premi.html', phone:'premi', dur:15, premi:'reveal',
     copione:'Le votazioni si chiudono adesso.\nUsa "Prossimo premio →" qui sopra: un vincitore alla volta, applauso a ognuno.' },
@@ -467,6 +467,6 @@ setInterval(() => renderSc(false), 1000);
 
 document.getElementById('bannerText').addEventListener('keydown', e => { if(e.key === 'Enter') sendBanner(); });
 </script>
-<script src="../tema-spongebob/js/tema-spongebob.js?v=5" defer></script>
+<script src="../tema-spongebob/js/tema-spongebob.js?v=6" defer></script>
 </body>
 </html>

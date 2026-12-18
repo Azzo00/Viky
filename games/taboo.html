@@ -76,6 +76,14 @@ body::before{content:'';position:fixed;inset:0;z-index:0;pointer-events:none;bac
 
 /* Action buttons */
 .actions{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;margin-bottom:16px;}
+.btn-show{background:#ffd93b;color:#073b5a;}
+.act-btn:disabled{opacity:.4;cursor:default;}
+.players{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin:8px 0 4px;}
+.players button{font:inherit;font-size:15px;font-weight:700;padding:8px 14px;border-radius:999px;border:2px solid #a06a32;background:#fffdf4;color:#073b5a;cursor:pointer;}
+.players button.on{background:#ffd93b;border-color:#b3231b;}
+.players .none{font-size:13px;opacity:.75;}
+.link-btn{font:inherit;font-size:13px;background:none;border:0;text-decoration:underline;cursor:pointer;opacity:.8;margin-top:6px;}
+.shown-tag{display:inline-block;margin-top:8px;padding:4px 12px;border-radius:999px;background:#1f7a62;color:#fff;font-size:12px;font-weight:700;letter-spacing:1px;}
 .act-btn{font-family:'Special Elite',cursive;font-size:12px;letter-spacing:2px;padding:18px 8px;border:none;cursor:pointer;text-transform:uppercase;font-weight:700;transition:all .15s;box-shadow:4px 4px 0 rgba(0,0,0,.35);}
 .act-btn:hover{transform:translate(2px,2px);box-shadow:2px 2px 0 rgba(0,0,0,.35);}
 .btn-ok{background:var(--green);color:white;}
@@ -145,10 +153,17 @@ body::before{content:'';position:fixed;inset:0;z-index:0;pointer-events:none;bac
         <ul class="how-list">
           <li>Apri il <strong>proiettore</strong> cliccando il bottone — si aprirà in una nuova finestra</li>
           <li>Manda la finestra del proiettore sullo schermo grande</li>
-          <li>Tieni questo schermo per te — vedi la parola, le vietate e i pulsanti</li>
-          <li>Usa <strong>Indovinato / Salta / Taboo</strong> per avanzare</li>
-          <li>Il proiettore si aggiorna automaticamente ad ogni carta</li>
+          <li>Gli invitati entrano nel Taboo dal telefono e compaiono nella lista qui sotto</li>
+          <li>Scegli <strong>chi descrive</strong>: solo il suo telefono mostra la parola</li>
+          <li>Il proiettore mostra solo le parole vietate; la parola compare quando premi <strong>Mostra parola</strong></li>
+          <li>Tieni questo schermo per te: vedi la parola, il timer e assegni o togli i punti</li>
         </ul>
+      </div>
+
+      <div class="field-wrap" style="max-width:none;text-align:center">
+        <span class="field-label">Iscritti dal telefono (<span id="playerCount">0</span>)</span>
+        <div class="players" id="setupPlayers"><span class="none">Ancora nessuno: aprite Taboo da Gioca</span></div>
+        <button class="link-btn" onclick="clearPlayers()">Svuota la lista</button>
       </div>
 
       <div class="field-wrap">
@@ -184,7 +199,8 @@ body::before{content:'';position:fixed;inset:0;z-index:0;pointer-events:none;bac
     </div>
 
     <div class="field-wrap" style="margin:4px 0 14px;">
-      <span class="field-label">Chi descrive adesso? (va in classifica)</span>
+      <span class="field-label">Chi descrive adesso? Solo il suo telefono vede la parola (punti in classifica)</span>
+      <div class="players" id="gamePlayers"></div>
       <input class="setup-input" id="turnName" maxlength="24" placeholder="Nome del giocatore di turno" autocomplete="off" list="turnNames">
       <datalist id="turnNames"></datalist>
     </div>
@@ -204,13 +220,17 @@ body::before{content:'';position:fixed;inset:0;z-index:0;pointer-events:none;bac
       <span class="preview-tag">👁 Solo tu vedi questo</span>
       <div class="preview-word" id="previewWord">—</div>
       <div class="preview-forbidden" id="previewForbidden"></div>
+      <span class="shown-tag hidden" id="shownTag">✓ Mostrata sul proiettore</span>
     </div>
 
     <!-- Action buttons -->
     <div class="actions">
-      <button class="act-btn btn-ok"    onclick="cardResult('ok')">✓ Indovinato</button>
-      <button class="act-btn btn-skip"  onclick="cardResult('skip')">↷ Salta</button>
-      <button class="act-btn btn-taboo" onclick="cardResult('taboo')">✕ Taboo!</button>
+      <button class="act-btn btn-ok"    onclick="cardResult('ok')">✓ Indovinata<br><small>+1 e mostra</small></button>
+      <button class="act-btn btn-show"  id="showBtn" onclick="revealWord()">👁 Mostra parola</button>
+      <button class="act-btn btn-skip"  onclick="cardResult('skip')">↷ Prossima carta</button>
+      <button class="act-btn btn-skip"  onclick="adjustPoints(1)">+1 punto</button>
+      <button class="act-btn btn-skip"  onclick="adjustPoints(-1)">−1 punto</button>
+      <button class="act-btn btn-taboo" onclick="cardResult('taboo')">✕ Taboo!<br><small>+2 shot</small></button>
     </div>
 
     <button class="projector-btn" onclick="openProjector()">📽️ &nbsp; Riapri Proiettore</button>
@@ -294,6 +314,7 @@ let galleryIdx = 0;
 
 let shuffled=[], cardIdx=0, pts=0, shots=0, skips=0, taboos=0;
 let timeLeft=45, totalSec=45, timerInterval=null;
+let describerId='', revealed=false, players={};
 let projectorWin=null;
 
 /* ── PROJECTOR ── */
@@ -315,10 +336,39 @@ function openProjector(){
 /* Giocatore di turno: punti e shot vanno a lui/lei nella classifica della serata */
 function turnPlayer(){ const el = document.getElementById('turnName'); return el ? el.value.trim().slice(0, 24) : ''; }
 function toSerata(delta){ const n = turnPlayer(); if(n) Serata.add(n, delta, 'Taboo'); }
+/* Iscritti dal telefono (taboo/giocatori/{id} = {name,t}): chi descrive si sceglie da qui,
+   così solo il suo telefono riceve la parola (taboo/parola). */
+function idForName(n){
+  const k = Serata.key ? Serata.key(n) : n.toLowerCase();
+  const hit = Object.entries(players).find(([, p]) => p && p.name && (Serata.key ? Serata.key(p.name) : p.name.toLowerCase()) === k);
+  return hit ? hit[0] : '';
+}
+function renderPlayers(){
+  const list = Object.entries(players).filter(([, p]) => p && p.name).sort((a, b) => a[1].name.localeCompare(b[1].name));
+  document.getElementById('playerCount').textContent = list.length;
+  const html = list.length
+    ? list.map(([id, p]) => `<button type="button" class="${id === describerId ? 'on' : ''}" onclick="pickDescriber('${id}')">${esc(p.name)}</button>`).join('')
+    : '<span class="none">Ancora nessuno: aprite Taboo da Gioca</span>';
+  document.getElementById('setupPlayers').innerHTML = html;
+  document.getElementById('gamePlayers').innerHTML = html;
+}
+function pickDescriber(id){
+  const p = players[id]; if(!p) return;
+  describerId = id;
+  const el = document.getElementById('turnName');
+  el.value = p.name; localStorage.setItem('tabooTurn', p.name);
+  renderPlayers(); pushToProjector();
+  Sfx.play('pop');
+}
+function clearPlayers(){
+  if(!db || !confirm('Svuotare la lista degli iscritti al Taboo? Chi è ancora collegato rientra riaprendo la pagina.')) return;
+  db.ref('taboo/giocatori').set(null);
+}
 (() => {
   const el = document.getElementById('turnName');
   el.value = localStorage.getItem('tabooTurn') || '';
-  el.addEventListener('input', () => { localStorage.setItem('tabooTurn', el.value); pushToProjector(); });
+  el.addEventListener('input', () => { localStorage.setItem('tabooTurn', el.value); describerId = idForName(el.value.trim()); renderPlayers(); pushToProjector(); });
+  if(db) db.ref('taboo/giocatori').on('value', s => { players = s.val() || {}; if(!describerId) describerId = idForName(el.value.trim()); renderPlayers(); });
   if(db){
     const fill = names => { document.getElementById('turnNames').innerHTML = [...new Set(names)].sort().map(n => `<option value="${esc(n)}">`).join(''); };
     let a = [], b = [];
@@ -327,10 +377,34 @@ function toSerata(delta){ const n = turnPlayer(); if(n) Serata.add(n, delta, 'Ta
   }
 })();
 
+/* taboo/state è pubblico (proiettore e telefoni): la parola c'è solo dopo "Mostra parola".
+   taboo/parola la legge solo il telefono di chi descrive. */
 function pushToProjector(card){
   const c = card || shuffled[cardIdx] || null;
   if(!db || !c) return;
-  db.ref('taboo/state').set({ phase:'game', word:c.word, forbidden:c.forbidden, timeLeft, totalSec, pts, shots, player: turnPlayer() });
+  const st = { phase:'game', card:cardIdx, forbidden:c.forbidden, timeLeft, totalSec, pts, shots, player: turnPlayer(), describerId, revealed };
+  if(revealed) st.word = c.word;
+  db.ref('taboo/state').set(st);
+  db.ref('taboo/parola').set({ word:c.word, forbidden:c.forbidden, card:cardIdx, describerId });
+}
+function setRevealed(v){
+  revealed = v;
+  document.getElementById('shownTag').classList.toggle('hidden', !v);
+  document.getElementById('showBtn').disabled = v;
+}
+function revealWord(){
+  if(revealed) return;
+  clearInterval(timerInterval);
+  setRevealed(true);
+  pushToProjector();
+  Sfx.play('pop');
+}
+function adjustPoints(d){
+  pts = Math.max(0, pts + d);
+  toSerata({ points: d });
+  document.getElementById('pts').textContent = pts;
+  showToast(d > 0 ? '+1 punto' + (turnPlayer() ? ' a ' + turnPlayer() : '') : '−1 punto' + (turnPlayer() ? ' a ' + turnPlayer() : ''));
+  pushToProjector();
 }
 
 function openGallery(){
@@ -362,6 +436,7 @@ async function startGame(){
   cardIdx=0; pts=0; shots=0; skips=0; taboos=0;
   ['pts','shots','taboos','skips'].forEach(id => document.getElementById(id).textContent = 0);
   document.getElementById('setupScreen').classList.add('hidden');
+  Hub.setGame('taboo');   // i telefoni in gioca.html passano al Taboo
   await Moment.countdown(3, 'Via!');
   document.getElementById('gameScreen').classList.remove('hidden');
   showCard();
@@ -377,6 +452,7 @@ function showCard(){
   document.getElementById('cardCounter').textContent = `Carta ${cardIdx+1} di ${shuffled.length}`;
   document.getElementById('previewWord').textContent = card.word;
   document.getElementById('previewForbidden').innerHTML = card.forbidden.map(w=>`<span class="pf-tag">${w}</span>`).join('');
+  setRevealed(false);
 
   // push to projector
   pushToProjector(card);
@@ -399,7 +475,8 @@ function startTimer(){
       document.getElementById('shots').textContent = shots;
       showToast('Tempo scaduto! +1 shot 🥂');
       Sfx.play('timeup');
-      setTimeout(nextCard, 600);
+      setRevealed(true);
+      pushToProjector();
     }
   }, 1000);
 }
@@ -429,9 +506,12 @@ function cardResult(type){
     pts++;
     toSerata({ points: 1 });
     document.getElementById('pts').textContent = pts;
-    showToast('✓ Indovinato! +1 punto');
+    showToast('✓ Indovinata! +1 punto');
     Sfx.play('win'); Frog.cheer();
     launchConfetti(20);
+    setRevealed(true);
+    pushToProjector();
+    return;                       // resta sulla carta: "Prossima carta" quando siete pronti
   } else if(type==='taboo'){
     shots+=2; taboos++;
     toSerata({ shots: 2 });
@@ -439,10 +519,12 @@ function cardResult(type){
     document.getElementById('taboos').textContent = taboos;
     showToast('✕ TABOO! +2 shot 🥂🥂');
     Sfx.play('buzz'); Frog.oops('Taboo!');
-  } else {
+  } else if(!revealed){          // prossima carta senza averla indovinata = saltata
     skips++;
     document.getElementById('skips').textContent = skips;
     showToast('↷ Saltata');
+    Sfx.play('tick');
+  } else {
     Sfx.play('tick');
   }
   setTimeout(nextCard, 350);
@@ -450,7 +532,7 @@ function cardResult(type){
 
 function endGame(){
   clearInterval(timerInterval);
-  if(db) db.ref('taboo/state').set({ phase:'ended', pts, shots });
+  if(db){ db.ref('taboo/state').set({ phase:'ended', pts, shots }); db.ref('taboo/parola').set(null); }
   document.getElementById('gameScreen').classList.add('hidden');
   document.getElementById('resultScreen').classList.remove('hidden');
   document.getElementById('rPts').textContent   = pts;
@@ -460,7 +542,7 @@ function endGame(){
 }
 
 function restartGame(){
-  if(db) db.ref('taboo/state').set({ phase:'idle' });
+  if(db){ db.ref('taboo/state').set({ phase:'idle' }); db.ref('taboo/parola').set(null); }
   document.getElementById('resultScreen').classList.add('hidden');
   document.getElementById('setupScreen').classList.remove('hidden');
 }
@@ -485,7 +567,6 @@ function launchConfetti(n){
   }
 }
 </script>
-<script>Hub.setGame('taboo');</script>
-<script src="../tema-spongebob/js/tema-spongebob.js?v=5" defer></script>
+<script src="../tema-spongebob/js/tema-spongebob.js?v=6" defer></script>
 </body>
 </html>

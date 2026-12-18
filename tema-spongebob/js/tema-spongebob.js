@@ -138,6 +138,7 @@
     'avanti.html': ['patrick-laureato.webp', 'tocco-laureato.svg', 'Patrick con il tocco da laureato'],
     'taboo.html': ['personaggi/squiddi-laureato.webp', 'conchiglia.svg', 'Squiddi con il tocco da laureato'],
     'taboo-proiettore.html': ['personaggi/squiddi-laureato.webp', 'conchiglia.svg', 'Squiddi con il tocco da laureato'],
+    'taboo-giocatori.html': ['personaggi/squiddi-laureato.webp', 'conchiglia.svg', 'Squiddi con il tocco da laureato'],
     'dado.html': ['patrick-laureato.webp', 'corallo.svg', 'Patrick con il tocco da laureato'],
     'verdetto.html': ['personaggi/plankton-laureato.webp', 'timone.svg', 'Plankton con il tocco da laureato'],
     'verdetto-giocatori.html': ['personaggi/plankton-laureato.webp', 'timone.svg', 'Plankton con il tocco da laureato'],

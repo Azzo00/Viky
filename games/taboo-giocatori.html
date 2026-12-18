@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<link rel="icon" type="image/svg+xml" href="../tema-spongebob/img/decorazioni/rana.svg">
+<meta name="theme-color" content="#073b5a">
+<title>🃏 Taboo — Gioca</title>
+<link rel="stylesheet" href="shared/style.css?v=2612c">
+<style>
+*{margin:0;padding:0;box-sizing:border-box;}
+body{background:var(--dark);color:var(--cream);min-height:100vh;}
+.hcenter{flex:1;text-align:center;}
+.hnum{font-size:10px;letter-spacing:3px;text-transform:uppercase;}
+.htitle{font-size:22px;}
+.main{max-width:480px;margin:0 auto;padding:20px 16px 50px;text-align:center;}
+.title{font-size:28px;margin:10px 0 8px;line-height:1.15;}
+.sub{font-size:15px;line-height:1.5;color:#f4fbff;margin-bottom:14px;}
+.big{font-size:64px;margin:16px 0 6px;}
+.name-input{width:100%;font-size:20px;padding:14px;margin:18px 0 12px;border-radius:14px;border:2.5px solid #a06a32;background:#fffdf4;color:#073b5a;text-align:center;}
+.big-btn{display:block;width:100%;font-size:17px;font-weight:800;padding:18px 10px;border:none;border-radius:18px;background:#ffd93b;color:#073b5a;cursor:pointer;box-shadow:0 6px 0 rgba(111,69,26,.45);}
+.timer{display:inline-block;min-width:90px;padding:8px 18px;margin:6px 0 14px;border-radius:999px;background:rgba(5,44,68,.85);border:2px solid #fff3cf;color:#fff3cf;font-size:26px;font-weight:800;}
+.timer.urgent{background:#b3231b;}
+/* Carta di chi descrive: crema, testo scuro, sempre leggibile */
+.tb-card{background:linear-gradient(180deg,#fffdf4,#fff3cf);border:4px solid #a06a32;border-radius:22px;padding:20px 16px 18px;box-shadow:0 14px 30px rgba(4,38,58,.45);color:#073b5a;}
+.tb-card .tb-tag{font-size:12px;letter-spacing:2px;text-transform:uppercase;font-weight:800;color:#b3231b!important;}
+.tb-card .tb-word{font-family:'Luckiest Guy','Fredoka',sans-serif!important;font-size:clamp(34px,11vw,50px);line-height:1.05;color:#073b5a!important;margin:8px 0 12px;word-break:break-word;}
+.tb-card .tb-lbl{font-size:12px;letter-spacing:2px;text-transform:uppercase;font-weight:800;color:#b3231b!important;margin-bottom:8px;}
+.tb-forb{list-style:none;display:flex;flex-direction:column;gap:7px;}
+.tb-forb li{padding:9px 10px;border-radius:12px;background:#fde3df;border:2px solid #e6392f;color:#8b1a14!important;font-size:19px;font-weight:800;text-decoration:line-through;text-decoration-thickness:2px;}
+.reveal{margin-top:16px;padding:16px;border-radius:18px;background:#1f7a62;color:#fff!important;}
+.reveal .r1{font-size:13px;letter-spacing:2px;text-transform:uppercase;font-weight:800;color:#fff!important;}
+.reveal .r2{font-family:'Luckiest Guy','Fredoka',sans-serif!important;font-size:34px;line-height:1.1;margin-top:4px;color:#fff!important;}
+.who{display:inline-block;margin:4px 0 12px;padding:8px 18px;border-radius:999px;background:#fff3cf;color:#073b5a!important;font-weight:800;font-size:18px;}
+</style>
+<link rel="stylesheet" href="../tema-spongebob/css/tema-spongebob.css?v=1">
+<link rel="stylesheet" href="../tema-spongebob/css/override-esistente.css?v=2">
+<link rel="stylesheet" href="../tema-spongebob/css/override-sito.css?v=17">
+</head>
+<body class="sb-body phone">
+<header class="game-header">
+  <a class="back-btn" href="gioca.html">← Torna</a>
+  <div class="hcenter">
+    <div class="hnum">Gioca dal telefono</div>
+    <div class="htitle">Taboo</div>
+  </div>
+  <div style="width:80px"></div>
+</header>
+
+<main class="main">
+  <div class="hidden" id="nameScreen">
+    <div class="title">Come ti chiami?</div>
+    <div class="sub">Il conduttore ti vede nella lista e può sceglierti per descrivere</div>
+    <input class="name-input" id="nameInput" maxlength="24" placeholder="Il tuo nome" autocomplete="off">
+    <button class="big-btn" onclick="saveName()">Entra nel Taboo →</button>
+  </div>
+
+  <!-- In attesa che il conduttore inizi o scelga chi descrive -->
+  <div class="hidden" id="waitScreen">
+    <div class="big">🃏</div>
+    <div class="title" id="waitTitle">Sei dentro!</div>
+    <div class="sub" id="waitSub">Il conduttore sceglie chi descrive. Se tocca a te, la parola compare qui.</div>
+  </div>
+
+  <!-- Chi indovina: niente parola, solo il proiettore -->
+  <div class="hidden" id="guessScreen">
+    <div class="big">👀</div>
+    <div class="title">Indovina!</div>
+    <div class="who" id="guessWho"></div>
+    <div class="sub">Guarda le parole vietate sul proiettore e grida la risposta.</div>
+    <div class="timer" id="guessTimer">—</div>
+    <div class="reveal hidden" id="guessReveal"><div class="r1">La parola era</div><div class="r2" id="guessWord"></div></div>
+  </div>
+
+  <!-- Chi descrive: la parola e le vietate, solo su questo telefono -->
+  <div class="hidden" id="describeScreen">
+    <div class="title">Tocca a te!</div>
+    <div class="sub">Fai indovinare la parola senza dire quelle vietate.</div>
+    <div class="timer" id="descTimer">—</div>
+    <div class="tb-card">
+      <div class="tb-tag">Solo tu vedi questa parola</div>
+      <div class="tb-word" id="descWord">—</div>
+      <div class="tb-lbl">✕ Non dire ✕</div>
+      <ul class="tb-forb" id="descForbidden"></ul>
+    </div>
+    <div class="reveal hidden" id="descReveal"><div class="r1">Mostrata sul proiettore</div><div class="r2">Aspetta la prossima carta</div></div>
+  </div>
+
+  <div class="hidden" id="endScreen">
+    <div class="big">🎓</div>
+    <div class="title">Fine del Taboo!</div>
+    <div class="sub" id="endSub"></div>
+  </div>
+</main>
+
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
+<script src="shared/firebase.js?v=2612c"></script>
+<script src="shared/common.js?v=2612d"></script>
+<script>
+/* Taboo dal telefono.
+   - Si iscrive in taboo/giocatori/{id} = {name, t}: il conduttore sceglie da lì chi descrive.
+   - Legge taboo/state (pubblico: vietate, timer, chi descrive, parola solo se "mostrata").
+   - Solo il telefono di chi descrive legge taboo/parola e mostra la parola segreta. */
+const myId = Player.id();
+let state = null, secret = null, wasDescriber = false;
+Phone.keepAwake();
+
+function show(id){
+  ['nameScreen','waitScreen','guessScreen','describeScreen','endScreen']
+    .forEach(s => document.getElementById(s).classList.toggle('hidden', s !== id));
+}
+
+function saveName(){
+  if(!Player.setName(document.getElementById('nameInput').value)) return;
+  Sfx.play('pop');
+  start();
+}
+document.getElementById('nameInput').addEventListener('keydown', e => { if(e.key === 'Enter') saveName(); });
+
+function timerText(el){
+  const t = state && typeof state.timeLeft === 'number' ? state.timeLeft : null;
+  el.textContent = t === null ? '—' : `⏱ ${t}`;
+  el.classList.toggle('urgent', t !== null && t <= 10);
+}
+
+function render(){
+  if(!state || !state.phase || state.phase === 'idle'){
+    document.getElementById('waitTitle').textContent = `Sei dentro, ${Player.name()}!`;
+    document.getElementById('waitSub').textContent = 'Il conduttore sta per iniziare. Se tocca a te descrivere, la parola compare qui.';
+    show('waitScreen'); wasDescriber = false; return;
+  }
+  if(state.phase === 'ended'){
+    document.getElementById('endSub').textContent = `Parole indovinate: ${state.pts || 0} · shot: ${state.shots || 0}`;
+    show('endScreen'); wasDescriber = false; return;
+  }
+  const iDescribe = !!state.describerId && state.describerId === myId;
+  if(iDescribe){
+    if(!wasDescriber){ Phone.buzz([60, 80, 60]); Sfx.play('pop'); }
+    wasDescriber = true;
+    const s = secret && secret.describerId === myId ? secret : null;
+    document.getElementById('descWord').textContent = s ? s.word : '…';
+    document.getElementById('descForbidden').innerHTML = (s ? s.forbidden || [] : []).map(w => `<li>${esc(w)}</li>`).join('');
+    document.getElementById('descReveal').classList.toggle('hidden', !state.revealed);
+    timerText(document.getElementById('descTimer'));
+    show('describeScreen');
+    return;
+  }
+  wasDescriber = false;
+  document.getElementById('guessWho').textContent = state.player ? `🎤 Descrive ${state.player}` : '🎤 Il conduttore sceglie chi descrive';
+  timerText(document.getElementById('guessTimer'));
+  document.getElementById('guessReveal').classList.toggle('hidden', !(state.revealed && state.word));
+  document.getElementById('guessWord').textContent = state.revealed && state.word ? state.word : '';
+  show('guessScreen');
+}
+
+function start(){
+  if(!db){ show('waitScreen'); document.getElementById('waitSub').textContent = 'Connessione non disponibile: ricarica la pagina.'; return; }
+  db.ref(`taboo/giocatori/${myId}`).set({ name: Player.name(), t: Date.now() });
+  db.ref('taboo/state').on('value', s => { state = s.val(); render(); });
+  db.ref('taboo/parola').on('value', s => { secret = s.val(); render(); });
+  render();
+}
+
+Player.name() ? start() : show('nameScreen');
+</script>
+<script src="../tema-spongebob/js/tema-spongebob.js?v=6" defer></script>
+</body>
+</html>
