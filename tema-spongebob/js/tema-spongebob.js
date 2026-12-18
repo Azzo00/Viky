@@ -305,7 +305,15 @@
     setTimeout(chiudi, 12000);
   }
 
+  function caricaVikyRana3D(){
+    if(riduciMovimento || document.querySelector('script[data-sb-viky-3d]')) return;
+    var s=document.createElement('script');
+    s.src=baseTema()+'js/viky-rana-3d.js?v=1';
+    s.async=true; s.dataset.sbViky3d='1';
+    document.head.appendChild(s);
+  }
   function avvia() {
+    caricaVikyRana3D();
     var impostazione = document.body.getAttribute('data-sb-bolle');
     if (impostazione !== 'no') {
       var n = parseInt(impostazione, 10);
