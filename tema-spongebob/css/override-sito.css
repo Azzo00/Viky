@@ -2982,14 +2982,15 @@ body.sb-slot.slot-render-ready .credit-val{
   font-size:4.25cqw!important;line-height:.95!important;color:#fff!important;
   text-shadow:0 2px 4px rgba(0,25,55,.75)!important;}
 body.sb-slot.slot-render-ready .bet-row{
-  left:19.0%!important;top:86.42%!important;width:54.0%!important;height:5.25%!important;
-  grid-template-columns:17% repeat(3,25.3%)!important;gap:2.35%!important;}
-body.sb-slot.slot-render-ready .bet-label{
-  background:transparent!important;box-shadow:none!important;
-  font-size:2.75cqw!important;color:#fff3cf!important;
-  text-shadow:0 2px 5px rgba(0,25,55,.9)!important;}
+  left:24.0%!important;top:86.05%!important;width:44.0%!important;height:5.65%!important;
+  grid-template-columns:repeat(3,1fr)!important;gap:2.6%!important;
+  padding:1.15% 2.2%!important;border-radius:999px!important;
+  background:linear-gradient(180deg,rgba(73,39,12,.92),rgba(48,25,8,.96))!important;
+  border:2px solid rgba(255,205,84,.72)!important;
+  box-shadow:inset 0 3px 8px rgba(0,0,0,.55),inset 0 -2px 0 rgba(255,226,150,.28),0 3px 0 rgba(54,30,9,.72)!important;}
+body.sb-slot.slot-render-ready .bet-label{display:none!important;}
 body.sb-slot.slot-render-ready .bet-btn{
-  font-size:2.8cqw!important;border:2px solid rgba(111,69,26,.9)!important;
+  font-size:3.05cqw!important;border:2px solid rgba(111,69,26,.9)!important;
   box-shadow:0 3px 0 rgba(70,42,12,.72),inset 0 2px 0 #fff!important;}
 body.sb-slot.slot-render-ready .spin-btn{
   left:39.9%!important;top:74.52%!important;width:12.4%!important;height:8.8%!important;
@@ -3010,7 +3011,6 @@ body.sb-slot.slot-render-ready .spin-btn:disabled{opacity:.82!important;}
     width:min(98vw,calc((100dvh - 164px)*0.7093))!important;}
   body.sb-slot.slot-render-ready .result-text{font-size:3.25cqw!important;}
   body.sb-slot.slot-render-ready .credit-val{font-size:4.25cqw!important;}
-  body.sb-slot.slot-render-ready .bet-label{font-size:2.75cqw!important;}
-  body.sb-slot.slot-render-ready .bet-btn{font-size:2.8cqw!important;border-width:2px!important;}
+  body.sb-slot.slot-render-ready .bet-btn{font-size:3.05cqw!important;border-width:2px!important;}
   body.sb-slot.slot-render-ready .spin-btn{font-size:3.55cqw!important;border-width:0!important;}
 }
