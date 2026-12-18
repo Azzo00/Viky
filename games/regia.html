@@ -42,6 +42,18 @@ body{background:var(--dark);color:var(--cream);font-family:'Courier Prime',monos
 .banner-row button{font-family:'Special Elite',cursive;letter-spacing:2px;padding:0 16px;background:var(--gold);color:var(--brown);border:none;cursor:pointer;text-transform:uppercase;}
 .hint{font-size:12px;color:rgba(232,224,204,.6);line-height:1.6;margin-top:6px;}
 .hint a{color:var(--gold);}
+.rc-box{background:rgba(5,44,68,.55);border:2px solid #a06a32;border-radius:16px;padding:12px;}
+.rc-box .muted{font-size:13px;color:#f4fbff;opacity:.8;}
+.rc-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;}
+.rc-grid button{font:inherit;font-size:15px;font-weight:800;padding:14px 8px;border-radius:14px;border:2px solid #a06a32;background:#fffdf4;color:#073b5a;cursor:pointer;line-height:1.2;}
+.rc-grid button.on{background:#ffd93b;}
+.rc-grid button:disabled{opacity:.4;cursor:default;}
+.rc-grid button.scroll{font-size:12px;padding:8px;background:transparent;color:#fff3cf;border-style:dashed;}
+.rc-field{grid-column:1/-1;display:flex;flex-direction:column;gap:4px;font-size:12px;font-weight:700;color:#fff3cf;}
+.rc-field :is(input,textarea,select){font:inherit;font-size:15px;padding:10px;border-radius:10px;border:2px solid #a06a32;background:#fffdf4;color:#073b5a;}
+.rc-field textarea{min-height:90px;}
+.rc-frame{width:100%;height:78vh;border:0;border-radius:12px;background:#073b5a;display:block;}
+.rc-note{font-size:12px;color:#fff3cf;opacity:.8;margin:0 0 8px;}
 .tools{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;}
 .tools a{display:flex;flex-direction:column;align-items:center;gap:4px;padding:12px 6px;border-radius:14px;background:#fffdf4;border:2px solid #a06a32;color:#073b5a!important;text-decoration:none;font-size:24px;text-align:center;}
 .tools a small{font-size:12px;font-weight:700;line-height:1.2;color:#073b5a!important;}
@@ -101,6 +113,9 @@ body{background:var(--dark);color:var(--cream);font-family:'Courier Prime',monos
 
 <main class="main">
   <div class="now" id="now">Sul proiettore: <b>—</b></div>
+
+  <div class="section-title">🎮 Comandi del gioco sullo schermo</div>
+  <div class="rc-box" id="rcBox"><span class="muted">Scegli cosa mostrare: qui compaiono i pulsanti del gioco.</span></div>
   <div class="hint">Sul computer del proiettore apri <a href="schermo.html" target="_blank">schermo.html</a> e premi "Avvia a schermo intero". Da qui scegli cosa mostrare. Per nascondere messaggi o foto usa la <a href="moderazione.html">Moderazione</a>. La lista degli invitati (CSV di Luma) si carica in <a href="invitati.html">Invitati</a>. Le dediche dai telefoni si approvano e si mandano a schermo dalla Moderazione. Prima della festa: <a href="controllo.html">✅ Prova generale</a>.</div>
 
   <div class="section-title">🛠️ Strumenti del conduttore</div>
@@ -285,7 +300,7 @@ db.ref('regia/festa').on('value', s => {
 /* Sigle d'apertura: titolo + 3 regole, a tutto schermo sul proiettore */
 const SIGLE = {
   'chi-lha-detto.html':       { icon:'💬', title:"Chi l'ha detto?", rules:['Compare una frase','Votate dal telefono chi l\'ha detta','Giusto = punto · sbagliato = shot'] },
-  'quiz.html':                { icon:'🔔', title:'Quiz a Squadre', rules:['Scegliete la squadra dal telefono','Chi preme BUZZ per primo risponde','Giusto = punto · sbagliato = shot'] },
+  'quiz.html':                { icon:'🔔', title:'Quiz a Squadre', rules:['Scegliete la squadra dal telefono','Tutti rispondono A, B, C o D prima del tempo','Giusta = punto · sbagliata = shot'] },
   'verdetto-proiettore.html': { icon:'⚖️', title:'Il Verdetto', rules:['Victoria racconta una cosa su di sé','Votate: vero o falso?','Chi sbaglia beve'] },
   'asta-proiettore.html':     { icon:'🏦', title:'Asta Alcolica', rules:['In palio una prova da fare','Offrite dal telefono','Chi vince fa la prova… o beve'] },
   'taboo-proiettore.html':    { icon:'🃏', title:'Taboo', rules:['Fai indovinare la parola','Senza dire le parole vietate','Taboo = 2 shot'] },
@@ -307,7 +322,7 @@ const DEFAULT_STEPS = [
   { icon:'💬', title:"Chi l'ha detto?", page:'chi-lha-detto.html', phone:'chi', dur:20, sigla:true,
     copione:'Rompighiaccio: giocano tutti, niente squadre.\nLeggi la frase ad alta voce, aspetta i voti, poi Spazio sul PC per rivelare.\nChi vota "Victoria" 3 volte di fila e sbaglia beve doppio.' },
   { icon:'🔔', title:'Quiz a squadre', page:'quiz.html', phone:'quiz', dur:25, sigla:true,
-    copione:'Fai scegliere la squadra dal telefono, poi apri la partita.\nChi preme BUZZ per primo risponde a voce: giusto +1, sbagliato shot e il buzz si riapre.' },
+    copione:'Fai scegliere la squadra dal telefono, poi apri la partita.\nTutti rispondono dal telefono: quando hanno risposto tutti o finisce il tempo compare la risposta giusta. Giusta +1 alla squadra, sbagliata shot.' },
   { icon:'🍽️', title:'Pausa cena', page:'bacheca.html', phone:'dedica', dur:35, banner:'Buon appetito! 💌 Mandate una dedica dal telefono',
     copione:'Pausa: sui telefoni c\'è la pagina delle dediche.\nApprovale dalla Moderazione → Dediche: vanno sul proiettore una alla volta.' },
   { icon:'⚖️', title:'Il Verdetto', page:'verdetto-proiettore.html', phone:'verdetto', dur:20, sigla:true,
@@ -416,6 +431,50 @@ db.ref('premi/candidati').on('value', s => { candidati = s.val() || {}; renderCa
 db.ref('regia/giocatori').on('value', s => { connessi = Object.values(s.val() || {}).map(p => p && p.name).filter(Boolean); });
 db.ref('premi/votes').on('value', s => { premiVotes = s.val() || {}; renderRes(); });
 db.ref('premi/state/cats').on('value', s => { premiCats = s.val() || []; renderRes(); });
+
+/* ── COMANDI DEL GIOCO SULLO SCHERMO ──
+   I giochi dentro lo Schermo pubblicano i loro pulsanti in regia/comandi (shared/regia-comandi.js);
+   qui li ridisegniamo e un tocco scrive regia/comando. Asta, Verdetto e Taboo hanno già una pagina
+   del conduttore: la mostriamo qui dentro. */
+const CONDUCTOR = { 'taboo-proiettore.html':'taboo.html', 'asta-proiettore.html':'asta.html', 'verdetto-proiettore.html':'verdetto.html' };
+let rcPage = '', rcData = null, rcFramePage = '', rcPending = false;
+const pageName = p => String(p || '').split('?')[0].split('/').pop();
+db.ref('regia/schermo').on('value', s => { rcPage = pageName(s.val() && s.val().page); renderRc(); });
+db.ref('regia/comandi').on('value', s => { rcData = s.val(); renderRc(); });
+function sendRc(id, value){
+  db.ref('regia/comando').set({ page: rcPage, id, value: value === undefined ? null : value, n: Math.random() });
+  Sfx.play('tick');
+}
+function renderRc(){
+  const box = document.getElementById('rcBox');
+  if(box.contains(document.activeElement) && document.activeElement.matches('input,textarea,select')){ rcPending = true; return; }
+  rcPending = false;
+  const cond = CONDUCTOR[rcPage];
+  if(cond){
+    if(rcFramePage !== cond){
+      rcFramePage = cond;
+      box.innerHTML = `<p class="rc-note">Comandi del conduttore (la stessa pagina che apriresti a parte):</p><iframe class="rc-frame" src="${cond}"></iframe>`;
+    }
+    return;
+  }
+  rcFramePage = '';
+  if(!rcPage || rcPage === '..' || rcPage === ''){ box.innerHTML = '<span class="muted">Sullo schermo c\'è la home: niente comandi.</span>'; return; }
+  if(!rcData || rcData.page !== rcPage){ box.innerHTML = '<span class="muted">In attesa dello schermo… (lo Schermo deve essere aperto sul computer del proiettore)</span>'; return; }
+  const items = rcData.items || [];
+  const main = items.filter(i => !i.scroll), scroll = items.filter(i => i.scroll);
+  box.innerHTML = `<div class="rc-grid">${main.length ? main.map(i => {
+    if(i.kind === 'button') return `<button class="${i.on ? 'on' : ''}" ${i.disabled ? 'disabled' : ''} onclick="sendRc('${esc(i.id)}')">${esc(i.label || '•')}</button>`;
+    if(i.kind === 'textarea') return `<label class="rc-field">${esc(i.label)}<textarea data-id="${esc(i.id)}">${esc(i.value || '')}</textarea></label>`;
+    if(i.kind === 'select') return `<label class="rc-field">${esc(i.label)}<select data-id="${esc(i.id)}">${(i.options || []).map((o, k) => `<option value="${k}">${esc(o)}</option>`).join('')}</select></label>`;
+    return `<label class="rc-field">${esc(i.label)}<input type="${i.kind === 'number' ? 'number' : 'text'}" data-id="${esc(i.id)}" value="${esc(i.value || '')}"></label>`;
+  }).join('') : '<span class="muted" style="grid-column:1/-1">Nessun pulsante in questa schermata.</span>'}
+  ${scroll.map(i => `<button class="scroll" onclick="sendRc('${esc(i.id)}')">${esc(i.label)}</button>`).join('')}</div>`;
+  box.querySelectorAll('[data-id]').forEach(f => {
+    const send = () => sendRc(f.dataset.id, f.tagName === 'SELECT' ? Number(f.value) : f.value);
+    f.addEventListener('change', send);
+    f.addEventListener('blur', () => { if(rcPending) setTimeout(renderRc, 50); });
+  });
+}
 
 function premiCmd(what){
   db.ref('premi/cmd').set({ do: what, t: Date.now() });

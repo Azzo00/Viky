@@ -96,6 +96,14 @@ body::before{content:'';position:fixed;inset:0;z-index:0;pointer-events:none;bac
 .bp-team{font-family:'Special Elite',cursive;font-size:13px;letter-spacing:3px;color:var(--cream);text-transform:uppercase;margin-top:6px;}
 @keyframes pop{from{transform:scale(.6);opacity:0}to{transform:none;opacity:1}}
 .buzz-panel.won{border-color:var(--gold);background:rgba(201,151,58,.12);}
+.ans-timer{font-family:'Luckiest Guy','Fredoka',sans-serif;font-size:clamp(56px,7vw,92px);line-height:1;color:#ffd93b;}
+.ans-timer.urgent{color:#ff6a5a;}
+.buzz-panel .bp-lbl{color:#fff3cf!important;opacity:.9;font-size:12px;}
+.ans-count{font-size:clamp(16px,1.6vw,22px);font-weight:800;color:#fff3cf;margin-top:8px;}
+.ans-list{font-size:13px;color:#f4fbff;opacity:.85;margin-top:8px;line-height:1.5;}
+.ans-right{font-size:15px;color:#fff3cf;margin-top:8px;line-height:1.5;text-align:left;}
+.ans-right b{color:#ffd93b;}
+.q-opt .cnt{margin-left:auto;font-weight:800;opacity:.85;}
 .judge{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:16px;}
 .judge button{font-family:'Special Elite',cursive;font-size:13px;letter-spacing:2px;padding:14px 8px;border:none;cursor:pointer;text-transform:uppercase;color:#fff;transition:filter .2s;}
 .judge button:hover{filter:brightness(1.2);}
@@ -154,17 +162,20 @@ body::before{content:'';position:fixed;inset:0;z-index:0;pointer-events:none;bac
     <div class="setup-box">
       <div class="setup-eyebrow">✦ &nbsp; Chi conosce meglio la Rana? &nbsp; ✦</div>
       <div class="setup-title">Quiz a<br><em style="color:var(--green)">Squadre</em></div>
-      <div class="setup-sub">Con buzzer sul telefono</div>
+      <div class="setup-sub">Si risponde dal telefono</div>
       <span class="field-label">Numero di squadre</span>
       <div class="count-row" id="countRow"></div>
       <span class="field-label">Nomi delle squadre</span>
       <div class="team-inputs" id="teamInputs"></div>
+      <span class="field-label">Secondi per rispondere</span>
+      <input class="team-input" id="secsInput" aria-label="Secondi per rispondere" type="number" min="5" max="120" step="1" value="10" style="max-width:140px">
       <div class="rules-box">
         <div class="rules-title">Regole</div>
         <ul class="rules-list">
           <li>Ognuno inquadra il QR, scrive il nome e sceglie la squadra.</li>
-          <li>Appare la domanda: il primo che preme BUZZ risponde ad alta voce.</li>
-          <li>Giusta: +1 punto alla squadra. Sbagliata: chi ha risposto beve e il buzzer si riapre per gli altri.</li>
+          <li>Appare la domanda: ognuno sceglie A, B, C o D sul telefono prima che finisca il tempo.</li>
+          <li>Quando hanno risposto tutti, o allo scadere del tempo, compare la risposta giusta.</li>
+          <li>Ogni risposta giusta: +1 punto alla squadra. Chi sbaglia beve.</li>
         </ul>
       </div>
       <div class="btn-row">
@@ -200,7 +211,6 @@ body::before{content:'';position:fixed;inset:0;z-index:0;pointer-events:none;bac
       <div class="q-card" id="qCard"></div>
       <div class="side">
         <div class="buzz-panel" id="buzzPanel"></div>
-        <div class="locked-list hidden" id="lockedList"></div>
         <div class="side-actions">
           <button class="small-btn" id="revealBtn" onclick="revealAnswer()">🔍 Mostra risposta</button>
           <button class="big-btn" id="nextBtn" onclick="nextQuestion()">Prossima →</button>
@@ -237,6 +247,7 @@ body::before{content:'';position:fixed;inset:0;z-index:0;pointer-events:none;bac
 <script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.min.js"></script>
 <script src="shared/firebase.js?v=2612c"></script>
 <script src="shared/common.js?v=2612d"></script>
+<script src="shared/regia-comandi.js?v=1"></script>
 <script>
 /* ══════════════════════════════════════════════════════════════
    DOMANDE — modificabili. answer = indice dell'opzione giusta (0 = A).
@@ -294,17 +305,16 @@ const LETTERS = ['A','B','C','D','E','F'];
 let teamCount = 2;
 let teams = {};      // { t0:{name,score}, ... } da Firebase
 let players = {};    // { playerId:{name,team,t} }
-let locked = {};     // { playerId: name }
+let answers = {};    // quiz/answers/{qIndex}/{playerId} = {k, team, name}
 let state = null;    // quiz/state
-let buzz = null;     // quiz/buzz
-let lastBuzzKey = null, judged = false;
 let listening = false;
+let serverOffset = 0, tickT = null;
 
 /* ── SETUP ── */
 function renderSetup(){
   document.getElementById('countRow').innerHTML = [2,3,4]
     .map(n => `<button class="count-btn ${n === teamCount ? 'on' : ''}" onclick="setCount(${n})">${n} squadre</button>`).join('');
-  const prev = [...document.querySelectorAll('.team-input')].map(i => i.value);
+  const prev = [...document.querySelectorAll('#teamInputs .team-input')].map(i => i.value);
   document.getElementById('teamInputs').innerHTML = Array.from({ length: teamCount }, (_, i) =>
     `<input class="team-input" maxlength="20" placeholder="Squadra ${i+1}" value="${esc(prev[i] ?? DEFAULT_TEAMS[i])}">`).join('');
 }
@@ -318,7 +328,7 @@ function requireDb(){
 function openLobby(){
   if(!requireDb()) return;
   Hub.setGame('quiz');   // i telefoni in gioca.html passano al Quiz
-  const names = [...document.querySelectorAll('.team-input')].map((i, k) => i.value.trim().slice(0, 20) || DEFAULT_TEAMS[k]);
+  const names = [...document.querySelectorAll('#teamInputs .team-input')].map((i, k) => i.value.trim().slice(0, 20) || DEFAULT_TEAMS[k]);
   if(new Set(names.map(n => n.toLowerCase())).size !== names.length){ showToast('Due squadre con lo stesso nome!'); return; }
   const t = {};
   names.forEach((n, i) => t['t' + i] = { name: n, score: 0 });
@@ -351,9 +361,11 @@ function listen(){
   const err = e => showToast('Errore Firebase: ' + (e.code || e.message));
   db.ref(`${ROOT}/teams`).on('value', s => { teams = s.val() || {}; renderScores(); renderLobby(); }, err);
   db.ref(`${ROOT}/players`).on('value', s => { players = s.val() || {}; renderLobby(); }, err);
-  db.ref(`${ROOT}/locked`).on('value', s => { locked = s.val() || {}; renderLocked(); }, err);
+  db.ref(`${ROOT}/answers`).on('value', s => { answers = s.val() || {}; renderAnswers(); checkAutoEnd(); }, err);
   db.ref(`${ROOT}/state`).on('value', s => { state = s.val(); renderQuestion(); }, err);
-  db.ref(`${ROOT}/buzz`).on('value', s => { buzz = s.val(); onBuzz(); }, err);
+  db.ref('.info/serverTimeOffset').on('value', s => { serverOffset = s.val() || 0; });
+  clearInterval(tickT);
+  tickT = setInterval(() => { renderTimer(); checkAutoEnd(); }, 250);
 }
 
 function teamName(k){ return (teams[k] && teams[k].name) || '—'; }
@@ -391,12 +403,11 @@ function startQuiz(){
 
 function goToQuestion(i){
   const q = QUESTIONS[i];
-  judged = false;
-  db.ref(`${ROOT}/locked`).set(null);
-  db.ref(`${ROOT}/buzz`).set(null);
+  db.ref(`${ROOT}/answers`).set(null);
   db.ref(`${ROOT}/state`).set({
     phase: 'question', qIndex: i, total: QUESTIONS.length,
     question: q.q, options: q.options, revealed: false,
+    secs: questionSecs(), startedAt: firebase.database.ServerValue.TIMESTAMP,
   });
   show('questionScreen');
 }
@@ -409,11 +420,56 @@ function nextQuestion(){
   goToQuestion(i);
 }
 
-function revealAnswer(){
+/* Secondi per domanda: impostabili nel setup (default 10), ricordati sul computer */
+function questionSecs(){
+  const el = document.getElementById('secsInput');
+  const v = Math.min(120, Math.max(5, parseInt(el && el.value, 10) || 10));
+  localStorage.setItem('quizSecs', v);
+  return v;
+}
+(() => { const el = document.getElementById('secsInput'); if(el) el.value = localStorage.getItem('quizSecs') || 10; })();
+
+function curAnswers(){ return (state && answers[state.qIndex]) || {}; }
+function playerCount(){ return Object.keys(players).length; }
+function timeLeft(){
+  if(!state || state.phase !== 'question' || typeof state.startedAt !== 'number') return null;
+  return Math.max(0, (state.startedAt + (state.secs || 10) * 1000 - (Date.now() + serverOffset)) / 1000);
+}
+/* Fine domanda: hanno risposto tutti i collegati, oppure è finito il tempo */
+function checkAutoEnd(){
   if(!state || state.phase !== 'question' || state.revealed) return;
-  const q = QUESTIONS[state.qIndex];
-  db.ref(`${ROOT}/state`).update({ revealed: true, answer: q.answer, note: q.note || null });
-  Sfx.play('gong');
+  const n = Object.keys(curAnswers()).length, tot = playerCount();
+  const left = timeLeft();
+  if((tot > 0 && n >= tot) || (left !== null && left <= 0)) revealAnswer();
+}
+
+/* Rivela e assegna i punti una sola volta (anche se lo chiedono in due nello stesso momento) */
+let revealing = false;
+function revealAnswer(){
+  if(revealing || !state || state.phase !== 'question' || state.revealed) return;
+  revealing = true;
+  const qi = state.qIndex, q = QUESTIONS[qi];
+  db.ref(`${ROOT}/state/revealed`).transaction(r => r ? undefined : true, (e, committed) => {
+    revealing = false;
+    if(e || !committed) return;
+    const ans = (answers[qi]) || {};
+    const counts = q.options.map(() => 0), right = [];
+    Object.values(ans).forEach(a => {
+      if(!a || typeof a.k !== 'number') return;
+      counts[a.k] = (counts[a.k] || 0) + 1;
+      if(a.k === q.answer){
+        right.push({ name: a.name, team: a.team });
+        if(teams[a.team]) db.ref(`${ROOT}/teams/${a.team}/score`).transaction(sc => (sc || 0) + 1);
+        Serata.add(a.name, { points: 1 }, 'Quiz a Squadre');
+      } else {
+        Serata.add(a.name, { shots: 1 }, 'Quiz a Squadre');
+      }
+    });
+    db.ref(`${ROOT}/state`).update({ answer: q.answer, note: q.note || null, counts, right });
+    Sfx.play(right.length ? 'win' : 'gong');
+    if(right.length){ Frog.cheer(`${right.length} giust${right.length === 1 ? 'a' : 'e'}!`); launchConfetti(30); }
+    right.map(r => r.team).filter((t, i, a) => a.indexOf(t) === i).forEach(flashTeam);
+  });
 }
 
 function renderQuestion(){
@@ -426,80 +482,41 @@ function renderQuestion(){
     <div class="q-num">Domanda ${state.qIndex + 1} di ${QUESTIONS.length}</div>
     <div class="q-text">${esc(q.q)}</div>
     <div class="q-opts">${q.options.map((o, k) => `
-      <div class="q-opt ${rev ? (k === q.answer ? 'correct' : 'dim') : ''}"><span class="lt">${LETTERS[k]}</span><span>${esc(o)}</span></div>`).join('')}
+      <div class="q-opt ${rev ? (k === q.answer ? 'correct' : 'dim') : ''}"><span class="lt">${LETTERS[k]}</span><span>${esc(o)}</span>${rev && state.counts ? `<span class="cnt">${state.counts[k] || 0}</span>` : ''}</div>`).join('')}
     </div>
     ${rev && q.note ? `<div class="q-note">${esc(q.note)}</div>` : ''}`;
   document.getElementById('revealBtn').disabled = rev;
   document.getElementById('nextBtn').textContent = state.qIndex + 1 >= QUESTIONS.length ? 'Classifica finale 🏆' : 'Prossima →';
-  renderBuzz();
+  renderAnswers();
 }
 
-/* ── BUZZER ── */
-function onBuzz(){
-  if(buzz && state && buzz.q === state.qIndex){
-    const key = `${buzz.q}:${buzz.id}:${buzz.t}`;
-    if(key !== lastBuzzKey){
-      lastBuzzKey = key;
-      judged = false;
-      if(!state.revealed){ Sfx.play('buzz'); Frog.say(`${buzz.name}!`); }
-    }
-  }
-  renderBuzz();
+/* ── RISPOSTE DAI TELEFONI ── */
+function renderTimer(){
+  const el = document.getElementById('ansTimer');
+  if(!el) return;
+  const left = timeLeft();
+  el.textContent = left === null ? '—' : Math.ceil(left);
+  el.classList.toggle('urgent', left !== null && left <= 3);
 }
 
-function renderBuzz(){
+function renderAnswers(){
   const el = document.getElementById('buzzPanel');
   if(!state || state.phase !== 'question'){ el.innerHTML = ''; return; }
-  const valid = buzz && buzz.q === state.qIndex;
-  el.classList.toggle('won', !!valid);
+  const ans = Object.values(curAnswers()), tot = playerCount();
   if(state.revealed){
-    el.innerHTML = valid
-      ? `<div class="bp-lbl">Ha risposto</div><div class="bp-name">${esc(buzz.name)}</div><div class="bp-team">${esc(teamName(buzz.team))}</div>`
-      : `<div class="bp-lbl">Risposta rivelata</div><div class="bp-open" style="animation:none">Nessun punto</div>`;
+    const right = state.right || [];
+    el.classList.add('won');
+    el.innerHTML = `<div class="bp-lbl">Risposta giusta: ${LETTERS[state.answer] || '—'}</div>
+      <div class="ans-count">${right.length} giust${right.length === 1 ? 'a' : 'e'} su ${ans.length} rispost${ans.length === 1 ? 'a' : 'e'}</div>
+      ${right.length ? `<div class="ans-right">${teamKeys().map(k => { const n = right.filter(r => r.team === k).map(r => esc(r.name)); return n.length ? `<b>${esc(teamName(k))} +${n.length}</b>: ${n.join(', ')}` : ''; }).filter(Boolean).join('<br>')}</div>` : '<div class="ans-list">Nessuno ha indovinato: bevono tutti quelli che hanno risposto 🥂</div>'}`;
     return;
   }
-  if(!valid){
-    el.innerHTML = `<div class="bp-lbl">Buzzer</div><div class="bp-open">Aperto! Prenotatevi 🔔</div>`;
-    return;
-  }
-  el.innerHTML = `
-    <div class="bp-lbl">🔔 Ha prenotato per primo</div>
-    <div class="bp-name">${esc(buzz.name)}</div>
-    <div class="bp-team">${esc(teamName(buzz.team))}</div>
-    <div class="judge">
-      <button class="ok" onclick="judge(true)">✓ Giusta</button>
-      <button class="ko" onclick="judge(false)">✗ Sbagliata</button>
-    </div>`;
-}
-
-function judge(ok){
-  if(judged || !buzz || !state || state.revealed || buzz.q !== state.qIndex) return;
-  judged = true;
-  const b = buzz, q = QUESTIONS[state.qIndex];
-  if(ok){
-    db.ref(`${ROOT}/teams/${b.team}/score`).transaction(s => (s || 0) + 1);
-    db.ref(`${ROOT}/state`).update({ revealed: true, answer: q.answer, note: q.note || null, winner: { id: b.id, name: b.name, team: b.team } });
-    Serata.add(b.name, { points: 1 }, 'Quiz a Squadre');
-    Sfx.play('win');
-    Frog.cheer(`Punto a ${teamName(b.team)}!`);
-    flashTeam(b.team);
-    launchConfetti(40);
-  } else {
-    db.ref(`${ROOT}/locked/${b.id}`).set(b.name)
-      .then(() => db.ref(`${ROOT}/buzz`).set(null))
-      .catch(e => showToast('Errore Firebase: ' + (e.code || e.message)));
-    Serata.add(b.name, { shots: 1 }, 'Quiz a Squadre');
-    Sfx.play('lose');
-    Frog.oops(`${b.name} beve!`);
-    showToast(`${b.name} ha sbagliato: beve! 🥂`);
-  }
-}
-
-function renderLocked(){
-  const names = Object.values(locked);
-  const el = document.getElementById('lockedList');
-  el.classList.toggle('hidden', !names.length);
-  el.innerHTML = `<b>Hanno sbagliato (bevono)</b>${names.map(esc).join(', ')}`;
+  el.classList.remove('won');
+  el.innerHTML = `<div class="bp-lbl">Tempo per rispondere</div>
+    <div class="ans-timer" id="ansTimer">—</div>
+    <div class="ans-count">${ans.length}${tot ? ' / ' + tot : ''} hanno risposto</div>
+    ${ans.length ? `<div class="ans-list">${ans.map(a => esc(a.name)).join(' · ')}</div>` : ''}`;
+  renderTimer();
 }
 
 /* ── PUNTEGGI ── */
@@ -529,8 +546,6 @@ function flashTeam(k){
 
 /* ── FINE ── */
 function endGame(){
-  db.ref(`${ROOT}/buzz`).set(null);
-  db.ref(`${ROOT}/locked`).set(null);
   db.ref(`${ROOT}/state`).update({ phase: 'ended', revealed: true });
 }
 
@@ -609,7 +624,7 @@ if(db){
       const names = Object.keys(v.teams).sort().map(k => v.teams[k].name);
       teamCount = Math.min(4, Math.max(2, names.length));
       renderSetup();
-      document.querySelectorAll('.team-input').forEach((inp, i) => { if(names[i]) inp.value = names[i]; });
+      document.querySelectorAll('#teamInputs .team-input').forEach((inp, i) => { if(names[i]) inp.value = names[i]; });
     }
   }).catch(() => {});
 }

@@ -56,6 +56,16 @@ body::before{content:'';position:fixed;inset:0;z-index:0;pointer-events:none;bac
 .buzz-btn{width:min(78vw,300px);height:min(78vw,300px);border-radius:50%;border:8px solid var(--gold-light);background:radial-gradient(circle at 35% 30%,#c23a3a 0%,var(--red) 55%,#5a1212 100%);color:#fff;font-family:'Playfair Display',serif;font-size:56px;font-weight:700;letter-spacing:3px;cursor:pointer;box-shadow:0 12px 0 #3d0c0c,0 18px 40px rgba(0,0,0,.6);transition:transform .08s,box-shadow .08s;margin:0 auto;display:block;}
 .buzz-btn:active{transform:translateY(10px);box-shadow:0 2px 0 #3d0c0c,0 6px 20px rgba(0,0,0,.6);}
 .buzz-btn:disabled{filter:grayscale(.85) brightness(.6);cursor:not-allowed;}
+.pick-grid{display:grid;grid-template-columns:1fr;gap:10px;margin-top:14px;}
+.pick-btn{display:flex;align-items:center;gap:12px;width:100%;padding:16px 14px;border-radius:16px;border:3px solid #a06a32;background:#fffdf4;color:#073b5a;font-size:18px;font-weight:800;text-align:left;cursor:pointer;box-shadow:0 5px 0 rgba(111,69,26,.4);}
+.pick-btn .lt{flex:0 0 38px;height:38px;border-radius:10px;background:#073b5a;color:#ffd93b;display:flex;align-items:center;justify-content:center;font-size:20px;}
+.pick-btn.mine{background:#ffd93b;}
+.pick-btn.right{background:#1f7a62;color:#fff;border-color:#1f7a62;}
+.pick-btn.wrong{background:#b3231b;color:#fff;border-color:#b3231b;}
+.pick-btn:disabled{cursor:default;}
+.pick-btn:disabled:not(.mine):not(.right):not(.wrong){opacity:.55;}
+.q-timer{display:inline-block;margin-top:10px;padding:6px 18px;border-radius:999px;background:rgba(5,44,68,.85);border:2px solid #fff3cf;color:#fff3cf;font-size:24px;font-weight:800;}
+.q-timer.urgent{background:#b3231b;}
 .buzz-btn.pulse{animation:bpulse 1.3s ease-in-out infinite;}
 @keyframes bpulse{0%,100%{box-shadow:0 12px 0 #3d0c0c,0 0 0 0 rgba(201,151,58,.55)}50%{box-shadow:0 12px 0 #3d0c0c,0 0 0 22px rgba(201,151,58,0)}}
 
@@ -79,7 +89,7 @@ body::before{content:'';position:fixed;inset:0;z-index:0;pointer-events:none;bac
   <a class="back-btn" href="../index.html">← Torna</a>
   <div class="hcenter">
     <div class="hnum">Extra</div>
-    <div class="htitle">🔔 Buzzer</div>
+    <div class="htitle">🔔 Quiz a Squadre</div>
   </div>
   <div style="width:80px"></div>
 </header>
@@ -141,8 +151,8 @@ let me = {
 let editing = false;         // l'utente ha premuto "Cambia"
 let pickedTeam = null;
 
-let state = null, teams = {}, buzz = null, amLocked = false, registered = null;
-let lastWinKey = null, buzzing = false;
+let state = null, teams = {}, registered = null;
+let myAnswers = {}, sending = false, serverOffset = 0, lastQ = null;
 
 Phone.keepAwake();
 
@@ -153,8 +163,14 @@ if(!db){
   const err = e => showToast('Errore: ' + (e.code || e.message));
   db.ref(`${ROOT}/state`).on('value', s => { state = s.val(); render(); }, err);
   db.ref(`${ROOT}/teams`).on('value', s => { teams = s.val() || {}; ensureRegistered(); render(); }, err);
-  db.ref(`${ROOT}/buzz`).on('value', s => { buzz = s.val(); onBuzz(); render(); }, err);
-  db.ref(`${ROOT}/locked/${myId}`).on('value', s => { amLocked = !!s.val(); render(); }, err);
+  db.ref(`${ROOT}/answers`).on('value', s => {
+    const all = s.val() || {};
+    myAnswers = {};
+    Object.entries(all).forEach(([q, byId]) => { if(byId && byId[myId]) myAnswers[q] = byId[myId].k; });
+    render();
+  }, err);
+  db.ref('.info/serverTimeOffset').on('value', s => { serverOffset = s.val() || 0; });
+  setInterval(tickTimer, 250);
   db.ref(`${ROOT}/players/${myId}`).on('value', s => { registered = s.val(); ensureRegistered(); render(); }, err);
 }
 
@@ -208,40 +224,34 @@ function changeIdentity(){
   render();
 }
 
-/* ── BUZZ ── */
-function canBuzz(){
-  return state && state.phase === 'question' && !state.revealed && !amLocked && identityValid()
-    && !(buzz && buzz.q === state.qIndex);
+/* ── RISPOSTA A-D ── */
+function timeLeft(){
+  if(!state || state.phase !== 'question' || typeof state.startedAt !== 'number') return null;
+  return Math.max(0, (state.startedAt + (state.secs || 10) * 1000 - (Date.now() + serverOffset)) / 1000);
 }
-
-function doBuzz(){
-  if(!canBuzz() || buzzing) return;
-  buzzing = true;
+function myAnswer(){ return state ? myAnswers[state.qIndex] : undefined; }
+function canAnswer(){
+  const left = timeLeft();
+  return state && state.phase === 'question' && !state.revealed && identityValid()
+    && myAnswer() === undefined && !(left !== null && left <= 0);
+}
+function answer(k){
+  if(!canAnswer() || sending) return;
+  sending = true;
   const q = state.qIndex;
-  const mine = { id: myId, name: me.name, team: me.team, q, t: Date.now() };
-  Phone.buzz(30);
-  // Vince il primo: si scrive solo se il buzz è vuoto (o rimasto da una domanda precedente)
-  db.ref(`${ROOT}/buzz`).transaction(cur => {
-    if(cur && cur.q === q) return;   // già prenotato: annulla
-    return mine;
-  }, (e, committed) => {
-    buzzing = false;
-    if(e){ showToast('Errore: ' + (e.code || e.message)); render(); return; }
-    if(!committed){ showToast('Troppo lento! 🐢'); }
-    render();
-  }, false);
-  render();
+  Phone.buzz(30); Sfx.play('pop');
+  myAnswers[q] = k; render();
+  // Una sola risposta per domanda: si scrive solo se non c'è già
+  db.ref(`${ROOT}/answers/${q}/${myId}`).transaction(cur => cur ? undefined : { k, name: me.name, team: me.team, t: firebase.database.ServerValue.TIMESTAMP },
+    (e) => { sending = false; if(e){ delete myAnswers[q]; showToast('Errore: ' + (e.code || e.message)); } render(); }, false);
 }
-
-function onBuzz(){
-  if(buzz && state && buzz.q === state.qIndex && buzz.id === myId){
-    const key = `${buzz.q}:${buzz.t}`;
-    if(key !== lastWinKey){
-      lastWinKey = key;
-      Sfx.play('buzz');
-      Phone.buzz([200, 80, 200]);
-    }
-  }
+function tickTimer(){
+  const el = document.getElementById('qTimer');
+  if(!el) return;
+  const left = timeLeft();
+  el.textContent = left === null ? '' : `⏱ ${Math.ceil(left)}`;
+  el.classList.toggle('urgent', left !== null && left <= 3);
+  if(left !== null && left <= 0 && document.querySelector('.pick-btn:not(:disabled)')) render();
 }
 
 /* ── RENDER ── */
@@ -275,7 +285,7 @@ function renderPlay(){
     body.innerHTML = `
       <div class="frog">🐸</div>
       <div class="wait-title">Sei dentro!</div>
-      <div class="wait-sub">Aspetta la prima domanda…<br>Tieni il dito pronto.</div>`;
+      <div class="wait-sub">Aspetta la prima domanda…<br>Risponderai con A, B, C o D da qui.</div>`;
     return;
   }
 
@@ -295,41 +305,32 @@ function renderPlay(){
   if(state.phase !== 'question'){ body.innerHTML = ''; return; }
 
   const opts = state.options || [];
-  const rev = !!state.revealed;
-  const qHtml = `
+  const rev = !!state.revealed, mine = myAnswer(), can = canAnswer();
+  if(lastQ !== state.qIndex){ lastQ = state.qIndex; Phone.buzz([60, 40, 60]); }
+  let status = '', cls = '';
+  if(rev){
+    if(mine === undefined){ status = 'Non hai risposto in tempo'; }
+    else if(mine === state.answer){ cls = 'good'; status = `<span class="big">✓ Giusta!</span>Punto alla tua squadra`; }
+    else { cls = 'bad'; status = `<span class="big">✗ Sbagliata</span>Bevi 🥂 — era la ${LETTERS[state.answer] || '?'}`; }
+  } else if(mine !== undefined){
+    cls = 'win'; status = `<span class="big">Hai risposto ${LETTERS[mine]}</span>Aspetta la risposta giusta…`;
+  } else if(!can){
+    status = 'Tempo scaduto!';
+  } else {
+    status = 'Scegli la risposta prima che finisca il tempo!';
+  }
+  body.innerHTML = `
     <div class="q-mini">
       <div class="q-mini-num">Domanda ${state.qIndex + 1} di ${state.total || '?'}</div>
       <div class="q-mini-text">${esc(state.question)}</div>
-      ${opts.map((o, k) => `<div class="q-mini-opt ${rev && k === state.answer ? 'correct' : ''}"><b>${LETTERS[k]}</b>${esc(o)}</div>`).join('')}
-    </div>`;
-
-  const valid = buzz && buzz.q === state.qIndex;
-  const mine = valid && buzz.id === myId;
-  let status = '', cls = '';
-
-  if(rev){
-    const w = state.winner;
-    if(w && w.team === me.team){ cls = 'good'; status = `<span class="big">Punto alla tua squadra!</span>${w.id === myId ? 'Grande, hai risposto giusto!' : esc(w.name) + ' ha risposto giusto'}`; }
-    else if(w){ status = `<span class="big">${esc(w.name)}</span>punto a ${esc(teamName(w.team))}`; }
-    else { status = 'Risposta rivelata: nessun punto'; }
-    if(amLocked){ cls = cls || 'bad'; status += '<br>(e tu hai già bevuto 🥂)'; }
-  } else if(mine){
-    cls = 'win'; status = `<span class="big">🔔 Hai prenotato!</span>Rispondi ad alta voce!`;
-  } else if(amLocked){
-    cls = 'bad'; status = `<span class="big">❌ Sbagliato!</span>Bevi 🥂 e aspetta la prossima domanda`;
-  } else if(valid){
-    status = `<span class="big">${esc(buzz.name)}</span>ha prenotato (${esc(teamName(buzz.team))})`;
-  } else {
-    status = 'Buzzer aperto: premi per primo!';
-  }
-
-  const enabled = canBuzz() && !buzzing;
-  body.innerHTML = `
-    ${qHtml}
-    <button class="buzz-btn ${enabled ? 'pulse' : ''}" id="buzzBtn" ${enabled ? '' : 'disabled'}>BUZZ</button>
+      ${rev ? '' : '<div class="q-timer" id="qTimer"></div>'}
+    </div>
+    <div class="pick-grid">${opts.map((o, k) => {
+      const c = rev ? (k === state.answer ? 'right' : k === mine ? 'wrong' : '') : (k === mine ? 'mine' : '');
+      return `<button class="pick-btn ${c}" ${can ? '' : 'disabled'} onclick="answer(${k})"><span class="lt">${LETTERS[k]}</span><span>${esc(o)}</span></button>`;
+    }).join('')}</div>
     <div class="status ${cls}">${status}</div>`;
-  // pointerdown: reagisce subito al tocco, senza attendere il rilascio
-  document.getElementById('buzzBtn').addEventListener('pointerdown', e => { e.preventDefault(); doBuzz(); });
+  tickTimer();
 }
 
 let toastT;

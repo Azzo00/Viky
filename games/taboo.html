@@ -127,6 +127,9 @@ body::before{content:'';position:fixed;inset:0;z-index:0;pointer-events:none;bac
 <link rel="stylesheet" href="../tema-spongebob/css/tema-spongebob.css?v=1">
 <link rel="stylesheet" href="../tema-spongebob/css/override-esistente.css?v=2">
 <link rel="stylesheet" href="../tema-spongebob/css/override-sito.css?v=17">
+<script>/* Dentro la Regia: niente finestre del proiettore (c'è già lo Schermo) e niente intestazione */
+if(window.top !== window) document.documentElement.classList.add('in-regia');</script>
+<style>html.in-regia :is(header.game-header,.projector-btn,.projector-notice,.proj-open,.only-alone){display:none!important;}</style>
 </head>
 <body class="sb-body" data-sb-bolle="6">
 
@@ -151,8 +154,8 @@ body::before{content:'';position:fixed;inset:0;z-index:0;pointer-events:none;bac
       <div class="how-it-works">
         <div class="how-title">Come funziona</div>
         <ul class="how-list">
-          <li>Apri il <strong>proiettore</strong> cliccando il bottone — si aprirà in una nuova finestra</li>
-          <li>Manda la finestra del proiettore sullo schermo grande</li>
+          <li class="only-alone">Apri il <strong>proiettore</strong> cliccando il bottone — si aprirà in una nuova finestra</li>
+          <li class="only-alone">Manda la finestra del proiettore sullo schermo grande</li>
           <li>Gli invitati entrano nel Taboo dal telefono e compaiono nella lista qui sotto</li>
           <li>Scegli <strong>chi descrive</strong>: solo il suo telefono mostra la parola</li>
           <li>Il proiettore mostra solo le parole vietate; la parola compare quando premi <strong>Mostra parola</strong></li>
@@ -319,6 +322,7 @@ let projectorWin=null;
 
 /* ── PROJECTOR ── */
 function ensureProjector(){
+  if(window.top !== window) return true;   // nella Regia: il proiettore è lo Schermo
   if(projectorWin && !projectorWin.closed){
     projectorWin.focus();
     return true;
