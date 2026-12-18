@@ -2237,3 +2237,127 @@ body.sb-slot .sb-bolle{z-index:0!important;opacity:.55!important;}
 @media(prefers-reduced-motion:reduce){
   .sb-home-viky-rana-medaglione{animation:none!important;transform:none!important;}
 }
+
+/* ============================================================
+   RITOCCHI GRAFICA 2 — check live 18 dicembre
+   ============================================================ */
+/* Home: ticker già in movimento al primo frame, niente barra vuota */
+.sb-body .ticker-track{animation-delay:-38s!important;}
+
+/* Indovina Chi: titolo storico singolo, intero e senza ombra doppia */
+.sb-body .ic-history{overflow:visible!important;padding:14px 16px 12px!important;}
+.sb-body .ic-history h2{
+  display:block!important;position:static!important;transform:none!important;
+  margin:0 0 7px!important;padding:0!important;background:none!important;border:0!important;
+  box-shadow:none!important;color:#073b5a!important;text-shadow:none!important;
+  -webkit-text-stroke:0!important;filter:none!important;
+  font-family:'Fredoka','Trebuchet MS',sans-serif!important;font-size:20px!important;
+  font-weight:900!important;letter-spacing:.2px!important;line-height:1.25!important;}
+.sb-body .ic-controls .ic-btn.si,.sb-body .ic-controls .ic-btn.no{
+  min-height:56px!important;padding:12px 18px!important;font-size:19px!important;}
+.sb-body .ic-btn.si:disabled{
+  opacity:1!important;filter:none!important;background:#147a3d!important;color:#fff!important;
+  box-shadow:0 5px 0 rgba(7,59,90,.45)!important;}
+.sb-body .ic-btn.no:disabled{
+  opacity:1!important;filter:none!important;background:#d92d20!important;color:#fff!important;
+  box-shadow:0 5px 0 rgba(7,59,90,.45)!important;}
+@media(min-width:1000px){
+  .sb-body .ic-history{padding:11px 14px 9px!important;}
+  .sb-body .ic-history h2{font-size:19px!important;margin-bottom:5px!important;}
+  .sb-body .ic-controls .ic-btn.si,.sb-body .ic-controls .ic-btn.no{
+    min-height:52px!important;padding:10px 14px!important;font-size:18px!important;}
+}
+
+/* Premi: palco a tutto schermo, pedana solo in basso, host interi ai lati */
+body.sb-premi{min-height:100dvh!important;}
+body.sb-body.sb-premi[data-sb-scene="palco"]{
+  background-image:
+    radial-gradient(ellipse at 18% -8%,rgba(255,217,59,.62),transparent 36%),
+    radial-gradient(ellipse at 82% -8%,rgba(255,217,59,.62),transparent 36%),
+    linear-gradient(90deg,#7c1710 0 8%,#b3231b 8% 12%,transparent 12% 88%,#b3231b 88% 92%,#7c1710 92% 100%),
+    linear-gradient(180deg,rgba(7,59,90,.34) 0 82%,rgba(160,106,50,.96) 82% 84%,rgba(111,69,26,.98) 84% 100%),
+    url('../img/sfondi/bikini-bottom.webp')!important;
+  background-size:cover,cover,100% 100%,100% 100%,cover!important;
+  background-position:center!important;background-repeat:no-repeat!important;
+  background-attachment:fixed!important;}
+body.sb-premi .stage{
+  position:relative!important;isolation:isolate;min-height:calc(100dvh - 92px);
+  padding:14px clamp(14px,11vw,170px) 34px!important;box-sizing:border-box;}
+body.sb-premi .pj-card{position:relative!important;z-index:1!important;max-width:900px!important;}
+@media(min-width:1000px){
+  body.sb-premi .stage::before,body.sb-premi .stage::after{
+    bottom:28px!important;width:clamp(132px,11vw,172px)!important;z-index:2!important;
+    opacity:1!important;background-size:contain!important;background-position:center bottom!important;}
+  body.sb-premi .stage::before{left:clamp(8px,calc(50% - 640px),8vw)!important;}
+  body.sb-premi .stage::after{right:clamp(8px,calc(50% - 640px),8vw)!important;}
+}
+@media(max-width:999px){
+  body.sb-premi .stage{min-height:0;padding-bottom:28px!important;}
+  body.sb-premi .stage::before,body.sb-premi .stage::after{display:none!important;}
+}
+
+/* Slot: finestre chiare, simboli vicini visibili, messaggi compatti */
+body.sb-slot .reel-wrap{
+  background:linear-gradient(180deg,#dff6fd,#fffdf4 48%,#fff3cf)!important;}
+body.sb-slot .reel-wrap::before{
+  background:linear-gradient(180deg,rgba(223,246,253,.72),transparent)!important;height:13%!important;}
+body.sb-slot .reel-wrap::after{
+  background:linear-gradient(0deg,rgba(255,243,207,.72),transparent)!important;height:13%!important;}
+body.sb-slot .result-panel{
+  min-height:36px!important;margin-top:7px!important;padding:4px 12px!important;}
+body.sb-slot .result-text{font-size:clamp(15px,2.4vw,19px)!important;line-height:1.2!important;}
+@media(max-width:680px){
+  body.sb-slot .result-panel{min-height:34px!important;padding:3px 10px!important;}
+}
+
+/* Quiz: lavagna larga visibile ai lati, banchi bassi, niente pannelli crema */
+body.sb-quiz[data-sb-scene="aula"]{
+  background-image:
+    linear-gradient(180deg,transparent 0 84%,rgba(111,69,26,.94) 84% 86%,rgba(160,106,50,.97) 86% 100%),
+    linear-gradient(180deg,rgba(127,216,242,.42),rgba(11,111,158,.72)),
+    url('../img/sfondi/bikini-bottom.webp')!important;
+  background-size:100% 100%,cover,cover!important;
+  background-position:center!important;background-repeat:no-repeat!important;}
+body.sb-quiz[data-sb-scene="aula"]::before{
+  width:min(1220px,96vw)!important;height:210px!important;top:92px!important;
+  padding-top:22px!important;}
+body.sb-quiz .main{position:relative!important;z-index:2!important;}
+body.sb-quiz .setup-box{
+  position:relative!important;z-index:2!important;max-width:640px!important;
+  background:rgba(255,253,244,.97)!important;}
+@media(min-width:1000px){
+  body.sb-quiz .main::before,body.sb-quiz .main::after{
+    content:"";position:fixed;bottom:9vh;z-index:0;width:230px;height:118px;pointer-events:none;
+    background:
+      linear-gradient(180deg,#d69a52 0 24%,#96601f 24% 34%,transparent 34%),
+      linear-gradient(90deg,transparent 0 10%,#6f451a 10% 16%,transparent 16% 84%,#6f451a 84% 90%,transparent 90%);
+    clip-path:polygon(6% 0,94% 0,100% 30%,88% 30%,88% 100%,76% 100%,76% 42%,24% 42%,24% 100%,12% 100%,12% 30%,0 30%);
+    filter:drop-shadow(0 14px 22px rgba(4,38,58,.4));}
+  body.sb-quiz .main::before{left:3vw;transform:rotate(-2deg);}
+  body.sb-quiz .main::after{right:3vw;transform:rotate(2deg);}
+}
+@media(max-width:680px){
+  body.sb-quiz[data-sb-scene="aula"]::before{width:94vw!important;height:128px!important;top:88px!important;}
+}
+
+/* Roulette: Viky Rana intera sopra la striscia di sabbia */
+body.sb-roulette .sb-waiting-decor{z-index:2!important;}
+body.sb-roulette .sb-waiting-decor .sb-wait-frog.sb-viky-rana-3d{
+  bottom:84px!important;z-index:2!important;}
+@media(max-width:680px){
+  body.sb-roulette .sb-waiting-decor .sb-wait-frog.sb-viky-rana-3d{bottom:76px!important;}
+}
+
+/* Gioca desktop: card compatta centrata, niente vuoti sopra/sotto */
+@media(min-width:761px){
+  body.sb-body[data-hub] .panel{
+    flex:0 1 auto!important;width:min(560px,calc(100% - 40px))!important;
+    max-height:calc(100dvh - 44px)!important;margin:auto!important;
+    padding:20px 26px 24px!important;}
+  body.sb-body[data-hub] #nameScreen{min-height:0!important;justify-content:flex-start!important;}
+  body.sb-body[data-hub] .sb-gioca-hero{margin:0 auto 6px!important;}
+  body.sb-body[data-hub] .sb-gioca-hero .sb-gioca-viky{height:158px!important;}
+  body.sb-body[data-hub] .sb-gioca-hero .sb-gioca-lato{height:94px!important;}
+  body.sb-body[data-hub] .title{font-size:34px!important;margin-bottom:6px!important;}
+  body.sb-body[data-hub] .sub{margin-bottom:16px!important;}
+}
