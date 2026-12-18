@@ -100,7 +100,7 @@ body.ticker-on .sf{bottom:calc(2vh + 58px);}
 </style>
 <link rel="stylesheet" href="../tema-spongebob/css/tema-spongebob.css?v=1">
 <link rel="stylesheet" href="../tema-spongebob/css/override-esistente.css?v=2">
-<link rel="stylesheet" href="../tema-spongebob/css/override-sito.css?v=37">
+<link rel="stylesheet" href="../tema-spongebob/css/override-sito.css?v=38">
 </head>
 <body class="sb-body sb-proiettore" data-no-frog data-screen data-sb-bolle="no">
 <iframe id="frame" src="../" allow="autoplay; fullscreen"></iframe>
@@ -146,16 +146,18 @@ function mostraPagina(page){
     t = document.createElement('div'); t.className = 'sb-transition'; t.setAttribute('aria-hidden','true');
     let bolle = '';
     for(let i=0;i<26;i++){ const d=12+Math.random()*42; bolle += `<span style="left:${Math.random()*98}vw;width:${d}px;height:${d}px;animation-delay:${Math.random()*.35}s"></span>`; }
-    t.innerHTML = bolle + '<div class="sb-transition-viky sb-viky-rana-identica-wrap"><img class="sb-viky-rana-identica" alt="Viky Rana" src="../tema-spongebob/img/viky-rana.webp"></div><div class="sb-transition-label">Un attimo a Bikini Bottom…</div>';
+    const viky = (window.SBTema && SBTema.vikyRanaVideoMarkup) ? SBTema.vikyRanaVideoMarkup('sb-viky-rana-identica') : '<img class="sb-viky-rana-identica" alt="Viky Rana" src="../tema-spongebob/img/viky-rana.webp">';
+    t.innerHTML = bolle + '<div class="sb-transition-viky sb-viky-rana-identica-wrap">' + viky + '</div><div class="sb-transition-label">Un attimo a Bikini Bottom…</div>';
     document.body.appendChild(t);
+    if(window.SBTema && SBTema.attivaVikyVideo) SBTema.attivaVikyVideo(t);
   }
   clearTimeout(transizioneT);
   document.body.classList.add('sb-scene-changing');
-  requestAnimationFrame(() => t.classList.add('show'));
+  requestAnimationFrame(() => { t.classList.add('show'); const v=t.querySelector('.sb-viky-video'); if(v && !riduci) v.play().catch(()=>{}); });
   const cambia = () => {
     if(paginaDestinazione) frame.src = paginaDestinazione;
     const chiudi = () => {
-      t.classList.remove('show');
+      t.classList.remove('show'); const v=t.querySelector('.sb-viky-video'); if(v) v.pause();
       document.body.classList.remove('sb-scene-changing');
       frame.removeEventListener('load', chiudi);
     };
@@ -419,6 +421,6 @@ function confetti(n){
   }
 }
 </script>
-<script src="../tema-spongebob/js/tema-spongebob.js?v=13" defer></script>
+<script src="../tema-spongebob/js/tema-spongebob.js?v=14" defer></script>
 </body>
 </html>
