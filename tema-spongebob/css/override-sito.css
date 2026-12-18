@@ -848,3 +848,14 @@ body.sb-body:has(.machine) .payline{top:99px!important;margin-top:-1.5px!importa
   body.sb-body:has(.machine) .reel-fallback span{font-size:26px;}
   body.sb-body:has(.machine) .reel-fallback span.centro{font-size:36px;}
 }
+
+/* ---------- Telefono: titoli leggibili sul nuovo sfondo Krusty Krab ----------
+   Titoli e etichette appoggiati direttamente sullo sfondo scuro diventano
+   giallo spugna / bianco; dentro i pannelli color crema restano blu mare. */
+body.sb-body:not(:has(.sb-home-hero)) :is(.title,.wait-title,.big-title){
+  color:var(--sb-spugna,#ffd93b)!important;
+  text-shadow:0 2px 0 #073b5a,0 0 12px rgba(7,59,90,.75)!important;}
+body.sb-body:not(:has(.sb-home-hero)) .field-label{
+  color:#f4fbff!important;text-shadow:0 1px 2px rgba(7,59,90,.8)!important;}
+body.sb-body :is(.panel,.setup-box,.card,.box,.lot,.rules-box,.modal-box,.summary,.chart-card,.result-box,.cover,.sc-box) :is(.title,.wait-title,.big-title,.field-label){
+  color:var(--sb-mare-profondo,#073b5a)!important;text-shadow:none!important;}
