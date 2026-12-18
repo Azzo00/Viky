@@ -2033,3 +2033,171 @@ body.sb-body[data-sb-scene="bikini"]{background-image:linear-gradient(180deg,rgb
   .sb-proiettore[data-screen] #frame,.sb-loading,.sb-transition{transition:opacity .15s ease!important;}
   .sb-body .photo-card{transform:none!important;}
 }
+
+/* ============================================================
+   FIX CHECK GRAFICA + SLOT TEMA + VIKY RANA 3D
+   ============================================================ */
+/* Titoli legno: respiro reale prima dei sottotitoli Quiz/Roulette */
+.sb-body :is(.setup-title,.big-title,.wait-title,.result-title){margin-bottom:18px!important;}
+.sb-body .setup-sub{position:relative;z-index:2;margin-top:4px!important;line-height:1.55!important;}
+body.sb-quiz .setup-box,body.sb-roulette .setup-box{padding-top:34px!important;}
+body.sb-quiz .setup-title,body.sb-roulette .setup-title{margin-bottom:20px!important;}
+body.sb-quiz .setup-sub,body.sb-roulette .setup-sub{margin-bottom:24px!important;}
+
+/* Home: QR fuori dalle statistiche, dots sotto slide, bolle dietro testi */
+@media(min-width:1000px) and (hover:hover){
+  .sb-body .stats-inner{max-width:980px!important;padding-right:230px!important;box-sizing:border-box;}
+  .sb-body .carousel-inner{padding-right:190px!important;box-sizing:border-box;}
+}
+.sb-body .carousel-dots{position:relative!important;bottom:auto!important;margin-top:18px!important;}
+.sb-body .games-header,.sb-body .games-header p,.sb-body .section-header{position:relative;z-index:3;}
+.sb-bolle{z-index:0!important;}
+.sb-body .sb-regia-link{font-size:15px!important;font-weight:800;opacity:1!important;color:#fff3cf!important;background:rgba(5,44,68,.88);border:2px solid rgba(255,243,207,.65);border-radius:999px;padding:8px 18px;margin:14px auto 22px!important;}
+
+/* Card giochi meno vuote */
+.sb-body .game-btn{min-height:148px!important;padding:42px 14px 16px!important;justify-content:flex-start!important;}
+.sb-body .game-btn.feat{min-height:162px!important;padding-top:46px!important;}
+.sb-body .gbicon{width:62px!important;height:62px!important;font-size:36px!important;margin-bottom:8px!important;}
+.sb-body .game-btn.feat .gbicon{width:72px!important;height:72px!important;font-size:44px!important;}
+@media(max-width:680px){.sb-body .game-btn{min-height:142px!important}.sb-body .game-btn.feat{min-height:154px!important}}
+
+/* Indovina Chi: etichetta intera e disabilitati leggibili */
+.sb-body .ic-history{overflow:visible!important;padding-top:16px!important;}
+.sb-body .ic-history h2{display:block!important;position:static!important;transform:none!important;margin:0 0 8px!important;padding:0!important;background:none!important;border:0!important;box-shadow:none!important;color:#073b5a!important;text-shadow:none!important;font-size:19px!important;line-height:1.2!important;}
+.sb-body .ic-btn:disabled{opacity:1!important;filter:saturate(.72)!important;box-shadow:0 3px 0 rgba(7,59,90,.35)!important;}
+.sb-body .ic-btn.si:disabled{background:#8fd6a4!important;color:#073b5a!important;}
+.sb-body .ic-btn.no:disabled{background:#f3a3ab!important;color:#5f1118!important;}
+.sb-body .ic-btn.alt:disabled,.sb-body .ic-btn.danger:disabled{background:#dff6fd!important;color:#31566b!important;}
+
+/* Gioca/Foto: contenuto compatto, niente metà schermo vuota */
+body.sb-body[data-hub] .panel{padding-top:18px!important;padding-bottom:24px!important;}
+body.sb-body[data-hub] .sb-gioca-hero{margin-bottom:8px!important;}
+body.sb-body[data-sb-page-name="foto.html"] .main{padding-top:18px!important;padding-bottom:34px!important;}
+body.sb-body[data-sb-page-name="foto.html"] .lead{margin-top:0!important;}
+body.sb-body[data-sb-page-name="foto.html"] .sub{margin-bottom:16px!important;}
+body.sb-body[data-sb-page-name="foto.html"] .big-btn{padding-top:18px!important;padding-bottom:18px!important;}
+
+/* Aula riconoscibile: lavagna verde con cornice legno, parete e pavimento */
+body.sb-body[data-sb-scene="aula"]{
+  background-image:
+    linear-gradient(180deg,transparent 0 72%,rgba(111,69,26,.92) 72% 74%,rgba(160,106,50,.96) 74% 100%),
+    linear-gradient(180deg,rgba(255,253,244,.88),rgba(255,243,207,.88)),
+    url('../img/sfondi/bikini-bottom.webp')!important;
+  background-size:100% 100%,min(880px,88vw) 46vh,cover!important;
+  background-position:center,center 12vh,center!important;
+  background-repeat:no-repeat!important;}
+body.sb-body[data-sb-scene="aula"]::before{
+  content:"AULA  •  ECONOMIA & MARKETING";position:fixed;z-index:0;left:50%;top:104px;transform:translateX(-50%);
+  width:min(820px,84vw);height:150px;display:grid;place-items:start center;padding-top:18px;box-sizing:border-box;
+  color:rgba(255,255,255,.82);font-family:'Fredoka',sans-serif;font-weight:800;letter-spacing:4px;font-size:clamp(13px,2vw,22px);
+  background:linear-gradient(180deg,#17624c,#0d4d3b);border:12px solid #8a5a1e;border-radius:10px;
+  box-shadow:inset 0 0 0 3px rgba(255,255,255,.18),0 16px 34px rgba(4,38,58,.35);pointer-events:none;}
+@media(max-width:680px){body.sb-body[data-sb-scene="aula"]::before{top:92px;height:104px;border-width:8px;letter-spacing:2px;}}
+
+/* Palco Premi riconoscibile: sipario, fari, pedana legno */
+body.sb-body[data-sb-scene="palco"]{
+  background-image:
+    radial-gradient(ellipse at 18% -8%,rgba(255,217,59,.62),transparent 34%),
+    radial-gradient(ellipse at 82% -8%,rgba(255,217,59,.62),transparent 34%),
+    linear-gradient(90deg,#7c1710 0 9%,#b3231b 9% 13%,transparent 13% 87%,#b3231b 87% 91%,#7c1710 91% 100%),
+    linear-gradient(180deg,rgba(7,59,90,.42),rgba(7,59,90,.72) 72%,rgba(111,69,26,.96) 72% 100%),
+    url('../img/sfondi/bikini-bottom.webp')!important;
+  background-size:cover,cover,100% 100%,100% 100%,cover!important;background-position:center!important;background-repeat:no-repeat!important;}
+body.sb-premi .stage{padding:12px clamp(14px,11vw,170px) 24px!important;box-sizing:border-box;}
+body.sb-premi .pj-card{max-width:940px!important;margin:0 auto!important;padding:18px clamp(16px,3vw,34px) 20px!important;}
+body.sb-premi .big-title{font-size:clamp(34px,4.6vw,58px)!important;margin:4px 0 10px!important;}
+body.sb-premi .lead{margin-bottom:14px!important;line-height:1.45!important;}
+body.sb-premi .cats{gap:12px!important;margin:14px 0!important;}
+body.sb-premi .cat{padding:14px 12px!important;}
+body.sb-premi .cat .i{font-size:36px!important;}
+body.sb-premi .btn{margin-top:4px!important;}
+@media(min-width:1000px){
+  body.sb-premi .stage::before,body.sb-premi .stage::after{bottom:18px!important;width:clamp(118px,10vw,150px)!important;z-index:2!important;}
+  body.sb-premi .stage::before{left:18px!important;}
+  body.sb-premi .stage::after{right:18px!important;}
+}
+@media(max-width:680px){body.sb-premi .stage{padding-inline:10px!important}body.sb-premi .cats{grid-template-columns:repeat(2,minmax(0,1fr))!important}}
+
+/* Roulette più leggera: una medusa discreta, bolle dietro */
+body.sb-roulette .sb-waiting-decor .sb-wait-jelly-b{display:none!important;}
+body.sb-roulette .sb-waiting-decor .sb-wait-jelly-a{opacity:.42!important;width:46px!important;}
+body.sb-roulette .sb-bolle{opacity:.45!important;}
+
+/* Rana generica duplicata/tagliata: resta solo Viky Rana decorativa */
+body.sb-slot .frog-mascot,body.sb-roulette .frog-mascot,
+body.sb-body[data-sb-page-name="indovina-chi.html"] .frog-mascot{display:none!important;}
+
+/* Viky Rana 3D intermezzi/caricamento/attese */
+.sb-viky-rana-3d-wrap{perspective:700px;transform-style:preserve-3d;display:grid;place-items:center;}
+.sb-viky-rana-3d{
+  width:132px;height:132px;object-fit:cover;object-position:center 30%;border-radius:50%;
+  border:5px solid #fff3cf;box-shadow:0 18px 34px rgba(4,38,58,.45),inset 0 0 0 4px rgba(160,106,50,.35);
+  transform-style:preserve-3d;will-change:transform;animation:sbVikyRana3D 2.4s ease-in-out infinite;}
+.sb-loading-frog.sb-viky-rana-3d{width:150px;height:150px;}
+.sb-waiting-decor .sb-wait-frog.sb-viky-rana-3d{width:92px;height:92px;left:18px;bottom:18px;opacity:.96;animation:sbVikyRana3D 2.8s ease-in-out infinite;}
+.sb-transition .sb-transition-viky{position:absolute;left:50%;bottom:calc(8vh + 74px);transform:translateX(-50%);perspective:700px;z-index:2;}
+.sb-transition .sb-transition-viky img{width:150px;height:150px;}
+@keyframes sbVikyRana3D{
+  0%,100%{transform:translateY(0) rotateY(-16deg) rotateX(5deg) scale(1)}
+  28%{transform:translateY(-18px) rotateY(16deg) rotateX(-4deg) scale(1.04)}
+  52%{transform:translateY(0) rotateY(0deg) rotateX(0deg) scale(.98,1.02)}
+  74%{transform:translateY(-10px) rotateY(-10deg) rotateX(3deg) scale(1.02)}}
+@media(max-width:680px){
+  .sb-loading-frog.sb-viky-rana-3d{width:118px;height:118px;}
+  .sb-waiting-decor .sb-wait-frog.sb-viky-rana-3d{width:68px;height:68px;left:10px;bottom:12px;}
+  .sb-transition .sb-transition-viky img{width:112px;height:112px;}
+}
+@media(prefers-reduced-motion:reduce){.sb-viky-rana-3d{animation:none!important;transform:none!important;}}
+
+/* SLOT completamente tema SpongeBob/Krusty Krab: niente nero dominante */
+body.sb-slot{
+  background:
+    linear-gradient(180deg,rgba(56,182,221,.22),rgba(7,59,90,.58) 68%,rgba(247,227,174,.92) 100%),
+    url('../img/sfondi/krusty-krab.webp') center/cover no-repeat fixed!important;
+  color:#073b5a!important;padding-bottom:28px!important;}
+body.sb-slot::before{background:radial-gradient(ellipse at 50% 0,rgba(255,217,59,.34),transparent 58%)!important;}
+body.sb-slot::after{display:none!important;}
+body.sb-slot .main{padding:18px 14px 24px!important;justify-content:flex-start!important;}
+body.sb-slot .machine{
+  max-width:640px!important;background:repeating-linear-gradient(0deg,transparent 0 30px,rgba(70,42,12,.24) 30px 33px),linear-gradient(180deg,#c98a45,#96601f 58%,#7d4f16)!important;
+  border:5px solid #6f451a!important;border-radius:26px!important;
+  box-shadow:0 10px 0 rgba(70,42,12,.55),0 26px 54px rgba(4,38,58,.45),inset 0 2px 0 rgba(255,230,180,.65)!important;}
+body.sb-slot .marquee{background:linear-gradient(180deg,#ffe98a,#ffd93b)!important;border-bottom:5px solid #6f451a!important;padding:12px 18px 10px!important;}
+body.sb-slot .marquee-title{font-family:'Luckiest Guy','Fredoka',sans-serif!important;font-style:normal!important;color:#b3231b!important;letter-spacing:.5px!important;text-shadow:2.5px 2.5px 0 #fff3cf,5px 5px 0 rgba(111,69,26,.45)!important;}
+body.sb-slot .marquee-sub{color:#073b5a!important;font-family:'Fredoka',sans-serif!important;font-weight:800;letter-spacing:2px!important;}
+body.sb-slot .bulb{background:#fff3cf!important;box-shadow:0 0 0 3px #e6392f,0 0 16px rgba(255,217,59,.9)!important;}
+body.sb-slot .screen-area{background:linear-gradient(180deg,#38b6dd,#0b6f9e)!important;border:0!important;padding:18px 20px 12px!important;}
+body.sb-slot .reel-wrap{background:linear-gradient(180deg,#fffdf4,#fff3cf)!important;border:4px solid #6f451a!important;border-radius:18px!important;height:150px!important;box-shadow:inset 0 10px 18px rgba(11,90,131,.18),inset 0 -10px 18px rgba(11,90,131,.18),0 6px 0 rgba(70,42,12,.4)!important;}
+body.sb-slot .reel-wrap::before{background:linear-gradient(180deg,rgba(255,243,207,.96),transparent)!important;height:24%!important;}
+body.sb-slot .reel-wrap::after{background:linear-gradient(0deg,rgba(255,243,207,.96),transparent)!important;height:24%!important;}
+body.sb-slot .reel-label{color:#fff3cf!important;font-family:'Fredoka',sans-serif!important;font-weight:800;letter-spacing:1.5px!important;text-shadow:0 2px 4px rgba(7,59,90,.65);}
+body.sb-slot .payline{top:93px!important;background:linear-gradient(90deg,transparent,#e6392f 18%,#ff7fb5 50%,#e6392f 82%,transparent)!important;box-shadow:0 0 12px rgba(230,57,47,.75)!important;}
+body.sb-slot .result-panel{min-height:46px!important;margin-top:8px!important;background:rgba(255,253,244,.94);border:3px solid #a06a32;border-radius:16px;padding:6px 14px;}
+body.sb-slot .result-text{color:#073b5a!important;font-family:'Fredoka',sans-serif!important;font-style:normal!important;font-weight:800;}
+body.sb-slot .credit-panel{background:linear-gradient(180deg,#fff3cf,#f7e3ae)!important;border-top:4px solid #6f451a!important;padding:10px 18px!important;}
+body.sb-slot .credit-box{background:#fffdf4!important;border:3px solid #a06a32!important;border-radius:14px!important;min-width:104px;}
+body.sb-slot .credit-label{color:#7d4f16!important;font-family:'Fredoka',sans-serif!important;font-weight:800;letter-spacing:1.2px!important;}
+body.sb-slot .credit-val{color:#b3231b!important;font-family:'Luckiest Guy','Fredoka',sans-serif!important;font-size:24px!important;}
+body.sb-slot .btn-area{background:linear-gradient(180deg,#96601f,#7d4f16)!important;padding:14px 18px 20px!important;gap:10px!important;}
+body.sb-slot .bet-label{color:#fff3cf!important;font-family:'Fredoka',sans-serif!important;font-weight:800;}
+body.sb-slot .bet-btn{background:#fffdf4!important;color:#073b5a!important;border:3px solid #6f451a!important;border-radius:999px!important;font-family:'Fredoka',sans-serif!important;font-weight:800;padding:8px 16px!important;}
+body.sb-slot .bet-btn.active{background:#ffd93b!important;color:#7c1710!important;}
+body.sb-slot .spin-btn{background:linear-gradient(180deg,#ff6b5e,#e6392f 58%,#b3231b)!important;border:4px solid #fff3cf!important;border-radius:999px!important;font-family:'Luckiest Guy','Fredoka',sans-serif!important;letter-spacing:2px!important;box-shadow:0 7px 0 #7c1710,0 14px 28px rgba(4,38,58,.4)!important;}
+body.sb-slot .sb-bolle{z-index:0!important;opacity:.55!important;}
+@media(max-width:680px){
+  body.sb-slot{background-attachment:scroll!important;}
+  body.sb-slot .main{padding:12px 8px 20px!important;}
+  body.sb-slot .machine{border-radius:20px!important;}
+  body.sb-slot .screen-area{padding:14px 10px 10px!important;}
+  body.sb-slot .reel-wrap{height:150px!important;}
+  body.sb-slot .payline{top:89px!important;}
+  body.sb-slot .credit-panel{gap:7px!important;padding:9px!important;}
+  body.sb-slot .credit-box{min-width:0;flex:1;padding:6px 4px!important;}
+  body.sb-slot .btn-area{padding:12px 12px 18px!important;}
+}
+@media(max-height:760px) and (min-width:681px){
+  body.sb-slot .main{padding-top:10px!important;}
+  body.sb-slot .reel-wrap{height:132px!important;}
+  body.sb-slot .payline{top:84px!important;}
+  body.sb-slot .result-panel{min-height:40px!important;}
+}

@@ -258,7 +258,7 @@
     d.className = 'sb-waiting-decor'; d.setAttribute('aria-hidden','true');
     d.innerHTML = '<img class="sb-wait-jelly-a" alt="" src="'+base+'img/decorazioni/medusa.svg">' +
       '<img class="sb-wait-jelly-b" alt="" src="'+base+'img/decorazioni/medusa.svg">' +
-      '<img class="sb-wait-frog" alt="" src="'+base+'img/decorazioni/rana.svg">';
+      '<img class="sb-wait-frog sb-viky-rana-3d" alt="Viky Rana" src="'+base+'img/viky-rana.webp">';
     document.body.appendChild(d);
   }
   function montaCaricamento(){
@@ -269,7 +269,7 @@
     var bolle = '';
     for(var i=0;i<18;i++){ var dim=10+Math.random()*34; bolle += '<span style="left:'+(Math.random()*98)+'vw;width:'+dim+'px;height:'+dim+'px;animation-duration:'+(2.6+Math.random()*2.6)+'s;animation-delay:-'+(Math.random()*3)+'s"></span>'; }
     o.innerHTML = '<div class="sb-loading-bubbles" aria-hidden="true">'+bolle+'</div><div class="sb-loading-box">' +
-      '<img class="sb-loading-frog" alt="" src="'+base+'img/decorazioni/rana.svg">' +
+      '<span class="sb-viky-rana-3d-wrap"><img class="sb-loading-frog sb-viky-rana-3d" alt="Viky Rana" src="'+base+'img/viky-rana.webp"></span>' +
       '<div class="sb-loading-title">Un attimo a Bikini Bottom</div>' +
       '<div class="sb-loading-sub">Stiamo gonfiando le bolle e svegliando Gary…</div></div>';
     document.body.appendChild(o);
