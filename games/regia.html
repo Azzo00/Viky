@@ -449,6 +449,9 @@ const pageName = p => String(p || '').split('?')[0].split('/').pop();
 db.ref('regia/schermo').on('value', s => { rcPage = pageName(s.val() && s.val().page); renderRc(); });
 db.ref('regia/comandi').on('value', s => { rcData = s.val(); renderRc(); });
 function sendRc(id, value){
+  const it = rcData && (rcData.items || []).find(i => i.id === id);
+  if(it && it.kind === 'button' && /ricominc|azzera|reset|nuova partita|cancella/i.test(it.label || '')
+     && !confirm(`"${it.label}": sei sicuro? Si riparte da zero.`)) return;
   db.ref('regia/comando').set({ page: rcPage, id, value: value === undefined ? null : value, n: Math.random() });
   Sfx.play('tick');
 }

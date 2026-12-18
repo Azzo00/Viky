@@ -15,9 +15,14 @@
   const KEEP = '.ans-btn';            // pulsanti che sono anche contenuto (le risposte di Avanti): restano visibili
 
   document.documentElement.classList.add('rc-on');
+  /* Sul proiettore nessuno può rispondere a una finestra di conferma: i comandi arrivano già
+     confermati dalla Regia (che chiede conferma da sé per Ricomincia/Azzera). */
+  window.confirm = () => true;
+  window.alert = msg => console.log('[avviso]', msg);
   const st = document.createElement('style');
   st.textContent = `html.rc-on body :is(${SEL}):not(${KEEP}):not(header *){position:absolute!important;left:-10000px!important;top:auto!important;}
-html.rc-on body :is(${KEEP}){pointer-events:none;}`;
+html.rc-on body :is(${KEEP}){pointer-events:none;}
+html.rc-on body :is(.field-label,.setup-label){display:none!important;}`;   /* le etichette dei campi: i campi sono nella Regia */
   document.head.appendChild(st);
 
   let seq = 0;
@@ -72,7 +77,7 @@ html.rc-on body :is(${KEEP}){pointer-events:none;}`;
   const schedule = () => { clearTimeout(queued); queued = setTimeout(publish, 150); };
   new MutationObserver(schedule).observe(document.body, { subtree: true, childList: true, characterData: true, attributes: true, attributeFilter: ['class', 'style', 'disabled', 'hidden'] });
   document.addEventListener('input', schedule, true);
-  setInterval(publish, 4000);           // rete di sicurezza: anche dopo una riconnessione
+  setInterval(() => { last = ''; publish(); }, 4000);   // rete di sicurezza: ripubblica anche se un'altra copia ha scritto sopra
   schedule();
 
   let first = true;
