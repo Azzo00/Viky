@@ -319,6 +319,9 @@
     osservaHost();
     montaMeduse();
     montaVikyRanaHome();
+    /* La ranocchia della home la crea common.js al DOMContentLoaded, dopo il tema: riprova lì e al load */
+    document.addEventListener('DOMContentLoaded', montaVikyRanaHome);
+    window.addEventListener('load', montaVikyRanaHome);
     document.querySelectorAll('[data-sb-festeggia]').forEach(function (el) {
       el.addEventListener('click', function () { festeggia(); });
     });
