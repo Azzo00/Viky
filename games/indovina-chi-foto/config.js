@@ -16,7 +16,7 @@ window.INDOVINA_CHI_CONFIG = {
       id: 'persona-01',
       soprannome: 'Scimmia',
       foto: 'indovina-chi-foto/persona-01.webp',
-      dettagli: 'ricci scuri, barbetta, collanina colorata, maglione nero sulle spalle'
+      dettagli: 'cuffia bianca, ricci, barbetta, smorfia con labbra a bacio, giacca nera e borsello'
     },
     ...Array.from({ length: 23 }, (_, i) => ({
       id: 'persona-' + String(i + 2).padStart(2, '0'),
