@@ -78,7 +78,10 @@
   </div>
 
 </main>
-<script src="shared/common.js?v=2612c"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
+<script src="shared/firebase.js?v=2612c"></script>
+<script src="shared/common.js?v=2612d"></script>
 <script>
 const obs=new IntersectionObserver(entries=>{
   entries.forEach(e=>{
@@ -90,6 +93,7 @@ const obs=new IntersectionObserver(entries=>{
 },{threshold:.25});
 document.querySelectorAll('.chart-card').forEach(c=>obs.observe(c));
 </script>
+<script>let __chartI=-1;Remote.host('grafici','Grafici Assurdi',{next:['📊 Grafico successivo',()=>{const c=document.querySelectorAll('.chart-card');__chartI=Math.min(c.length-1,__chartI+1);c[__chartI].scrollIntoView({behavior:'smooth',block:'center'});}],top:['⬆ Torna su',()=>{__chartI=-1;window.scrollTo({top:0,behavior:'smooth'});}]});</script>
 <script src="../tema-spongebob/js/tema-spongebob.js?v=5" defer></script>
 </body>
 </html>

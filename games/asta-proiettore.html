@@ -48,7 +48,7 @@ body{background:radial-gradient(ellipse at center,#1f150d 0%,var(--dark) 70%);co
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
 <script src="shared/firebase.js?v=2612c"></script>
 <script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.min.js"></script>
-<script src="shared/common.js?v=2612c"></script>
+<script src="shared/common.js?v=2612d"></script>
 <script>
 /* Schermo da proiettore: legge soltanto da Firebase, non scrive nulla. */
 const ROOT = 'asta';
@@ -97,7 +97,7 @@ function render(){
       <div class="eyebrow">✦ Laurea di Rana ✦</div>
       <div class="big-title">🏦 Asta Alcolica</div>
       <div class="qr-grid"><div class="qr-card"><div class="qr" id="qrJoin"></div><div class="qr-lbl">Inquadra e punta</div></div></div>
-      <div class="join-hint">${Object.keys(players).length} giocatori pronti</div>
+      <div class="join-hint">${Object.keys(players).length} giocatori pronti</div><div class="join-hint">Per far partire l'asta apri il conduttore e premi Inizia</div><p style="margin-top:2vh"><a href="asta.html" style="display:inline-block;padding:14px 28px;border-radius:999px;background:#ffd23f;color:#073b5a;font-weight:800;text-decoration:none">▶ Apri conduttore e avvia</a></p>
       <div class="chips" style="margin-top:2vh">${names}</div>`;
     QR.render(document.getElementById('qrJoin'), QR.url('gioca.html'));
     return;
@@ -139,6 +139,7 @@ function render(){
 }
 render();
 </script>
+<script>Hub.setGame('asta');</script>
 <script src="../tema-spongebob/js/tema-spongebob.js?v=5" defer></script>
 </body>
 </html>

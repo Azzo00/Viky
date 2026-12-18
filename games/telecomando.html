@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<link rel="icon" type="image/svg+xml" href="../tema-spongebob/img/decorazioni/rana.svg">
+<meta name="theme-color" content="#073b5a">
+<title>📱 Telecomando — Laurea di Rana</title>
+<link rel="stylesheet" href="shared/style.css?v=2612c">
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+body{min-height:100dvh;background:#073b5a;color:#fff8e6;font-family:Nunito,system-ui,sans-serif;padding:22px 18px 40px;text-align:center}
+h1{font-size:34px;line-height:1.1;margin:18px 0 8px}
+.sub{opacity:.85;line-height:1.5;margin-bottom:22px}
+.status{max-width:420px;margin:0 auto 18px;padding:14px;border-radius:16px;background:rgba(255,248,230,.12);border:1.5px solid rgba(255,210,63,.5);line-height:1.45}
+.actions{display:grid;gap:12px;max-width:420px;margin:0 auto}
+.actions button{font:inherit;font-weight:800;font-size:20px;padding:20px 14px;border:0;border-radius:18px;background:#ffd23f;color:#073b5a;cursor:pointer;box-shadow:0 8px 0 rgba(0,0,0,.25)}
+.actions button:active{transform:translateY(4px);box-shadow:0 4px 0 rgba(0,0,0,.25)}
+.actions button:disabled{opacity:.45}
+.back{display:inline-block;margin-top:24px;color:#ffd23f}
+</style>
+<link rel="stylesheet" href="../tema-spongebob/css/tema-spongebob.css?v=1">
+<link rel="stylesheet" href="../tema-spongebob/css/override-esistente.css?v=2">
+<link rel="stylesheet" href="../tema-spongebob/css/override-sito.css?v=17">
+</head>
+<body class="sb-body phone" data-no-frog>
+<div style="font-size:56px">🐸</div>
+<h1 id="title">Telecomando</h1>
+<p class="sub">Comandi dal telefono per il gioco sul proiettore.</p>
+<div class="status" id="status">Cerco il gioco sul proiettore…</div>
+<div class="actions" id="actions"></div>
+<a class="back" href="gioca.html">← Torna al menu giochi</a>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
+<script src="shared/firebase.js?v=2612c"></script>
+<script src="shared/common.js?v=2612d"></script>
+<script>
+const game = new URLSearchParams(location.search).get('g') || '';
+const LABELS = {slot:'Slot Machine',roulette:'Roulette degli Shot',dado:'Dado delle Conseguenze',avanti:'Avanti Magistrale',grafici:'Grafici Assurdi',paese:'Marketing Internazionale',sfida:'Pesca la Sfida'};
+document.getElementById('title').textContent = LABELS[game] || 'Telecomando';
+let state = null;
+function render(){
+  const box = document.getElementById('actions');
+  const st = document.getElementById('status');
+  if(!game || !LABELS[game]){ st.textContent = 'Gioco non riconosciuto. Torna al menu e scegli un gioco.'; box.innerHTML=''; return; }
+  if(!db){ st.textContent = 'Connessione non disponibile: ricarica la pagina.'; return; }
+  const fresh = state && Date.now() - (state.hostAt || 0) < 15000;
+  if(!state){
+    st.innerHTML = 'Il proiettore non ha ancora aperto questo gioco.<br>Apri il gioco sullo schermo grande: qui compariranno i comandi.';
+    box.innerHTML = '';
+    return;
+  }
+  st.innerHTML = fresh
+    ? '✅ Proiettore collegato. Tocca un comando per giocare.'
+    : '⚠️ Il proiettore sembra scollegato da un po\'.<br>Riapri il gioco sullo schermo grande, poi riprova.';
+  box.innerHTML = (state.actions || []).map(a =>
+    `<button ${fresh ? '' : 'disabled'} onclick="sendCmd('${a.id}')">${esc(a.label)}</button>`).join('');
+}
+function sendCmd(id){
+  if(!db || !game) return;
+  db.ref(`remote/${game}/cmd`).set({ do: id, t: Date.now(), by: Player.name() || '' });
+  Phone.buzz(40); Sfx.play('pop');
+  document.getElementById('status').textContent = 'Comando mandato al proiettore ✓';
+}
+if(db && game) db.ref(`remote/${game}/state`).on('value', s => { state = s.val(); render(); });
+setInterval(render, 5000);
+render();
+</script>
+<script src="../tema-spongebob/js/tema-spongebob.js?v=5" defer></script>
+</body>
+</html>

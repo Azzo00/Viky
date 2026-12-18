@@ -147,7 +147,7 @@ canvas{display:block;border-radius:50%;}
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
 <script src="shared/firebase.js?v=2612c"></script>
-<script src="shared/common.js?v=2612c"></script>
+<script src="shared/common.js?v=2612d"></script>
 <script>
 /* ══════════════════════════════
    CONFIG & STATE
@@ -583,6 +583,7 @@ if(document.fonts&&document.fonts.load){
   document.fonts.load("700 10px Fredoka").then(()=>{if(!spinning)drawFrame(-1);}).catch(()=>{});
 }
 </script>
+<script>Remote.host('roulette','Roulette degli Shot',{start:['▶ Inizia la partita',()=>startGame()],spin:['🎲 GIRA',()=>spin()],next:['Prossimo giocatore →',()=>nextPlayer()],reset:['↺ Nuova partita',()=>resetGame()]});</script>
 <script src="../tema-spongebob/js/tema-spongebob.js?v=5" defer></script>
 </body>
 </html>

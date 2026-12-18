@@ -156,7 +156,7 @@ body::before{content:'';position:fixed;inset:0;z-index:0;pointer-events:none;bac
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
 <script src="shared/firebase.js?v=2612c"></script>
-<script src="shared/common.js?v=2612c"></script>
+<script src="shared/common.js?v=2612d"></script>
 <script>
 /* ══════════════════════════════════════════════════════════════
    CATEGORIE E CARTE — modificabili.
@@ -336,6 +336,7 @@ document.addEventListener('keydown', e => {
   else if(e.key === 'n' || e.key === 'N'){ nextTurn(); }
 });
 </script>
+<script>Remote.host('sfida','Pesca la Sfida',{turns:['▶ Gioca a turni',()=>startGame(true)],free:['Senza nomi',()=>startGame(false)],draw:['🃏 Pesca',()=>draw()],drink:['🥂 Ha bevuto',()=>drank()],next:['Prossimo →',()=>nextTurn()]});</script>
 <script src="../tema-spongebob/js/tema-spongebob.js?v=5" defer></script>
 </body>
 </html>

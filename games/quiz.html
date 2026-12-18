@@ -236,7 +236,7 @@ body::before{content:'';position:fixed;inset:0;z-index:0;pointer-events:none;bac
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.min.js"></script>
 <script src="shared/firebase.js?v=2612c"></script>
-<script src="shared/common.js?v=2612c"></script>
+<script src="shared/common.js?v=2612d"></script>
 <script>
 /* ══════════════════════════════════════════════════════════════
    DOMANDE — modificabili. answer = indice dell'opzione giusta (0 = A).
@@ -614,6 +614,7 @@ if(db){
   }).catch(() => {});
 }
 </script>
+<script>Hub.setGame('quiz');</script>
 <script src="../tema-spongebob/js/tema-spongebob.js?v=5" defer></script>
 </body>
 </html>

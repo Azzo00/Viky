@@ -62,7 +62,7 @@ body{background:var(--dark);color:var(--cream);font-family:'Courier Prime',monos
   <div class="hidden" id="waitScreen">
     <div class="big">💬</div>
     <div class="title">Pronti?</div>
-    <div class="sub" id="waitSub">Aspetta la prima citazione sul proiettore</div>
+    <div class="sub" id="waitSub">Sei collegato: il conduttore deve premere Inizia sul proiettore, poi vota qui.</div>
   </div>
 
   <div class="hidden" id="playScreen">
@@ -77,7 +77,7 @@ body{background:var(--dark);color:var(--cream);font-family:'Courier Prime',monos
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
 <script src="shared/firebase.js?v=2612c"></script>
-<script src="shared/common.js?v=2612c"></script>
+<script src="shared/common.js?v=2612d"></script>
 <script>
 /* Legge chi/state dal proiettore e scrive il proprio voto in chi/votes/{id} = {k, name, q}.
    Si può cambiare voto fino a "Rivela". */
@@ -120,7 +120,7 @@ function vote(k){
 }
 
 function render(){
-  if(!state || state.phase === 'intro' || !state.phase){ show('waitScreen'); document.getElementById('waitSub').textContent = 'Aspetta la prima citazione sul proiettore'; return; }
+  if(!state || state.phase === 'intro' || !state.phase){ show('waitScreen'); document.getElementById('waitSub').textContent = 'Sei collegato: il conduttore deve premere Inizia sul proiettore, poi vota qui.'; return; }
   if(state.phase === 'ended'){
     show('waitScreen');
     document.querySelector('#waitScreen .title').textContent = 'Fine!';

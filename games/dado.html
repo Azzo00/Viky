@@ -163,7 +163,7 @@ body::before{content:'';position:fixed;inset:0;z-index:0;pointer-events:none;bac
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
 <script src="shared/firebase.js?v=2612c"></script>
-<script src="shared/common.js?v=2612c"></script>
+<script src="shared/common.js?v=2612d"></script>
 <script>
 /* ── CONSEGUENZE ── */
 const CONSEQUENCES = [
@@ -337,6 +337,7 @@ function launchConfetti(n){
   }
 }
 </script>
+<script>Remote.host('dado','Dado delle Conseguenze',{start:['▶ Inizia',()=>startGame()],roll:['🎲 LANCIA IL DADO',()=>rollDice()]});</script>
 <script src="../tema-spongebob/js/tema-spongebob.js?v=5" defer></script>
 </body>
 </html>

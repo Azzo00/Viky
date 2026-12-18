@@ -438,6 +438,32 @@ const Hub = {
   },
 };
 
+
+/* ── TELECOMANDO TELEFONO per giochi a schermo singolo ──
+   Il proiettore chiama Remote.host('slot','Slot Machine',{spin:['GIRA',()=>spinAll()]});
+   pubblica remote/slot/state, ascolta remote/slot/cmd e chiama i telefoni via Hub. */
+const Remote = {
+  host(game, label, actions){
+    if(typeof db === 'undefined' || !db) return;
+    Hub.setGame(game);
+    const started = Date.now();
+    const publish = () => db.ref(`remote/${game}/state`).set({
+      label, hostAt: Date.now(), t: Date.now(),
+      actions: Object.entries(actions).map(([id, a]) => ({ id, label: a[0] })),
+    });
+    publish();
+    setInterval(publish, 5000);
+    let last = 0;
+    db.ref(`remote/${game}/cmd`).on('value', snap => {
+      const c = snap.val();
+      if(!c || !c.t || c.t <= started || c.t === last) return;
+      last = c.t;
+      const a = actions[c.do];
+      if(a && typeof a[1] === 'function'){ try{ a[1](); }catch(e){} publish(); }
+    });
+  },
+};
+
 /* Dentro gioca.html la pagina del gioco non mostra "← Torna": si resta nell'hub */
 (() => {
   try{

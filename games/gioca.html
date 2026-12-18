@@ -115,6 +115,15 @@ body{background:var(--dark);color:var(--cream);font-family:'Courier Prime',monos
     <button onclick="openGame('quiz')"><span>🔔</span>Quiz</button>
     <button onclick="openGame('chi')"><span>💬</span>Chi l'ha detto?</button>
     <button onclick="openGame('premi')"><span>🏅</span>Premi</button>
+    <button onclick="openGame('taboo')"><span>🃏</span>Taboo</button>
+    <button onclick="openGame('slot')"><span>🎰</span>Slot</button>
+    <button onclick="openGame('roulette')"><span>🎲</span>Roulette</button>
+    <button onclick="openGame('dado')"><span>🎲</span>Dado</button>
+    <button onclick="openGame('sfida')"><span>🃏</span>Sfida</button>
+    <button onclick="openGame('avanti')"><span>🎤</span>Avanti</button>
+    <button onclick="openGame('paese')"><span>🌍</span>Marketing</button>
+    <button onclick="openGame('grafici')"><span>📊</span>Grafici</button>
+    <button onclick="openGame('classifica')"><span>🏆</span>Classifica</button>
   </div>
   <div class="list-title">Il tuo nome</div>
   <button class="big-btn alt" onclick="changeName()">✎ Cambia nome</button>
@@ -125,7 +134,7 @@ body{background:var(--dark);color:var(--cream);font-family:'Courier Prime',monos
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
 <script src="shared/firebase.js?v=2612c"></script>
-<script src="shared/common.js?v=2612c"></script>
+<script src="shared/common.js?v=2612d"></script>
 <script>
 /* Ingresso unico dei giocatori: si scansiona un QR, si sceglie il nome una volta,
    poi la pagina segue regia/telefoni e carica da sola il gioco giusto. */
@@ -137,6 +146,15 @@ const GAMES = {
   foto:     'foto.html',
   premi:    'premi-voto.html',
   dedica:   'dedica.html',
+  taboo:    'taboo.html',
+  classifica:'classifica.html',
+  slot:     'telecomando.html?g=slot',
+  roulette: 'telecomando.html?g=roulette',
+  dado:     'telecomando.html?g=dado',
+  avanti:   'telecomando.html?g=avanti',
+  grafici:  'telecomando.html?g=grafici',
+  paese:    'telecomando.html?g=paese',
+  sfida:    'telecomando.html?g=sfida',
 };
 const myId = Player.id();
 let regiaGame = 'lobby';     // cosa chiede la regia

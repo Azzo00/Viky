@@ -54,7 +54,10 @@
     <button class="next-btn show" id="nextBtn" onclick="next()">Inizia ▶</button>
   </div>
 </main>
-<script src="shared/common.js?v=2612c"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
+<script src="shared/firebase.js?v=2612c"></script>
+<script src="shared/common.js?v=2612d"></script>
 <script>
 const Q=[
   {flag:'🧀',product:'Formaggio di Rana ai Piedi Freddi',question:'In quale paese venderebbe meglio questo formaggio artigianale?',opts:['Finlandia','Francia','Brasile','Giappone'],ok:1,fb:'Ovviamente in Francia. Qualsiasi cosa sia formaggio, i francesi la comprano.'},
@@ -111,6 +114,7 @@ function end(){
   nb.onclick=()=>{idx=0;sc=0;document.getElementById('score').textContent=0;nb.onclick=next;next();};
 }
 </script>
+<script>Remote.host('paese','Marketing Internazionale',{next:['▶ Inizia / Prossima',()=>next()],a:['Risposta 1',()=>document.querySelectorAll('.opt')[0]?.click()],b:['Risposta 2',()=>document.querySelectorAll('.opt')[1]?.click()],c:['Risposta 3',()=>document.querySelectorAll('.opt')[2]?.click()],d:['Risposta 4',()=>document.querySelectorAll('.opt')[3]?.click()]});</script>
 <script src="../tema-spongebob/js/tema-spongebob.js?v=5" defer></script>
 </body>
 </html>

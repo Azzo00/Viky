@@ -61,7 +61,7 @@ body{background:radial-gradient(ellipse at 50% 0%,#3d2b1f 0%,var(--dark) 70%);co
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
 <script src="shared/firebase.js?v=2612c"></script>
 <script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.min.js"></script>
-<script src="shared/common.js?v=2612c"></script>
+<script src="shared/common.js?v=2612d"></script>
 <script>
 /* Premi votati dagli invitati. Si usa col mouse sul PC del proiettore (o da qui con Spazio).
    Firebase: premi/state = {phase:'idle'|'voting'|'reveal'|'done', cats:[{icon,title}], cur}
@@ -204,6 +204,7 @@ document.addEventListener('keydown', e => {
 });
 render();
 </script>
+<script>Hub.setGame('premi');</script>
 <script src="../tema-spongebob/js/tema-spongebob.js?v=5" defer></script>
 </body>
 </html>

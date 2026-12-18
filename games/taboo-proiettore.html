@@ -229,7 +229,7 @@ body::before {
 <div class="waiting" id="waitingScreen">
   <div class="waiting-frog">🐸</div>
   <div class="waiting-title">Taboo — Edizione Rana</div>
-  <div class="waiting-sub">In attesa che il conduttore inizi…</div>
+  <div class="waiting-sub">Chi descrive entra da Gioca → Taboo e preme Inizia, oppure apri il conduttore qui</div><p style="margin-top:24px"><a href="taboo.html" style="display:inline-block;padding:14px 28px;border-radius:999px;background:#ffd23f;color:#073b5a;font-weight:800;text-decoration:none">▶ Apri conduttore e avvia</a></p>
 </div>
 
 <!-- GAME -->
@@ -298,7 +298,7 @@ body::before {
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
 <script src="shared/firebase.js?v=2612c"></script>
-<script src="shared/common.js?v=2612c"></script>
+<script src="shared/common.js?v=2612d"></script>
 <script>
 let cardCount = 0;
 
@@ -404,6 +404,7 @@ window.hideMedia = function() {
   document.getElementById('mediaVideo').pause();
 };
 </script>
+<script>Hub.setGame('taboo');</script>
 <script src="../tema-spongebob/js/tema-spongebob.js?v=5" defer></script>
 </body>
 </html>
