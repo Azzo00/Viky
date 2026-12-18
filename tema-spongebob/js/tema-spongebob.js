@@ -186,7 +186,10 @@
       if (v.dataset.sbAttivo) return; v.dataset.sbAttivo = '1';
       var wrap = v.closest('.sb-viky-video-wrap');
       function fallback(){ v.remove(); if (wrap) wrap.classList.remove('sb-viky-video--play'); }
-      if (riduciMovimento || !v.canPlayType || !v.canPlayType('video/webm; codecs="vp9"')) { fallback(); return; }
+      /* Safari (iPhone/iPad, anche Chrome su iOS, e Safari su Mac) riproduce il WebM ma senza trasparenza: riquadro nero. Lì resta l'immagine. */
+      var ua = navigator.userAgent || '';
+      var senzaAlfa = /iP(hone|ad|od)/.test(ua) || (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1) || (/Safari\//.test(ua) && !/(Chrome|Chromium|CriOS|Edg|OPR|Firefox|FxiOS|Android)/.test(ua));
+      if (riduciMovimento || senzaAlfa || !v.canPlayType || !v.canPlayType('video/webm; codecs="vp9"')) { fallback(); return; }
       v.muted = true; v.defaultMuted = true;
       v.addEventListener('playing', function(){ if (wrap) wrap.classList.add('sb-viky-video--play'); });
       v.addEventListener('error', fallback);
