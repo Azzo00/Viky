@@ -2922,3 +2922,10 @@ body.sb-slot.slot-render-ready .slot-render-bg{
   body.sb-slot .game-header .hnum{font-size:8.5px!important;letter-spacing:.7px!important;}
   body.sb-slot .sb-host{right:46px!important;width:46px!important;height:46px!important;}
 }
+
+/* SLOT 3D FIX DUPLICATI: overlay coprono interamente render */
+body.sb-slot.slot-render-ready .reels-row{left:15.2%!important;top:22.55%!important;width:64.8%!important;height:24.15%!important;gap:3.1%!important;}
+body.sb-slot.slot-render-ready .reel-wrap{border-radius:9%!important;outline:3px solid rgba(84,45,12,.88);outline-offset:-3px;}
+body.sb-slot.slot-render-ready .bet-row{left:24.2%!important;width:47.2%!important;}
+body.sb-slot.slot-render-ready .bet-label{background:linear-gradient(180deg,#8a551d,#6f4214)!important;box-shadow:inset 0 2px 0 rgba(255,243,207,.35),0 4px 0 rgba(70,42,12,.65);}
+body.sb-slot.slot-render-ready .spin-btn{left:26.7%!important;top:82.65%!important;width:41.7%!important;height:11.55%!important;background:linear-gradient(180deg,#ff7a6e,#e6392f 48%,#b3231b)!important;color:#fff!important;text-shadow:0 3px 0 rgba(124,23,16,.72);}
