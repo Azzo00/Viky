@@ -80,7 +80,7 @@ canvas{display:block;border-radius:50%;}
 </style>
 <link rel="stylesheet" href="../tema-spongebob/css/tema-spongebob.css?v=1">
 <link rel="stylesheet" href="../tema-spongebob/css/override-esistente.css?v=1">
-<link rel="stylesheet" href="../tema-spongebob/css/override-sito.css?v=4">
+<link rel="stylesheet" href="../tema-spongebob/css/override-sito.css?v=5">
 </head>
 <body class="sb-body">
 
@@ -326,7 +326,7 @@ function drawWheel(ctx, landedSlot){
     // number
     ctx.save();
     ctx.translate(px,py);
-    ctx.font=`bold 10px 'Courier Prime',monospace`;
+    ctx.font=`bold 10px 'Fredoka','Nunito',sans-serif`;
     ctx.textAlign='center';
     ctx.textBaseline='middle';
     ctx.fillStyle=isLanded
@@ -578,6 +578,10 @@ function showToast(msg){
   }
   requestAnimationFrame(idleRotate);
 })();
+/* ridisegna con Fredoka appena il font del tema è pronto */
+if(document.fonts&&document.fonts.load){
+  document.fonts.load("700 10px Fredoka").then(()=>{if(!spinning)drawFrame(-1);}).catch(()=>{});
+}
 </script>
 <script src="../tema-spongebob/js/tema-spongebob.js?v=1" defer></script>
 </body>

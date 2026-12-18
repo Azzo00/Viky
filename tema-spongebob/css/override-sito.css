@@ -526,3 +526,14 @@ body.sb-body:has(.sb-home-hero)::after{display:none!important;}
 .sb-body.big #board .name{font-size:40px!important;}
 .sb-body.big #board .pos{font-size:40px!important;}
 .sb-body.big #board .val{font-size:34px!important;}
+
+/* ---------- Revisione Claude (telefono): Gioca rientrata, bolle Slot dietro ---------- */
+/* Gioca: SpongeBob e Patrick ai lati di Viky restano dentro il pannello */
+.sb-gioca-hero{width:100%;max-width:100%;box-sizing:border-box;padding:0 2px;gap:6px;}
+.sb-gioca-hero img{max-width:100%;box-sizing:border-box;}
+.sb-gioca-hero .sb-gioca-viky{width:min(170px,46%);flex:0 1 auto;}
+.sb-gioca-hero .sb-gioca-lato{width:min(80px,22%);flex:0 1 auto;}
+/* Slot: le bolle di sfondo passano dietro la macchina, mai sopra */
+body.sb-body:has(.machine) .sb-bolle{z-index:0!important;pointer-events:none!important;}
+body.sb-body:has(.machine) .main{position:relative;z-index:2;}
+body.sb-body:has(.machine) .machine{position:relative;z-index:2;}

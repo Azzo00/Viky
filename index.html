@@ -268,7 +268,7 @@ input[type="file"]{display:none;}
 </style>
 <link rel="stylesheet" href="tema-spongebob/css/tema-spongebob.css?v=1">
 <link rel="stylesheet" href="tema-spongebob/css/override-esistente.css?v=1">
-<link rel="stylesheet" href="tema-spongebob/css/override-sito.css?v=4">
+<link rel="stylesheet" href="tema-spongebob/css/override-sito.css?v=5">
 </head>
 <body class="sb-body">
 
@@ -617,13 +617,34 @@ let cur=0;
 function fitCarousel(){
   const vp=document.querySelector('.carousel-viewport');
   const slide=document.querySelectorAll('.carousel-slide')[cur];
-  if(vp&&slide) vp.style.height=slide.offsetHeight+'px';
+  if(!vp||!slide) return;
+  const h=slide.offsetHeight;
+  /* anti-loop: aggiorna solo se cambia davvero (>1px) */
+  if(Math.abs(vp.clientHeight-h)>1) vp.style.height=h+'px';
+}
+/* Messaggi e foto arrivano da Firebase dopo l'apertura della scheda:
+   osserva la slide attiva e riadatta il riquadro a ogni cambio di
+   altezza del contenuto (nuovi messaggi, foto caricate tardi). */
+let carouselRO=null,carouselObserved=null,carouselFitQueued=false;
+function observeCarouselSlide(){
+  if(!('ResizeObserver' in window)) return;
+  const slide=document.querySelectorAll('.carousel-slide')[cur];
+  if(!slide||slide===carouselObserved) return;
+  if(carouselRO) carouselRO.disconnect();
+  carouselObserved=slide;
+  carouselRO=new ResizeObserver(()=>{
+    if(carouselFitQueued) return;
+    carouselFitQueued=true;
+    requestAnimationFrame(()=>{carouselFitQueued=false;fitCarousel();});
+  });
+  carouselRO.observe(slide);
 }
 function updateCarousel(){
   document.getElementById('carouselTrack').style.transform=`translateX(-${cur*100}%)`;
   document.querySelectorAll('.carousel-slide').forEach((sl,i)=>sl.classList.toggle('current',i===cur));
   document.querySelectorAll('.dot').forEach((d,i)=>d.classList.toggle('active',i===cur));
   document.getElementById('slideLabel').textContent=LABELS[cur];
+  observeCarouselSlide();
   requestAnimationFrame(fitCarousel);
   setTimeout(fitCarousel,650);
 }
