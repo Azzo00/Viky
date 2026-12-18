@@ -2201,3 +2201,39 @@ body.sb-slot .sb-bolle{z-index:0!important;opacity:.55!important;}
   body.sb-slot .payline{top:84px!important;}
   body.sb-slot .result-panel{min-height:40px!important;}
 }
+
+
+/* Home: Viky Rana fissa basso sinistra al posto della rana generica */
+.sb-body:has(.sb-home-hero) .sb-waiting-decor .sb-wait-frog{display:none!important;}
+.sb-body:has(.sb-home-hero) .frog-mascot.sb-home-viky-rana{
+  left:14px!important;bottom:14px!important;z-index:60!important;pointer-events:none!important;
+  width:76px;height:92px;perspective:520px;}
+.sb-home-viky-rana-medaglione{
+  position:relative;display:block;width:72px;height:72px;border-radius:50%;
+  padding:4px;background:linear-gradient(180deg,#d69a52,#96601f);
+  border:3px solid #6f451a;box-shadow:0 8px 20px rgba(4,38,58,.38),inset 0 2px 0 rgba(255,230,180,.7);
+  transform-style:preserve-3d;animation:sbVikyRanaHome 3.4s ease-in-out infinite;}
+.sb-home-viky-rana-medaglione img{
+  width:100%;height:100%;display:block;object-fit:cover;object-position:center 28%;
+  border-radius:50%;border:3px solid #fff3cf;}
+.sb-home-viky-rana-cartello{
+  position:absolute;left:50%;bottom:-15px;transform:translateX(-50%) rotate(-2deg);
+  padding:2px 10px 3px;border:2px solid #6f451a;border-radius:5px;
+  background:repeating-linear-gradient(0deg,transparent 0 7px,rgba(70,42,12,.18) 7px 8px),linear-gradient(180deg,#d69a52,#a96f2c);
+  color:#fff3cf;font-family:'Luckiest Guy','Fredoka',sans-serif;font-size:13px;line-height:1;
+  letter-spacing:.7px;text-shadow:1px 1px 0 #6f451a;box-shadow:0 4px 9px rgba(4,38,58,.3);white-space:nowrap;}
+@keyframes sbVikyRanaHome{
+  0%,100%{transform:translateY(0) rotateY(-8deg) rotateX(2deg)}
+  50%{transform:translateY(-6px) rotateY(8deg) rotateX(-2deg)}}
+.sb-body .sb-menu-viky-rana{width:100%!important;height:100%!important;object-fit:cover!important;object-position:center 28%!important;border-radius:50%!important;}
+.sb-body .magazine .cover-img img.sb-cover-viky-rana{
+  width:min(330px,82%)!important;height:min(330px,92%)!important;object-fit:cover!important;
+  object-position:center 28%!important;border-radius:50%!important;border:7px solid #fff3cf!important;
+  box-shadow:0 18px 38px rgba(4,38,58,.35),0 0 0 5px #a06a32!important;}
+@media(max-width:680px){
+  .sb-body:has(.sb-home-hero) .frog-mascot.sb-home-viky-rana{display:none!important;}
+  .sb-body .magazine .cover-img img.sb-cover-viky-rana{width:min(270px,84%)!important;height:min(270px,92%)!important;}
+}
+@media(prefers-reduced-motion:reduce){
+  .sb-home-viky-rana-medaglione{animation:none!important;transform:none!important;}
+}

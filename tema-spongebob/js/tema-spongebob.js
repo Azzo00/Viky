@@ -190,6 +190,17 @@
     header.appendChild(deco);
     header.appendChild(host);
   }
+  function montaVikyRanaHome() {
+    if (!document.querySelector('.sb-home-hero')) return;
+    var mascotte = document.querySelector('.frog-mascot');
+    if (!mascotte || mascotte.classList.contains('sb-home-viky-rana')) return;
+    mascotte.classList.add('sb-home-viky-rana');
+    mascotte.setAttribute('aria-hidden', 'true');
+    mascotte.removeAttribute('title');
+    mascotte.innerHTML = '<span class="sb-home-viky-rana-medaglione">' +
+      '<img src="' + baseTema() + 'img/viky-rana.webp" alt="">' +
+      '<span class="sb-home-viky-rana-cartello">Rana</span></span>';
+  }
   function montaMeduse() {
     if (!document.querySelector('.sb-home-hero')) return;
     if (document.querySelector('.sb-medusa-deco')) return;
@@ -307,6 +318,7 @@
     montaAttesaViva();
     osservaHost();
     montaMeduse();
+    montaVikyRanaHome();
     document.querySelectorAll('[data-sb-festeggia]').forEach(function (el) {
       el.addEventListener('click', function () { festeggia(); });
     });
