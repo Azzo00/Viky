@@ -302,7 +302,7 @@ canvas.reel-canvas {
 </style>
 <link rel="stylesheet" href="../tema-spongebob/css/tema-spongebob.css?v=1">
 <link rel="stylesheet" href="../tema-spongebob/css/override-esistente.css?v=1">
-<link rel="stylesheet" href="../tema-spongebob/css/override-sito.css?v=5">
+<link rel="stylesheet" href="../tema-spongebob/css/override-sito.css?v=6">
 </head>
 <body class="sb-body">
 
@@ -330,15 +330,15 @@ canvas.reel-canvas {
       <div class="payline"></div>
       <div class="reels-row" id="reelsRow">
         <div style="flex:1;max-width:140px;">
-          <div class="reel-wrap" id="wrap0"><canvas class="reel-canvas" id="reel0"></canvas></div>
+          <div class="reel-wrap" id="wrap0"><div class="reel-fallback" aria-hidden="true"><span>🍷</span><span class="centro">🎓</span><span>🐸</span></div><canvas class="reel-canvas" id="reel0" role="img" aria-label="Rullo 1 della slot machine"></canvas></div>
           <div class="reel-label">Rullo I</div>
         </div>
         <div style="flex:1;max-width:140px;">
-          <div class="reel-wrap" id="wrap1"><canvas class="reel-canvas" id="reel1"></canvas></div>
+          <div class="reel-wrap" id="wrap1"><div class="reel-fallback" aria-hidden="true"><span>📚</span><span class="centro">🐸</span><span>💼</span></div><canvas class="reel-canvas" id="reel1" role="img" aria-label="Rullo 2 della slot machine"></canvas></div>
           <div class="reel-label">Rullo II</div>
         </div>
         <div style="flex:1;max-width:140px;">
-          <div class="reel-wrap" id="wrap2"><canvas class="reel-canvas" id="reel2"></canvas></div>
+          <div class="reel-wrap" id="wrap2"><div class="reel-fallback" aria-hidden="true"><span>💶</span><span class="centro">🎓</span><span>🍺</span></div><canvas class="reel-canvas" id="reel2" role="img" aria-label="Rullo 3 della slot machine"></canvas></div>
           <div class="reel-label">Rullo III</div>
         </div>
       </div>
@@ -481,7 +481,7 @@ class Reel {
         ctx.fillRect(-w/2, -this.symH/2, w, this.symH);
       }
 
-      ctx.font = `${this.symH * 0.56}px serif`;
+      ctx.font = `${this.symH * 0.56}px 'Apple Color Emoji','Segoe UI Emoji','Noto Color Emoji',serif`;
       ctx.textAlign = 'center';
       ctx.textBaseline = 'middle';
       ctx.fillText(sym.e, 0, 0);
@@ -533,8 +533,15 @@ function init(){
     reels.push(new Reel(canvas, wrap));
   }
 
-  // idle animation
-  idleTick();
+  // simboli iniziali statici: disegnati subito, senza dipendere da animazioni
+  reels.forEach(r=>r.draw());
+
+  // idle animation (saltata con prefers-reduced-motion: resta il disegno statico)
+  if(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches){
+    reels.forEach(r=>r.draw());
+  } else {
+    idleTick();
+  }
 }
 
 /* ══════════════════════════════
@@ -765,6 +772,9 @@ function setBet(btn, val){
    RESIZE
 ══════════════════════════════ */
 window.addEventListener('resize', ()=>{
+  reels.forEach(r=>r.resize());
+});
+window.addEventListener('load', ()=>{
   reels.forEach(r=>r.resize());
 });
 

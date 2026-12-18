@@ -303,7 +303,7 @@ body.sb-body::before{opacity:.35!important;}
 .sb-body .carousel-slide:not(.current){opacity:1!important;transform:none!important;}
 .sb-body .carousel-arrow{display:flex!important;width:48px!important;height:48px!important;
   background:#0b5a83!important;color:#fff!important;border:3px solid #fff3cf!important;border-radius:50%!important;
-  font-size:20px!important;z-index:20!important;box-shadow:0 5px 14px rgba(7,59,90,.35);top:46%!important;}
+  font-size:20px!important;z-index:950!important;pointer-events:auto!important;box-shadow:0 5px 14px rgba(7,59,90,.35);top:46%!important;}
 .sb-body .carousel-arrow.left{left:2px!important;}
 .sb-body .carousel-arrow.right{right:2px!important;}
 .sb-body .carousel-arrow:hover{background:#ffd93b!important;color:#073b5a!important;}
@@ -537,3 +537,32 @@ body.sb-body:has(.sb-home-hero)::after{display:none!important;}
 body.sb-body:has(.machine) .sb-bolle{z-index:0!important;pointer-events:none!important;}
 body.sb-body:has(.machine) .main{position:relative;z-index:2;}
 body.sb-body:has(.machine) .machine{position:relative;z-index:2;}
+
+/* ---------- Revisione proiettore 1280x720: freccia carosello sopra il QR fisso ----------
+   Il riquadro "Si gioca!" e' fixed con z-index 900 (index.html): le frecce del
+   carosello stanno a 950, quindi restano visibili e cliccabili anche quando la
+   sezione e' a meta' schermo e il riquadro le passa sotto. A larghezze da
+   proiettore il riquadro e' piu' compatto e col codice a destra, cosi' la
+   freccia destra (che si sovrappone alla parte sinistra del riquadro) non
+   copre il QR, che resta scansionabile. La x di chiusura resta cliccabile. */
+@media (min-width:1000px) and (max-width:1400px){
+  .sb-body .play-qr{right:16px!important;bottom:16px!important;padding:10px 12px!important;
+    gap:10px!important;flex-direction:row-reverse!important;}
+  .sb-body .play-qr .q svg,.sb-body .play-qr .q img{width:104px!important;height:104px!important;}
+  .sb-body .play-qr .t{font-size:11px!important;line-height:1.7!important;}
+  .sb-body .play-qr .t b{font-size:20px!important;}
+}
+
+/* ---------- Slot: simboli statici anche senza animazioni ----------
+   Fallback DOM dietro il canvas: visibile se JS/canvas non disegna (animazioni
+   bloccate, JS disabilitato); quando il canvas disegna, lo copre. */
+body.sb-body .reel-fallback{position:absolute;inset:0;z-index:0;display:flex;flex-direction:column;
+  align-items:center;justify-content:center;gap:2px;line-height:1.15;
+  background:linear-gradient(90deg,#0f0803,#1a0f06,#0f0803);
+  font-family:'Apple Color Emoji','Segoe UI Emoji','Noto Color Emoji',serif;}
+body.sb-body .reel-fallback span{font-size:30px;opacity:.45;}
+body.sb-body .reel-fallback span.centro{font-size:40px;opacity:1;}
+body.sb-body canvas.reel-canvas{z-index:1;}
+@media (prefers-reduced-motion:reduce){
+  body.sb-body .bulb,body.sb-body .reel-wrap.win-glow,body.sb-body .reel-wrap.jackpot-glow{animation:none!important;}
+}
