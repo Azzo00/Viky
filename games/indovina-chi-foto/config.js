@@ -18,9 +18,15 @@ window.INDOVINA_CHI_CONFIG = {
       foto: 'indovina-chi-foto/persona-01.webp',
       dettagli: 'spugna gialla, ricci scuri, barbetta, collanina colorata, maglione nero sulle spalle, segno vittoria'
     },
-    ...Array.from({ length: 23 }, (_, i) => ({
-      id: 'persona-' + String(i + 2).padStart(2, '0'),
-      soprannome: 'Persona ' + (i + 2),
+    {
+      id: 'persona-02',
+      soprannome: 'Rana',
+      foto: 'indovina-chi-foto/persona-02.webp',
+      dettagli: 'rana verde, occhiali neri, capelli castani, maglietta rosa, lamponi, tatuaggio cane'
+    },
+    ...Array.from({ length: 22 }, (_, i) => ({
+      id: 'persona-' + String(i + 3).padStart(2, '0'),
+      soprannome: 'Persona ' + (i + 3),
       foto: '',
       dettagli: 'Avatar segnaposto: foto e dettagli in arrivo'
     }))
