@@ -303,11 +303,11 @@ body.sb-body::before{opacity:.35!important;}
 .sb-body .carousel-slide:not(.current){opacity:1!important;transform:none!important;}
 .sb-body .carousel-arrow{display:flex!important;width:48px!important;height:48px!important;
   background:#0b5a83!important;color:#fff!important;border:3px solid #fff3cf!important;border-radius:50%!important;
-  font-size:20px!important;z-index:40!important;pointer-events:auto!important;box-shadow:0 5px 14px rgba(7,59,90,.35);top:46%!important;}
+  font-size:20px!important;z-index:260!important;pointer-events:auto!important;box-shadow:0 5px 14px rgba(7,59,90,.35);top:46%!important;}
 .sb-body .carousel-arrow.left{left:2px!important;}
 .sb-body .carousel-arrow.right{right:2px!important;}
 .sb-body .carousel-arrow:hover{background:#ffd93b!important;color:#073b5a!important;}
-.sb-body .carousel-dots{gap:12px!important;margin-top:22px!important;position:relative;z-index:40;}
+.sb-body .carousel-dots{gap:12px!important;margin-top:22px!important;position:relative;z-index:260!important;}
 .sb-body .carousel-dots .dot{width:16px!important;height:16px!important;background:#fff!important;
   border:2.5px solid #0b5a83!important;opacity:1!important;cursor:pointer;}
 .sb-body .carousel-dots .dot.active{background:#ffd93b!important;border-color:#073b5a!important;transform:scale(1.2);}
@@ -539,16 +539,18 @@ body.sb-body:has(.machine) .main{position:relative;z-index:2;}
 body.sb-body:has(.machine) .machine{position:relative;z-index:2;}
 
 /* ---------- Scala z-index home (dal basso verso l'alto) ----------
-   contenuti/bolle 0-5 < QR fisso "Si gioca!" 30 < frecce+puntini carosello 40
-   < header .sb-header 50 < rana fissa 60 < header giochi 100
-   < ticker notizie 300 < modale "Lascia un messaggio" 500.
-   Cosi' la freccia destra resta visibile/cliccabile sopra il QR a 1280x720,
-   ma frecce e QR stanno sempre sotto ticker, header e modali. Il QR resta
-   sopra i contenuti normali della pagina. A larghezze da proiettore il
-   riquadro e' piu' compatto e col codice a destra, cosi' la freccia destra
-   (che si sovrappone alla parte sinistra del riquadro) non copre il QR,
-   che resta scansionabile. La x di chiusura resta cliccabile. */
-.sb-body .play-qr{z-index:30!important;}
+   contenuti/bolle 0-5 < header .sb-header 50 < rana fissa 60
+   < header giochi 100 < QR fisso "Si gioca!" 250
+   < frecce+puntini carosello 260 < ticker notizie 300
+   < modale "Lascia un messaggio" 500.
+   Valori QR/frecce come proposti da Claude in revisione: la freccia destra
+   resta visibile/cliccabile sopra il QR a 1280x720 (puo' coprire un po'
+   del testo del riquadro, non il codice), ma frecce e QR stanno sempre
+   sotto ticker e modale. Il QR resta sopra header e contenuti normali.
+   A larghezze da proiettore il riquadro e' piu' compatto e col codice a
+   destra, cosi' il QR resta scansionabile. La x di chiusura resta
+   cliccabile. */
+.sb-body .play-qr{z-index:250!important;}
 @media (min-width:1000px) and (max-width:1400px){
   .sb-body .play-qr{right:16px!important;bottom:16px!important;padding:10px 12px!important;
     gap:10px!important;flex-direction:row-reverse!important;}
