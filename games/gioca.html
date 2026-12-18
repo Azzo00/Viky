@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>📱 Gioca — Laurea di Rana</title>
 <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,700;1,400&family=Special+Elite&family=Courier+Prime:wght@400;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="shared/style.css?v=2612b">
+<link rel="stylesheet" href="shared/style.css?v=2612c">
 <style>
 *{margin:0;padding:0;box-sizing:border-box;}
 html,body{height:100%;}
@@ -23,6 +23,20 @@ body{background:var(--dark);color:var(--cream);font-family:'Courier Prime',monos
 .big-btn{display:block;width:100%;max-width:360px;margin:0 auto 12px;font-family:'Special Elite',cursive;font-size:15px;letter-spacing:3px;padding:18px 10px;background:var(--gold);color:var(--brown);border:none;cursor:pointer;text-transform:uppercase;font-weight:700;text-decoration:none;}
 .big-btn.alt{background:transparent;color:var(--gold);border:1.5px solid var(--gold);font-size:12px;padding:14px 10px;}
 .wait-frog{font-size:64px;margin:6px 0 10px;animation:bob 2.4s ease-in-out infinite;}
+/* Rana personale */
+.my-rana{display:block;margin:0 auto 6px;background:none;border:none;cursor:pointer;animation:bob 2.4s ease-in-out infinite;}
+.my-rana .rana-av{--s:110px;}
+.my-rana small{display:block;font-family:'Special Elite',cursive;font-size:10px;letter-spacing:2px;color:var(--gold);text-transform:uppercase;margin-top:4px;}
+.re-prev{width:170px;height:170px;margin:0 auto 8px;border-radius:50%;display:grid;place-items:center;background:radial-gradient(circle,rgba(201,151,58,.22),transparent 70%);}
+.re-prev .rana-av{--s:150px;}
+.re-lbl{font-family:'Special Elite',cursive;font-size:10px;letter-spacing:3px;color:var(--gold);text-transform:uppercase;margin:16px 0 8px;}
+.re-colors{display:flex;flex-wrap:wrap;justify-content:center;gap:10px;max-width:340px;margin:0 auto;}
+.re-colors button{width:46px;height:46px;border-radius:50%;border:3px solid transparent;cursor:pointer;box-shadow:inset 0 -6px 0 rgba(0,0,0,.18);transition:transform .15s;}
+.re-colors button.on{border-color:#fff;transform:scale(1.12);box-shadow:0 0 0 3px var(--gold),inset 0 -6px 0 rgba(0,0,0,.18);}
+.re-acc{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;max-width:340px;margin:0 auto 18px;}
+.re-acc button{padding:8px 4px 6px;border-radius:14px;border:1.5px solid rgba(201,151,58,.3);background:rgba(255,248,230,.05);color:var(--cream);cursor:pointer;font-family:'Courier Prime',monospace;font-size:11px;}
+.re-acc button .rana-av{--s:54px;display:block;margin:0 auto 4px;}
+.re-acc button.on{border-color:var(--gold);background:rgba(201,151,58,.2);}
 @keyframes bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-8px)}}
 .list-title{font-family:'Special Elite',cursive;font-size:10px;letter-spacing:3px;color:var(--gold);text-transform:uppercase;margin:26px 0 10px;}
 .games{display:grid;grid-template-columns:1fr 1fr;gap:8px;max-width:360px;margin:0 auto;}
@@ -67,8 +81,20 @@ body{background:var(--dark);color:var(--cream);font-family:'Courier Prime',monos
 </div>
 
 <!-- ATTESA / MENU -->
+<!-- LA TUA RANA -->
+<div class="panel hidden" id="ranaEditor">
+  <div class="title">La tua rana</div>
+  <div class="sub">Sceglila: comparirà accanto al tuo nome<br>in classifica, nei voti e sul proiettore</div>
+  <div class="re-prev"><span class="rana-av" id="rePrev"></span></div>
+  <div class="re-lbl">Colore</div>
+  <div class="re-colors" id="reColors"></div>
+  <div class="re-lbl">Accessorio</div>
+  <div class="re-acc" id="reAcc"></div>
+  <button class="big-btn" onclick="ranaDone()">Fatto ✓</button>
+</div>
+
 <div class="panel hidden" id="lobby">
-  <div class="wait-frog">🐸</div>
+  <button class="my-rana" onclick="openRana()" aria-label="Personalizza la tua rana"><span class="rana-av" id="myRana"></span><small>✏️ Cambia la tua rana</small></button>
   <div class="title" id="hello">Ciao!</div>
   <div class="sub" id="lobbySub">Sei connesso/a. Tieni aperta questa pagina:<br>il telefono passa da solo al gioco in corso.</div>
   <button class="big-btn hidden" id="backToGame" onclick="followRegia()">↩ Torna al gioco in corso</button>
@@ -90,8 +116,8 @@ body{background:var(--dark);color:var(--cream);font-family:'Courier Prime',monos
 
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
-<script src="shared/firebase.js?v=2612b"></script>
-<script src="shared/common.js?v=2612b"></script>
+<script src="shared/firebase.js?v=2612c"></script>
+<script src="shared/common.js?v=2612c"></script>
 <script>
 /* Ingresso unico dei giocatori: si scansiona un QR, si sceglie il nome una volta,
    poi la pagina segue regia/telefoni e carica da sola il gioco giusto. */
@@ -111,7 +137,7 @@ let manual = false;          // il giocatore ha scelto a mano / aperto il menu
 Phone.keepAwake();
 
 function show(id){
-  ['nameScreen','lobby','frame'].forEach(s => document.getElementById(s).classList.toggle('hidden', s !== id));
+  ['nameScreen','lobby','frame','ranaEditor'].forEach(s => document.getElementById(s).classList.toggle('hidden', s !== id));
   document.getElementById('bar').classList.toggle('hidden', id === 'nameScreen');
 }
 
@@ -201,6 +227,7 @@ function load(game){
 
 function showLobby(byHand){
   if(byHand) manual = true;
+  paintMyRana();
   document.getElementById('hello').textContent = `Ciao ${Player.name()}!`;
   document.getElementById('backToGame').classList.toggle('hidden', !(byHand && GAMES[regiaGame]));
   show('lobby');
@@ -221,7 +248,42 @@ function followRegia(){
 function start(){
   document.getElementById('meName').textContent = Player.name();
   announce();
+  Rana.sync();                       // aggiorna il nome legato alla rana
+  if(!Rana.mine()) openRana(true);   // la prima volta si sceglie la rana
+  else followRegia();
+}
+
+/* ── La tua rana: colore + accessorio ── */
+let reAv = null, reFirst = false;
+function openRana(first){
+  reFirst = !!first;
+  manual = true;
+  reAv = Object.assign({}, Rana.mine() || Rana.fromName(Player.name()));
+  document.getElementById('reColors').innerHTML = Rana.COLOR_NAMES.map(c =>
+    `<button data-c="${c}" style="background:${Rana.COLORS[c][0]}" aria-label="${c}" onclick="rePick('c','${c}')"></button>`).join('');
+  drawRana();
+  show('ranaEditor');
+}
+function rePick(k, v){
+  reAv[k] = v; Sfx.play('tick'); Phone.buzz(15);
+  drawRana();
+  const p = document.getElementById('rePrev'); p.classList.remove('rana-pop'); void p.offsetWidth; p.classList.add('rana-pop');
+}
+function drawRana(){
+  document.getElementById('rePrev').innerHTML = Rana.svg(reAv);
+  document.querySelectorAll('#reColors button').forEach(b => b.classList.toggle('on', b.dataset.c === reAv.c));
+  document.getElementById('reAcc').innerHTML = Rana.ACC.map(([a, label]) =>
+    `<button class="${a === reAv.a ? 'on' : ''}" onclick="rePick('a','${a}')"><span class="rana-av">${Rana.svg({ c: reAv.c, a })}</span>${esc(label)}</button>`).join('');
+}
+function ranaDone(){
+  Rana.setMine(reAv);
+  paintMyRana();
+  Sfx.play('win'); Phone.buzz([30,30,30]); Fx.confetti(30);
+  manual = false;
   followRegia();
+}
+function paintMyRana(){
+  document.getElementById('myRana').innerHTML = Rana.svg(Rana.mine() || Rana.fromName(Player.name()));
 }
 
 if(!db){

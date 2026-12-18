@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>🎓 Gran Finale — Laurea di Rana</title>
 <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,700;1,400&family=Special+Elite&family=Courier+Prime:wght@400;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="shared/style.css?v=2612b">
+<link rel="stylesheet" href="shared/style.css?v=2612c">
 <style>
 *{margin:0;padding:0;box-sizing:border-box;}
 body{background:radial-gradient(ellipse at center,#24180e 0%,#070503 75%);color:var(--cream);font-family:'Courier Prime',monospace;min-height:100vh;overflow:hidden;}
@@ -33,11 +33,32 @@ body{background:radial-gradient(ellipse at center,#24180e 0%,#070503 75%);color:
 .controls button{font-family:'Special Elite',cursive;font-size:11px;letter-spacing:2px;padding:8px 12px;border:1px solid var(--gold);background:rgba(0,0,0,.5);color:var(--gold);cursor:pointer;text-transform:uppercase;}
 .start{position:fixed;inset:0;z-index:20;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:24px;background:rgba(7,5,3,.92);}
 .start button{font-family:'Special Elite',cursive;font-size:18px;letter-spacing:5px;padding:18px 50px;background:var(--gold);color:var(--brown);border:none;cursor:pointer;text-transform:uppercase;font-weight:700;}
+/* Riepilogo della serata: schermate a tinta piena */
+.bgfill{position:fixed;inset:0;z-index:0;opacity:0;transition:opacity .8s ease,background-color .8s ease;}
+.bgfill.on{opacity:1;}
+.stage{z-index:1;}
+.wr-emoji{font-size:clamp(60px,8vw,120px);animation:bounce 1.4s ease-in-out infinite;}
+.wr-num{font-family:'Playfair Display',serif;font-weight:700;font-size:clamp(110px,20vw,320px);line-height:.95;color:#fff;text-shadow:0 10px 50px rgba(0,0,0,.25);font-variant-numeric:tabular-nums;}
+.wr-num.small{font-size:clamp(80px,13vw,210px);}
+.wr-lbl{font-family:'Special Elite',cursive;letter-spacing:6px;text-transform:uppercase;font-size:clamp(18px,2.4vw,36px);color:#fff;margin-top:1vh;}
+.wr-quip{font-family:'Playfair Display',serif;font-style:italic;font-size:clamp(20px,2.6vw,40px);color:rgba(255,255,255,.88);margin-top:3vh;max-width:80vw;animation:sceneIn 1s .8s both;}
+.wr-who{display:flex;align-items:center;gap:2vw;margin-top:2vh;font-family:'Playfair Display',serif;font-size:clamp(40px,6vw,96px);color:#fff;}
+.wr-who .rana-av{--s:clamp(110px,16vh,180px);}
+.podio{display:flex;align-items:flex-end;justify-content:center;gap:3vw;margin-top:3vh;}
+.podio .pp{display:flex;flex-direction:column;align-items:center;opacity:0;animation:rowIn .7s cubic-bezier(.34,1.56,.64,1) forwards;}
+.podio .pp .rana-av{--s:clamp(110px,18vh,210px);}
+.podio .pp.first .rana-av{--s:clamp(150px,25vh,290px);}
+.podio .nm{font-family:'Playfair Display',serif;font-size:clamp(26px,3.4vw,54px);color:var(--cream);margin-top:1vh;}
+.podio .st{width:clamp(120px,14vw,220px);margin-top:1vh;border-radius:14px 14px 0 0;background:linear-gradient(180deg,var(--gold-light),var(--gold));color:var(--brown);font-family:'Playfair Display',serif;font-size:clamp(30px,4vw,64px);display:flex;align-items:flex-start;justify-content:center;padding-top:1vh;}
+.award-icon.sm{font-size:clamp(48px,6vw,90px);}
+.award-who .rana-av{--s:clamp(110px,18vh,200px);animation:bounce 1.6s ease-in-out infinite;}
+.row .n .rana-av{--s:clamp(30px,3.4vw,52px);margin-right:10px;}
 .cp{position:fixed;pointer-events:none;z-index:5;animation:fall linear forwards;}
 @keyframes fall{to{transform:translateY(110vh) rotate(720deg);}}
 </style>
 </head>
 <body data-no-frog>
+<div class="bgfill" id="bgfill"></div>
 <div class="stage" id="stage"></div>
 <div class="controls">
   <button onclick="prev()">◀</button>
@@ -51,12 +72,13 @@ body{background:radial-gradient(ellipse at center,#24180e 0%,#070503 75%);color:
 
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
-<script src="shared/firebase.js?v=2612b"></script>
-<script src="shared/common.js?v=2612b"></script>
+<script src="shared/firebase.js?v=2612c"></script>
+<script src="shared/common.js?v=2612c"></script>
 <script>
 /* Sequenza automatica: apertura → premi → classifica → foto della serata → chiusura.
    Frecce/spazio per andare avanti a mano. Se aperto dentro lo Schermo della Regia parte da solo. */
 let people = [], photos = [], scenes = [], idx = 0, timer = null, paused = false, premi = [];
+let stats = { dediche: 0, messaggi: 0, eventi: [], premiVoti: 0, rane: 0 };
 
 const loadData = Promise.all([
   db.ref('serata/giocatori').once('value').then(s => { people = Object.values(s.val() || {}); }),
@@ -65,6 +87,11 @@ const loadData = Promise.all([
     Object.entries(s.val() || {}).forEach(([id, p]) => { if(!Mod.isHidden('album', id)) photos.push({ src: p.data, cap: p.author }); });
   }),
   db.ref('premi/results').once('value').then(s => { const v = s.val() || {}; premi = Object.keys(v).sort((a,b) => a - b).map(k => v[k]).filter(r => r && r.winner && r.winner !== '—'); }),
+  db.ref('dediche').once('value').then(s => { stats.dediche = Object.keys(s.val() || {}).length; }),
+  db.ref('messaggi').once('value').then(s => { stats.messaggi = Object.keys(s.val() || {}).length; }),
+  db.ref('serata/eventi').once('value').then(s => { stats.eventi = Object.values(s.val() || {}).filter(Boolean); }),
+  db.ref('premi/votes').once('value').then(s => { stats.premiVoti = Object.values(s.val() || {}).reduce((n, c) => n + Object.keys(c || {}).length, 0); }),
+  new Promise(res => { Rana.watch(res); setTimeout(res, 4000); }),
   db.ref('foto').once('value').then(s => { Object.values(s.val() || {}).forEach(d => d && photos.push({ src: d, cap: '' })); }),
 ]).catch(() => {});
 
@@ -76,7 +103,7 @@ function build(){
   const byPoints = [...people].sort((a,b) => (b.points||0) - (a.points||0));
   const drinkers = people.filter(p => (p.shots||0) > 0).sort((a,b) => (a.shots||0) - (b.shots||0));
   const award = (icon, title, p, val) => p ? { ms: 7000, sfx: 'jackpot', confetti: 80,
-    html: `<div class="eyebrow">${title}</div><div class="award-icon">${icon}</div><div class="award-name">${esc(p.name)}</div><div class="award-val">${val}</div>` } : null;
+    html: `<div class="eyebrow">${title}</div><div class="award-icon sm">${icon}</div><div class="award-who">${Rana.chip(p.name)}</div><div class="award-name">${esc(p.name)}</div><div class="award-val">${val}</div>` } : null;
 
   [
     award('🥂', 'Premio "Fegato d\'acciaio" — più shot della serata', byShots[0] && byShots[0].shots ? byShots[0] : null, byShots[0] ? `${byShots[0].shots} shot` : ''),
@@ -90,8 +117,45 @@ function build(){
     premi.forEach(r => scenes.push(award(r.icon || '🏅', esc(r.title || ''), { name: r.winner }, r.votes ? `${r.votes} ${r.votes == 1 ? 'voto' : 'voti'}` : '')));
   }
 
+  /* ── La serata in numeri ── */
+  const BG = ['#c9973a', '#d6455d', '#6b3fd1', '#1f7a62', '#2a4bb8', '#c0612b', '#a8327a'];
+  const wr = [];
+  const num = (emoji, n, label, quip) => n > 0 && wr.push({ html: `<div class="wr-emoji">${emoji}</div><div class="wr-num"><span data-count="${n}">0</span></div><div class="wr-lbl">${label}</div><div class="wr-quip">${quip}</div>` });
+  num('📸', photos.length, photos.length === 1 ? 'foto' : 'foto della serata', 'nessuno ha guardato la festa: l\'hanno fotografata tutta');
+  num('💌', stats.dediche + stats.messaggi, 'dediche e messaggi', 'per una Dottoressa sola');
+  const shotTot = people.reduce((n, p) => n + (p.shots || 0), 0), ptsTot = people.reduce((n, p) => n + (p.points || 0), 0);
+  num('🥂', shotTot, 'shot in classifica', 'il fegato collettivo ringrazia (forse)');
+  num('⭐', ptsTot, 'risposte giuste', 'il cervello ha lavorato, nonostante tutto');
+  num('🗳️', stats.premiVoti, 'voti ai premi', 'la democrazia ha parlato');
+  const ranaCount = new Set(stats.eventi.map(e => Serata.key(e.name)).concat(people.map(p => Serata.key(p.name)))).size;
+  num('🐸', ranaCount, ranaCount === 1 ? 'persona in gioco' : 'persone in gioco', 'uno stagno intero');
+  const firstShot = stats.eventi.filter(e => e.shots > 0 && e.t).sort((a, b) => a.t - b.t)[0];
+  if(firstShot){
+    const hh = new Date(firstShot.t).toLocaleTimeString('it-IT', { hour: '2-digit', minute: '2-digit' });
+    wr.push({ html: `<div class="wr-emoji">⏰</div><div class="wr-num small">${hh}</div><div class="wr-lbl">il primo shot</div><div class="wr-who">${Rana.chip(firstShot.name)}<span>${esc(firstShot.name)}</span></div><div class="wr-quip">ha rotto il ghiaccio</div>` });
+  }
+  const act = {};
+  stats.eventi.filter(e => e.name && e.gioco !== 'Correzione manuale').forEach(e => { act[e.name] = (act[e.name] || 0) + 1; });
+  const busiest = Object.entries(act).sort((a, b) => b[1] - a[1])[0];
+  if(busiest && busiest[1] > 1){
+    wr.push({ html: `<div class="wr-emoji">🎮</div><div class="wr-lbl">sempre in gioco</div><div class="wr-who">${Rana.chip(busiest[0])}<span>${esc(busiest[0])}</span></div><div class="wr-quip">${busiest[1]} volte in classifica, dall'inizio alla fine</div>` });
+  }
+  if(wr.length){
+    scenes.push({ ms: 4500, sfx: 'gong', bg: '#1a120b', html: `<div class="eyebrow" style="color:var(--gold-light)">✦ Riepilogo ✦</div><div class="huge">La serata<br>in numeri</div>` });
+    wr.forEach((w, i) => scenes.push({ ms: 5500, sfx: 'pop', bg: BG[i % BG.length], html: w.html }));
+  }
+
+  /* Podio con le rane dei protagonisti */
+  const stars = [...people].sort((a, b) => ((b.points || 0) + (b.shots || 0)) - ((a.points || 0) + (a.shots || 0))).slice(0, 3);
+  if(stars.length >= 2){
+    const order = stars.length === 3 ? [1, 0, 2] : [1, 0];
+    const h = ['32vh', '22vh', '15vh'];
+    scenes.push({ ms: 8000, sfx: 'jackpot', confetti: 100, html: `<div class="eyebrow">I protagonisti della serata</div><div class="podio">${order.map((k, j) => { const p = stars[k];
+      return `<div class="pp ${k === 0 ? 'first' : ''}" style="animation-delay:${.4 + j * .35}s">${Rana.chip(p.name)}<div class="nm">${esc(p.name)}</div><div class="st" style="height:${h[k]}">${k + 1}</div></div>`; }).join('')}</div>` });
+  }
+
   if(byShots.length){
-    const rows = byShots.slice(0, 10).map((p,i) => `<div class="row" style="animation-delay:${i*.25}s"><span class="n">${i===0?'🏆 ':(i+1)+'. '}${esc(p.name)}</span><span class="v">🥂 ${p.shots||0} · ⭐ ${p.points||0}</span></div>`).join('');
+    const rows = byShots.slice(0, 10).map((p,i) => `<div class="row" style="animation-delay:${i*.25}s"><span class="n">${i===0?'🏆 ':(i+1)+'. '}${Rana.chip(p.name)}${esc(p.name)}</span><span class="v">🥂 ${p.shots||0} · ⭐ ${p.points||0}</span></div>`).join('');
     scenes.push({ ms: 9000, sfx: 'win', html: `<div class="eyebrow">Classifica della serata</div><div class="board">${rows}</div>` });
   }
 
@@ -107,6 +171,9 @@ function showScene(i){
   idx = Math.max(0, Math.min(i, scenes.length - 1));
   const s = scenes[idx];
   document.getElementById('stage').innerHTML = `<div class="scene">${s.html}</div>`;
+  const bg = document.getElementById('bgfill');
+  if(s.bg){ bg.style.backgroundColor = s.bg; bg.classList.add('on'); } else bg.classList.remove('on');
+  document.querySelectorAll('#stage [data-count]').forEach(el => setTimeout(() => Fx.count(el, +el.dataset.count, 1400), 300));
   if(s.sfx) Sfx.play(s.sfx);
   if(s.confetti) confetti(s.confetti);
   clearTimeout(timer);

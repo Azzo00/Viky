@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>🏅 Premi della serata — Laurea di Rana</title>
 <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,700;1,400&family=Special+Elite&family=Courier+Prime:wght@400;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="shared/style.css?v=2612b">
+<link rel="stylesheet" href="shared/style.css?v=2612c">
 <style>
 *{margin:0;padding:0;box-sizing:border-box;}
 body{background:radial-gradient(ellipse at 50% 0%,#3d2b1f 0%,var(--dark) 70%);color:var(--cream);font-family:'Courier Prime',monospace;min-height:100vh;}
@@ -34,6 +34,10 @@ body{background:radial-gradient(ellipse at 50% 0%,#3d2b1f 0%,var(--dark) 70%);co
 .pod .bar span{position:relative;z-index:1;padding-left:12px;line-height:26px;color:var(--brown);font-weight:700;}
 @keyframes grow{from{width:0!important}}
 .qr-grid{margin-top:1vh;}
+.win-ranas{display:flex;justify-content:center;gap:2vw;margin:1vh 0 -1vh;}
+.win-ranas .rana-av{animation:ranaPop .6s cubic-bezier(.34,1.56,.64,1) .2s both, bob 2.4s ease-in-out 1s infinite;filter:drop-shadow(0 10px 24px rgba(0,0,0,.45));}
+@keyframes bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-10px)}}
+.pod .bar .rana-av{position:relative;z-index:1;margin-left:6px;padding:0;vertical-align:middle;}
 .foot{margin-top:2vh;font-size:13px;color:rgba(232,224,204,.55);}
 </style>
 </head>
@@ -51,9 +55,9 @@ body{background:radial-gradient(ellipse at 50% 0%,#3d2b1f 0%,var(--dark) 70%);co
 
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
-<script src="shared/firebase.js?v=2612b"></script>
+<script src="shared/firebase.js?v=2612c"></script>
 <script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.min.js"></script>
-<script src="shared/common.js?v=2612b"></script>
+<script src="shared/common.js?v=2612c"></script>
 <script>
 /* Premi votati dagli invitati. Si usa col mouse sul PC del proiettore (o da qui con Spazio).
    Firebase: premi/state = {phase:'idle'|'voting'|'reveal'|'done', cats:[{icon,title}], cur}
@@ -74,6 +78,7 @@ let state = null, votes = {}, results = {};
 db.ref('premi/state').on('value', s => { state = s.val(); render(); });
 db.ref('premi/votes').on('value', s => { votes = s.val() || {}; if(state && state.phase === 'voting') render(); });
 db.ref('premi/results').on('value', s => { results = s.val() || {}; });
+Rana.watch(() => { if(state && state.phase === 'reveal') render(); });
 
 function tally(c){
   const count = {};
@@ -153,8 +158,9 @@ function render(){
       <div class="eyebrow">Premio ${cur + 1} di ${cats.length}</div>
       <div class="award-icon">${c.icon}</div>
       <div class="award-title">${esc(c.title)}</div>
+      ${top.length ? `<div class="win-ranas">${top.filter(([, n]) => n === max).map(([name]) => Rana.chip(name, 150)).join('')}</div>` : ''}
       <div class="winner">${esc(winner)}</div>
-      <div class="podium">${top.map(([name, n], i) => `<div class="pod"><span>${['🥇','🥈','🥉'][i]}</span><div class="bar"><i style="width:${Math.max(18, n / max * 100)}%"></i><span>${esc(name)}</span></div><span>${n} ${n === 1 ? 'voto' : 'voti'}</span></div>`).join('')}</div>
+      <div class="podium">${top.map(([name, n], i) => `<div class="pod"><span>${['🥇','🥈','🥉'][i]}</span><div class="bar">${Rana.chip(name, 30)}<i style="width:${Math.max(18, n / max * 100)}%"></i><span>${esc(name)}</span></div><span>${n} ${n === 1 ? 'voto' : 'voti'}</span></div>`).join('')}</div>
       <button class="btn" onclick="nextAward()">${cur + 1 < cats.length ? 'Prossimo premio →' : 'Riepilogo 🏆'}</button>`;
     return;
   }

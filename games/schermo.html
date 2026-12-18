@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>📽️ Schermo — Laurea di Rana</title>
 <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,700;1,400&family=Special+Elite&family=Courier+Prime:wght@400;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="shared/style.css?v=2612b">
+<link rel="stylesheet" href="shared/style.css?v=2612c">
 <style>
 *{margin:0;padding:0;box-sizing:border-box;}
 html,body{height:100%;background:#000;overflow:hidden;}
@@ -78,6 +78,21 @@ body.ticker-on .sf{bottom:calc(2vh + 58px);}
 .pz-time{font-family:'Playfair Display',serif;font-size:clamp(70px,12vw,200px);color:var(--cream);font-variant-numeric:tabular-nums;line-height:1;text-shadow:0 8px 40px rgba(0,0,0,.5);}
 .pz-sub{font-family:'Special Elite',cursive;letter-spacing:4px;text-transform:uppercase;color:rgba(232,224,204,.75);font-size:clamp(14px,1.6vw,24px);margin-top:2vh;}
 .pz-next{margin-top:3vh;padding:14px 30px;border-radius:999px;border:1.5px solid var(--gold);font-size:clamp(18px,2.2vw,32px);color:var(--gold-light);}
+/* Red carpet: chi arriva viene annunciato */
+.rc{position:fixed;left:50%;bottom:7vh;z-index:55;transform:translate(-50%,130%);display:flex;align-items:center;gap:2.4vw;padding:2.6vh 4vw 2.6vh 2.6vw;border-radius:28px;
+  background:linear-gradient(135deg,#fff4d6,#f1d48a 55%,#d9a945);color:var(--brown);box-shadow:0 30px 80px rgba(0,0,0,.55),0 0 0 4px rgba(255,255,255,.35) inset;
+  transition:transform .8s cubic-bezier(.34,1.4,.64,1);max-width:90vw;}
+.rc.show{transform:translate(-50%,0);}
+.rc:before,.rc:after{content:'';position:absolute;top:50%;width:22px;height:22px;border-radius:50%;background:var(--dark);transform:translateY(-50%);}
+.rc:before{left:-11px;} .rc:after{right:-11px;}
+.rc .rana-av{--s:clamp(120px,17vh,190px);animation:rcWave 1s ease-in-out infinite alternate;transform-origin:50% 90%;}
+@keyframes rcWave{from{transform:rotate(-7deg)}to{transform:rotate(7deg) translateY(-6px)}}
+.rc .k{font-family:'Special Elite',cursive;letter-spacing:6px;text-transform:uppercase;font-size:clamp(13px,1.6vw,22px);color:#8a5a12;}
+.rc .n{font-family:'Playfair Display',serif;font-style:italic;font-weight:700;font-size:clamp(44px,6.5vw,104px);line-height:1.05;color:#3d2b1f;}
+.rc .s{font-family:'Special Elite',cursive;letter-spacing:3px;font-size:clamp(13px,1.5vw,20px);color:#6b4a1d;margin-top:4px;}
+.flash{position:fixed;z-index:54;width:40vmin;height:40vmin;border-radius:50%;pointer-events:none;background:radial-gradient(circle,rgba(255,255,255,.95),rgba(255,255,255,0) 60%);opacity:0;animation:flash .45s ease-out forwards;}
+@keyframes flash{0%{opacity:0;transform:scale(.4)}20%{opacity:1}100%{opacity:0;transform:scale(1.2)}}
+
 @media (prefers-reduced-motion: reduce){.sf,.pz-frog,.overlay:before,.ticker .track{animation:none!important;}}
 </style>
 </head>
@@ -85,6 +100,7 @@ body.ticker-on .sf{bottom:calc(2vh + 58px);}
 <iframe id="frame" src="bacheca.html" allow="autoplay; fullscreen"></iframe>
 <div class="mood" id="mood"></div><div class="mood-vignette" id="moodV"></div>
 <div class="sf" id="sf"><span class="sf-bubble" id="sfBubble"></span></div>
+<div class="rc" id="rc"></div>
 <div class="ticker" id="ticker"><div class="chip"><i></i>In diretta</div><div class="win"><div class="track" id="tickTrack"></div></div></div>
 <div class="banner" id="banner"></div>
 <div class="start" id="start">
@@ -95,8 +111,8 @@ body.ticker-on .sf{bottom:calc(2vh + 58px);}
 
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
-<script src="shared/firebase.js?v=2612b"></script>
-<script src="shared/common.js?v=2612b"></script>
+<script src="shared/firebase.js?v=2612c"></script>
+<script src="shared/common.js?v=2612c"></script>
 <script>
 /* Lo schermo obbedisce alla Regia: regia/schermo = {page}, regia/fx = {type, text, t} */
 
@@ -230,6 +246,46 @@ db.ref('dediche').on('value', s => {
   const shown = Object.values(s.val() || {}).filter(d => d && d.shown).sort((a, b) => b.shown - a.shown);
   tk.ded = shown[0] || null; drawTicker();
 });
+
+/* ── Red carpet: quando qualcuno entra da Gioca, il suo nome arriva sullo schermo ──
+   Acceso da regia/redcarpet = {on}. Chi era già connesso quando lo schermo si apre non viene annunciato. */
+Rana.watch();
+let rcOn = false, rcBusy = false;
+const rcQueue = [], rcSeen = new Set(JSON.parse(localStorage.getItem('vikyRcSeen') || '[]'));
+db.ref('regia/redcarpet').on('value', s => { rcOn = !!(s.val() && s.val().on); });
+db.ref('regia/giocatori').once('value').then(s0 => {
+  const initial = new Set(Object.keys(s0.val() || {}));
+  const consider = (id, p) => {
+    if(!p || !p.name || initial.has(id)) return;
+    const key = Serata.key(p.name);
+    if(rcSeen.has(key) || rcQueue.some(q => q.key === key)) return;
+    if(!rcOn) return;
+    rcSeen.add(key); localStorage.setItem('vikyRcSeen', JSON.stringify([...rcSeen].slice(-300)));
+    /* qualche secondo per scegliere la rana sul telefono */
+    setTimeout(() => { rcQueue.push({ id, key, name: p.name }); rcNext(); }, 9000);
+  };
+  db.ref('regia/giocatori').on('child_added', s => consider(s.key, s.val()));
+  db.ref('regia/giocatori').on('child_changed', s => consider(s.key, s.val()));
+});
+function rcNext(){
+  if(rcBusy || !rcQueue.length) return;
+  if(document.querySelector('.overlay')){ setTimeout(rcNext, 3000); return; }   // aspetta la fine di sigle e pause
+  rcBusy = true;
+  const g = rcQueue.shift();
+  const av = Rana.ofId(g.id) || Rana.of(g.name);
+  const el = document.getElementById('rc');
+  el.innerHTML = `<span class="rana-av">${Rana.svg(av)}</span><div><div class="k">✨ Red carpet ✨</div><div class="n">${esc(g.name)}</div><div class="s">è qui alla festa!</div></div>`;
+  requestAnimationFrame(() => el.classList.add('show'));
+  Sfx.play('win');
+  [0, 250, 520, 900, 1300].forEach((d, i) => setTimeout(() => {
+    const f = document.createElement('div'); f.className = 'flash';
+    f.style.left = (i % 2 ? 70 + Math.random() * 20 : Math.random() * 20) + 'vw';
+    f.style.top = (Math.random() * 50) + 'vh';
+    document.body.appendChild(f); setTimeout(() => f.remove(), 600);
+  }, d));
+  frogDo('cheer', 1400, 'Benvenuto/a!');
+  setTimeout(() => { el.classList.remove('show'); setTimeout(() => { rcBusy = false; rcNext(); }, 900); }, rcQueue.length ? 3600 : 5200);
+}
 
 /* ── Colori della serata: seguono l'avanzamento della scaletta ── */
 const MOOD = [[255,176,64],[232,96,120],[128,72,210],[48,64,170]];   // aperitivo → tramonto → sera → notte

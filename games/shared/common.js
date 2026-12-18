@@ -353,6 +353,83 @@ const Player = {
   },
 };
 
+/* ── RANA PERSONALE: ogni invitato sceglie colore e accessorio (Firebase: regia/rane/{playerId} = {name,c,a,t}) ── */
+const Rana = (() => {
+  const COLORS = {
+    verde:['#7cd35a','#357a24'], rosa:['#ffa6c9','#c4467a'], azzurro:['#86cfff','#2f78b8'], lilla:['#c9a8ff','#7a4fc9'],
+    oro:['#ffd66e','#b9831f'], pesca:['#ffbb92','#d0663a'], corallo:['#ff8a80','#b73636'], menta:['#86ecc9','#24937a'],
+  };
+  const COLOR_NAMES = Object.keys(COLORS);
+  const ACC = [
+    ['nessuno','Niente'], ['occhiali','Occhiali da sole'], ['festa','Cappellino'], ['corona','Corona'], ['fiocco','Fiocco'],
+    ['tocco','Tocco da laurea'], ['papillon','Papillon'], ['cuffie','Cuffie'], ['fiore','Fiore'],
+  ];
+  const ACC_SVG = {
+    occhiali: `<g><circle cx="32" cy="30" r="12" fill="#151515" opacity=".92"/><circle cx="68" cy="30" r="12" fill="#151515" opacity=".92"/>
+      <path d="M44 29 Q50 25 56 29" stroke="#151515" stroke-width="3.5" fill="none"/><path d="M26 24 l6 -3" stroke="#fff" stroke-width="2.5" stroke-linecap="round" opacity=".7"/><path d="M62 24 l6 -3" stroke="#fff" stroke-width="2.5" stroke-linecap="round" opacity=".7"/></g>`,
+    festa: `<g><polygon points="50,-12 38,16 62,16" fill="#ff5c8a"/><path d="M41 9 L59 9 M44 2 L56 2" stroke="#ffe066" stroke-width="3"/><circle cx="50" cy="-12" r="4.5" fill="#ffe066"/></g>`,
+    corona: `<g><polygon points="33,18 36,0 44,10 50,-4 56,10 64,0 67,18" fill="#ffd23f" stroke="#b9831f" stroke-width="2" stroke-linejoin="round"/><circle cx="50" cy="12" r="2.6" fill="#e63946"/><circle cx="41" cy="14" r="2" fill="#4cc9f0"/><circle cx="59" cy="14" r="2" fill="#4cc9f0"/></g>`,
+    fiocco: `<g transform="translate(80 12) rotate(18)"><path d="M0 0 L-14 -9 L-14 9 Z" fill="#ff5c8a"/><path d="M0 0 L14 -9 L14 9 Z" fill="#ff5c8a"/><circle r="4" fill="#d6336c"/></g>`,
+    tocco: `<g><rect x="36" y="8" width="28" height="9" rx="2" fill="#222"/><polygon points="50,-4 84,6 50,16 16,6" fill="#2b2b2b"/><circle cx="50" cy="6" r="2.4" fill="#c9973a"/>
+      <path d="M50 6 L78 9 L80 24" stroke="#e8c97a" stroke-width="2" fill="none"/><circle cx="80" cy="26" r="3.2" fill="#e8c97a"/></g>`,
+    papillon: `<g><path d="M50 88 L36 80 L36 96 Z" fill="#e63946"/><path d="M50 88 L64 80 L64 96 Z" fill="#e63946"/><circle cx="50" cy="88" r="4" fill="#b5172a"/></g>`,
+    cuffie: `<g><path d="M12 44 Q12 2 50 2 Q88 2 88 44" stroke="#2d2d2d" stroke-width="6" fill="none" stroke-linecap="round"/>
+      <rect x="2" y="38" width="16" height="22" rx="7" fill="#ff5c8a"/><rect x="82" y="38" width="16" height="22" rx="7" fill="#ff5c8a"/></g>`,
+    fiore: `<g transform="translate(16 14)"><circle cx="0" cy="-7" r="5.5" fill="#fff"/><circle cx="6.7" cy="-2.2" r="5.5" fill="#fff"/><circle cx="4.1" cy="5.7" r="5.5" fill="#fff"/>
+      <circle cx="-4.1" cy="5.7" r="5.5" fill="#fff"/><circle cx="-6.7" cy="-2.2" r="5.5" fill="#fff"/><circle r="4.2" fill="#ffd23f"/></g>`,
+  };
+  /* Colore fisso legato al nome, per chi non ha scelto */
+  function fromName(name){
+    let h = 0; String(name || '').split('').forEach(ch => h = (h * 31 + ch.charCodeAt(0)) >>> 0);
+    return { c: COLOR_NAMES[h % COLOR_NAMES.length], a: 'nessuno' };
+  }
+  function svg(av){
+    av = av || {};
+    const [l, d] = COLORS[av.c] || COLORS.verde;
+    return `<svg class="rana-svg" viewBox="-4 -16 108 120" aria-hidden="true">
+      <circle cx="32" cy="30" r="15" fill="${l}" stroke="${d}" stroke-width="2.5"/><circle cx="68" cy="30" r="15" fill="${l}" stroke="${d}" stroke-width="2.5"/>
+      <ellipse cx="50" cy="60" rx="42" ry="31" fill="${l}" stroke="${d}" stroke-width="2.5"/>
+      <circle cx="32" cy="30" r="12.5" fill="${l}"/><circle cx="68" cy="30" r="12.5" fill="${l}"/>
+      <ellipse cx="50" cy="72" rx="24" ry="13" fill="#fff" opacity=".22"/>
+      <circle cx="32" cy="30" r="9" fill="#fff"/><circle cx="68" cy="30" r="9" fill="#fff"/>
+      <circle cx="34" cy="31" r="4.6" fill="#1b2a1b"/><circle cx="70" cy="31" r="4.6" fill="#1b2a1b"/>
+      <circle cx="35.6" cy="29" r="1.7" fill="#fff"/><circle cx="71.6" cy="29" r="1.7" fill="#fff"/>
+      <ellipse cx="22" cy="60" rx="6" ry="3.6" fill="#ff7aa2" opacity=".55"/><ellipse cx="78" cy="60" rx="6" ry="3.6" fill="#ff7aa2" opacity=".55"/>
+      <path d="M33 60 Q50 76 67 60" stroke="${d}" stroke-width="3.6" fill="none" stroke-linecap="round"/>
+      <ellipse cx="38" cy="45" rx="11" ry="3.2" fill="#fff" opacity=".3" transform="rotate(-12 38 45)"/>
+      ${ACC_SVG[av.a] || ''}</svg>`;
+  }
+  let all = {}, byName = {}, watching = false;
+  const subs = [];
+  function watch(cb){
+    if(cb) subs.push(cb);
+    if(watching || typeof db === 'undefined' || !db) return;
+    watching = true;
+    db.ref('regia/rane').on('value', s => {
+      all = s.val() || {}; byName = {};
+      Object.values(all).sort((a, b) => (a.t || 0) - (b.t || 0)).forEach(r => { if(r && r.name) byName[Serata.key(r.name)] = r; });
+      subs.forEach(f => { try{ f(); }catch(e){} });
+    });
+  }
+  const ofId = id => all[id] || null;
+  const of = name => byName[Serata.key(name || '')] || fromName(name);
+  /* size in px; senza size decide il CSS della pagina (var --s) */
+  const chip = (name, size) => `<span class="rana-av"${size ? ` style="--s:${size}px"` : ''}>${svg(of(name))}</span>`;
+  function mine(){ try{ return JSON.parse(localStorage.getItem('vikyRana') || 'null'); }catch(e){ return null; } }
+  function setMine(av){
+    av = { c: COLORS[av.c] ? av.c : 'verde', a: ACC_SVG[av.a] ? av.a : 'nessuno' };
+    localStorage.setItem('vikyRana', JSON.stringify(av));
+    sync();
+    return av;
+  }
+  function sync(){
+    const av = mine(), name = Player.name();
+    if(!av || !name || typeof db === 'undefined' || !db) return;
+    db.ref(`regia/rane/${Player.id()}`).set({ name, c: av.c, a: av.a, t: Date.now() });
+  }
+  return { COLORS, COLOR_NAMES, ACC, svg, watch, of, ofId, chip, mine, setMine, sync, fromName };
+})();
+
 /* ── HUB DEI TELEFONI: regia/telefoni = {game, t} dice a gioca.html quale gioco mostrare ── */
 const Hub = {
   setGame(game){

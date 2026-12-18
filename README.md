@@ -82,6 +82,8 @@ Il codice per le pagine riservate (Moderazione, Invitati) è `2025` (`const PIN`
   - **Promemoria**: pausa in corso, "tra X' la rivelazione dei Premi", voti dei Premi non aperti, dediche da approvare.
   - **☕ Pausa 5'/10'/15'**: schermata di pausa sul proiettore col conto alla rovescia e il prossimo momento; "Togli" la chiude.
   - **📰 Striscia in basso**: accende/spegne la striscia "In diretta" sul proiettore.
+  - **✨ Red carpet**: annuncia sul proiettore chi entra da Gioca. Si accende da solo nel momento "Arrivi e aperitivo"
+    (casella "Red carpet" nell'editor di ogni momento) e si spegne passando a un momento senza.
   - **Tutta la scaletta · modifica**: ▲▼ sposta, ⏭ salta, ✕ toglie; tocca un momento per cambiare icona, titolo, minuti,
     pagina sul proiettore, pagina sui telefoni, sigla, gong, pausa, scritta all'avvio e copione (Salva), oppure "▶ Vai qui".
     "+ Aggiungi" inserisce un momento (anche una ☕ Pausa) subito dopo quello in corso. "↺ Ripristina" torna a quella predefinita.
@@ -120,6 +122,8 @@ Il codice per le pagine riservate (Moderazione, Invitati) è `2025` (`const PIN`
 - **Pausa**: rana che balla, "si riparte tra 4:59" e il prossimo momento.
 - **Striscia "In diretta"** in basso: momento attuale, prime 3 in classifica, ultima dedica mostrata, prossimo momento.
 - **Colori della serata**: un velo leggero passa dall'oro dell'aperitivo al rosa, al viola e al blu della notte man mano che avanza la scaletta.
+- **✨ Red carpet**: quando un invitato entra, sale un biglietto dorato con la sua rana, il nome e "è qui alla festa!",
+  con i flash dei fotografi. Chi arriva insieme si mette in coda; ognuno viene annunciato una volta sola.
 - **La rana del proiettore** (in basso a sinistra; le pagine proiettate non mostrano la loro): balla coi coriandoli, si copre
   gli occhi al Taboo, è triste a tempo scaduto, applaude a ogni premio rivelato.
 
@@ -250,6 +254,17 @@ Il codice per le pagine riservate (Moderazione, Invitati) è `2025` (`const PIN`
 **📊 Grafici Assurdi** — `grafici.html` · **🌍 Marketing Internazionale** — `paese.html` (quiz di 7 domande) ·
 **📰 Copertina** — `copertina.html` (rivista "RANA", solo dalla Regia).
 
+**🐸 La rana personale** (📱 in Gioca)
+- Dopo il nome ognuno sceglie la sua rana: 8 colori e 8 accessori (occhiali, cappellino, corona, fiocco, tocco, papillon,
+  cuffie, fiore). Si cambia dal menu toccando la rana in alto. Chi non sceglie ha una rana di un colore fisso legato al nome.
+- Compare accanto al nome in classifica, nella Regia, nei voti di Chi l'ha detto, nei Premi, nel red carpet e nel Gran Finale.
+- Disegno, colori e accessori sono in `Rana` dentro `shared/common.js`; i dati in `regia/rane/{id}`.
+
+**🎓 Gran Finale — riepilogo della serata**
+- Dopo i premi: "La serata in numeri", schermate a tinta piena con numeri che scorrono (foto, dediche e messaggi, shot,
+  risposte giuste, voti ai premi, persone in gioco), l'ora del primo shot con chi l'ha bevuto e chi è stato sempre in gioco.
+  I numeri a zero vengono saltati. Poi il podio dei protagonisti con le loro rane, la classifica e le foto.
+
 ### Cosa finisce in Classifica
 
 | Gioco | ⭐ Punti | 🥂 Shot |
@@ -289,6 +304,7 @@ Slot, Grafici, Marketing, Copertina e Premi non usano la classifica.
 | `regia/schermo`, `regia/fx` | cosa mostra il proiettore ed effetti (anche le dediche) |
 | `regia/festa`, `regia/schermoOnline` | data della festa, proiettore collegato |
 | `regia/scaletta`, `regia/pausa`, `regia/ticker` | scaletta, pausa in corso, striscia in basso |
+| `regia/rane`, `regia/redcarpet` | rane personali degli invitati, red carpet acceso |
 | `premi/cmd` | comandi dei Premi mandati dalla Regia |
 | `premi` | stato, voti e vincitori dei premi |
 | `dediche` | dediche dai telefoni (nome ≤ 40, testo ≤ 140) |
@@ -304,7 +320,7 @@ Le foto si scaricano tutte insieme dalla Moderazione → Album → **⬇️ Scar
 
 ### Consigli pratici
 - Dopo una pubblicazione il browser può tenere la versione vecchia per ~10 minuti: apri le pagine con un po' di anticipo e ricarica.
-- I file comuni sono richiamati con un numero di versione (`shared/common.js?v=2612b`): se modifichi `common.js`,
+- I file comuni sono richiamati con un numero di versione (`shared/common.js?v=2612c`): se modifichi `common.js`,
   `style.css` o `firebase.js`, cambia quel numero in tutte le pagine, così i telefoni scaricano subito la versione nuova.
 - **Effetti grafici** (in `shared/style.css` e `shared/common.js`): passaggi animati tra le pagine, rimbalzo e vibrazione dei pulsanti,
   rana animata, schede che si inclinano, comparse allo scorrimento (`data-reveal`, `data-stagger`), numeri che rotolano (`Fx.count`),
