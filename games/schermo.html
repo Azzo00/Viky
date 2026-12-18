@@ -27,6 +27,8 @@ iframe{position:fixed;inset:0;width:100%;height:100%;border:0;background:var(--d
 /* Rana del proiettore */
 .sf{position:fixed;left:2vw;bottom:2vh;width:clamp(90px,9vw,150px);z-index:30;pointer-events:none;filter:drop-shadow(0 10px 20px rgba(0,0,0,.45));transition:bottom .5s cubic-bezier(.34,1.56,.64,1);animation:sfIdle 3.2s ease-in-out infinite;}
 body.ticker-on .sf{bottom:calc(2vh + 58px);}
+/* Sigla: Gary, Patrick e SpongeBob hanno lo sfondo nell'immagine → ritratto in cornice gialla */
+.sb-proiettore .sg-host.framed{height:clamp(140px,26vh,250px);border:6px solid #ffd93b;border-radius:26px;background:#fffdf4;box-shadow:0 8px 0 #073b5a,0 16px 30px rgba(7,59,90,.45);filter:none;margin-bottom:1.2vh;}
 @keyframes sfIdle{0%,100%{transform:translateY(0)}50%{transform:translateY(-6px)}}
 .sf .paw{opacity:0;transform-box:fill-box;transform-origin:50% 100%;transform:translateY(40px);transition:all .35s cubic-bezier(.34,1.56,.64,1);}
 .sf.cover .paw{opacity:1;transform:translateY(0);}
@@ -198,7 +200,7 @@ function sigla(f){
   o.className = 'overlay sg';
   const rules = Array.isArray(f.rules) ? f.rules.slice(0, 3) : [];
   const host = typeof f.host === 'string' && /^(personaggi\/)?[a-z0-9_-]+\.webp(\?v=\d+)?$/i.test(f.host)
-    ? `<img class="sg-host" src="../tema-spongebob/img/${esc(f.host)}" alt="">` : '';
+    ? `<img class="sg-host${f.host.startsWith('personaggi/') ? '' : ' framed'}" src="../tema-spongebob/img/${esc(f.host)}" alt="">` : '';   /* fuori da personaggi/ le immagini hanno lo sfondo: vanno in cornice */
   o.innerHTML = `${host || `<div class="sg-icon">${esc(f.icon || '🎲')}</div>`}<div class="sg-kicker">Si gioca a</div>
     <div class="sg-title">${esc(f.title || '')}</div>
     <div class="sg-rules">${rules.map((r, i) => `<div class="sg-rule" style="animation-delay:${.9 + i * .45}s"><b>${i + 1}</b>${esc(r)}</div>`).join('')}</div>`;
