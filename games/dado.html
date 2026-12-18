@@ -99,7 +99,7 @@ body::before{content:'';position:fixed;inset:0;z-index:0;pointer-events:none;bac
 </style>
 <link rel="stylesheet" href="../tema-spongebob/css/tema-spongebob.css?v=1">
 <link rel="stylesheet" href="../tema-spongebob/css/override-esistente.css?v=2">
-<link rel="stylesheet" href="../tema-spongebob/css/override-sito.css?v=21">
+<link rel="stylesheet" href="../tema-spongebob/css/override-sito.css?v=22">
 </head>
 <body class="sb-body">
 
@@ -140,13 +140,15 @@ body::before{content:'';position:fixed;inset:0;z-index:0;pointer-events:none;bac
     <div class="players-strip" id="playersStrip"></div>
 
     <div class="dice-scene" id="diceScene" onclick="rollDice()">
-      <div class="dice" id="dice">
-        <div class="face f1">🎲</div>
-        <div class="face f2">🥂</div>
-        <div class="face f3">🐸</div>
-        <div class="face f4">🎓</div>
-        <div class="face f5">🏆</div>
-        <div class="face f6">☠️</div>
+      <div class="dice-wrap" id="diceWrap">
+      <div class="dice" id="dice" role="img" aria-label="Dado delle conseguenze">
+        <div class="face f1"><span class="face-num">1</span><span class="face-icon">🥂</span><span class="face-cat">Mild</span></div>
+        <div class="face f2"><span class="face-num">2</span><span class="face-icon">🍺</span><span class="face-cat">Medio</span></div>
+        <div class="face f3"><span class="face-num">3</span><span class="face-icon">🎭</span><span class="face-cat">Gage</span></div>
+        <div class="face f4"><span class="face-num">4</span><span class="face-icon">⚔️</span><span class="face-cat">Sfida</span></div>
+        <div class="face f5"><span class="face-num">5</span><span class="face-icon">🐸</span><span class="face-cat">Tutti bevono</span></div>
+        <div class="face f6"><span class="face-num">6</span><span class="face-icon">🏆</span><span class="face-cat">Salvato!</span></div>
+      </div>
       </div>
     </div>
 
@@ -215,17 +217,26 @@ const CONSEQUENCES = [
 // Face index → category index mapping
 const FACE_TO_CAT = [0,1,2,3,4,5]; // f1→mild, f2→medio, f3→gage, f4→sfida, f5→tutti, f6→jackpot
 
-// Final rotation for each face to be visible
-const FACE_ROTATIONS = [
-  'rotateX(0deg) rotateY(0deg)',       // face 1 front
-  'rotateX(0deg) rotateY(180deg)',     // face 2 back
-  'rotateX(0deg) rotateY(-90deg)',     // face 3 right→left
-  'rotateX(0deg) rotateY(90deg)',      // face 4 left→right
-  'rotateX(-90deg) rotateY(0deg)',     // face 5 top
-  'rotateX(90deg) rotateY(0deg)',      // face 6 bottom
+// Orientamento del cubo per ogni faccia: facce opposte sommano 7 (1-6, 2-5, 3-4).
+// La leggera inclinazione finale mostra anche lato e faccia superiore: si vede che e' un cubo.
+const FACE_XY = [
+  [0, 0],      // 1 fronte
+  [0, -90],    // 2 destra
+  [-90, 0],    // 3 sopra
+  [90, 0],     // 4 sotto
+  [0, 90],     // 5 sinistra
+  [0, 180],    // 6 retro
 ];
+const DICE_TILT = 'rotateX(-14deg) rotateY(24deg)';
+const faceTransform = (faceIdx, extraX=0, extraY=0, extraZ=0) => {
+  const [x, y] = FACE_XY[faceIdx];
+  return `${DICE_TILT} rotateX(${x + extraX}deg) rotateY(${y + extraY}deg) rotateZ(${extraZ}deg)`;
+};
+const IDLE_TRANSFORM = faceTransform(0);
+let rollSeq = 0;
 
 let players=[], curPlayer=0, round=1, rolling=false;
+document.getElementById('dice').style.transform=IDLE_TRANSFORM;
 
 function startGame(){
   const raw=document.getElementById('playersInput').value.trim();
@@ -253,28 +264,60 @@ function updateTurn(){
 function rollDice(){
   if(rolling) return;
   rolling=true;
+  const seq=++rollSeq;
   document.getElementById('rollBtn').disabled=true;
   document.getElementById('resultArea').innerHTML='';
   Sfx.play('pop');
-  const faceIdx = Math.floor(Math.random()*6); // 0-5
+  const faceIdx = Math.floor(Math.random()*6); // 0-5, faccia = faceIdx+1
   const dice=document.getElementById('dice');
+  const scene=document.getElementById('diceScene');
+  const wrap=document.getElementById('diceWrap');
+  const reduced=window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const duration=reduced ? 300 : 1900;
 
-  // Build a random tumbling animation ending on the chosen face
-  const extraX=(2+Math.floor(Math.random()*3))*360;
-  const extraY=(2+Math.floor(Math.random()*3))*360;
-  const finalRot=FACE_ROTATIONS[faceIdx];
+  dice.getAnimations().forEach(a=>a.cancel());
+  wrap.getAnimations().forEach(a=>a.cancel());
+  scene.classList.remove('rolling');
+  void scene.offsetWidth;
+  scene.classList.add('rolling');
 
-  dice.style.setProperty('--final-rot', `rotateX(${extraX}deg) rotateY(${extraY}deg) ${finalRot}`);
-  dice.classList.remove('rolling');
-  void dice.offsetWidth;
-  dice.classList.add('rolling');
+  // Rotolamento su piu' assi che atterra esattamente sulla faccia estratta.
+  // Ogni lancio riparte da zero: anche se esce lo stesso numero, il dado rigira.
+  const spinX=reduced ? 0 : (2+Math.floor(Math.random()*2))*360;
+  const spinY=reduced ? 0 : (2+Math.floor(Math.random()*2))*360;
+  const diceAnim=dice.animate([
+    { transform: faceTransform(faceIdx, -spinX, -spinY, reduced ? 0 : -160), offset:0 },
+    { transform: faceTransform(faceIdx, -spinX*.45, -spinY*.55, reduced ? 0 : 70), offset:.38 },
+    { transform: faceTransform(faceIdx, -140, -110, reduced ? 0 : -28), offset:.68 },
+    { transform: faceTransform(faceIdx, -34, -26, reduced ? 0 : 7), offset:.86 },
+    { transform: faceTransform(faceIdx, 5, 4, 0), offset:.94 },
+    { transform: faceTransform(faceIdx), offset:1 },
+  ], { duration, easing:'cubic-bezier(.16,.72,.18,1)', fill:'forwards' });
 
-  setTimeout(()=>{
-    dice.classList.remove('rolling');
-    dice.style.transform=finalRot;
+  // Rimbalzo verticale e assestamento del cubo, ombra sincronizzata via CSS.
+  wrap.animate(reduced ? [
+    { transform:'translateY(0) scale(1)', opacity:.35 },
+    { transform:'translateY(0) scale(1)', opacity:1 },
+  ] : [
+    { transform:'translateY(0) scale(1)', offset:0 },
+    { transform:'translateY(-64px) scale(1.06) rotate(-5deg)', offset:.24 },
+    { transform:'translateY(8px) scale(.96) rotate(3deg)', offset:.48 },
+    { transform:'translateY(-34px) scale(1.03) rotate(-2deg)', offset:.66 },
+    { transform:'translateY(5px) scale(.98)', offset:.82 },
+    { transform:'translateY(-9px) scale(1.01)', offset:.92 },
+    { transform:'translateY(0) scale(1)', offset:1 },
+  ], { duration, easing:'ease-out', fill:'forwards' });
+
+  const land=()=>{
+    if(seq!==rollSeq) return;
+    dice.style.transform=faceTransform(faceIdx);
+    dice.setAttribute('aria-label', `Dado: faccia ${faceIdx+1}`);
+    scene.classList.remove('rolling');
     rolling=false;
     showResult(faceIdx);
-  },1650);
+  };
+  if(diceAnim.finished) diceAnim.finished.then(land).catch(()=>{});
+  else setTimeout(land, duration);
 }
 
 function showResult(faceIdx){
@@ -315,7 +358,7 @@ function nextPlayer(){
   updateTurn();
   document.getElementById('resultArea').innerHTML='';
   // reset dice visual
-  document.getElementById('dice').style.transform='rotateX(0deg) rotateY(0deg)';
+  const d=document.getElementById('dice'); d.getAnimations().forEach(a=>a.cancel()); d.style.transform=IDLE_TRANSFORM; d.setAttribute('aria-label','Dado delle conseguenze');
 }
 
 let toastT;
