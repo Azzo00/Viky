@@ -80,9 +80,9 @@ canvas{display:block;border-radius:50%;}
 </style>
 <link rel="stylesheet" href="../tema-spongebob/css/tema-spongebob.css?v=1">
 <link rel="stylesheet" href="../tema-spongebob/css/override-esistente.css?v=2">
-<link rel="stylesheet" href="../tema-spongebob/css/override-sito.css?v=54">
+<link rel="stylesheet" href="../tema-spongebob/css/override-sito.css?v=55">
 </head>
-<body class="sb-body sb-roulette" data-sb-scene="meduse">
+<body class="sb-body sb-roulette roulette-state-setup" data-sb-scene="meduse">
 
 <header class="game-header">
   <a class="back-btn" href="../index.html">← Torna</a>
@@ -187,24 +187,26 @@ function startGame(){
   numSlots =Math.max(4,Math.min(16,parseInt(document.getElementById('numSlots').value)||8));
   numPoison=Math.max(1,Math.min(numSlots-1,parseInt(document.getElementById('numPoison').value)||2));
 
-  document.getElementById('setupScreen').style.display='none';
-  document.getElementById('gameScreen').style.display='flex';
+  document.body.classList.remove('roulette-state-setup');
+  document.body.classList.add('roulette-state-game');
+  document.getElementById('setupScreen').removeAttribute('style');
+  document.getElementById('gameScreen').removeAttribute('style');
 
-  initCanvas();
+  requestAnimationFrame(initCanvas);
   newRound();
 }
 
 function initCanvas(){
   const wrap=document.getElementById('wheelWrap');
   const stage=document.getElementById('wheelStage');
-  const desktop=window.innerWidth>=900;
-  const size=Math.max(300,Math.min(window.innerWidth-(desktop?560:24),desktop?window.innerHeight-205:520,560));
-  const stageH=Math.round(size*1.12);
+  const rect=stage.getBoundingClientRect();
+  const size=Math.max(240,Math.floor(rect.width));
+  const stageH=Math.max(269,Math.floor(rect.height));
   const canvas=document.getElementById('c');
   canvas.width=size;canvas.height=stageH;
-  canvas.style.width=size+'px';canvas.style.height=stageH+'px';
-  wrap.style.width=size+'px';wrap.style.height=stageH+'px';
-  stage.style.width=size+'px';stage.style.height=stageH+'px';
+  canvas.style.width='100%';canvas.style.height='100%';
+  wrap.removeAttribute('style');
+  stage.removeAttribute('style');
 
   CX=size/2;CY=size*0.52;
   R_OUTER = size*0.47;
@@ -556,8 +558,10 @@ function resetGame(){
   cancelAnimationFrame(raf);
   spinning=false; spinStarted=false;
   curPlayer=0; round=1;
-  document.getElementById('gameScreen').style.display='none';
-  document.getElementById('setupScreen').style.display='flex';
+  document.body.classList.remove('roulette-state-game');
+  document.body.classList.add('roulette-state-setup');
+  document.getElementById('gameScreen').removeAttribute('style');
+  document.getElementById('setupScreen').removeAttribute('style');
 }
 
 function updateHeader(){
@@ -597,7 +601,7 @@ function showToast(msg){
   requestAnimationFrame(idleRotate);
 })();
 /* ridisegna con Fredoka appena il font del tema è pronto */
-window.addEventListener('resize',()=>{if(!spinning&&document.getElementById('gameScreen').style.display==='flex')initCanvas();});
+window.addEventListener('resize',()=>{if(!spinning&&document.body.classList.contains('roulette-state-game'))initCanvas();});
 if(document.fonts&&document.fonts.load){
   document.fonts.load("700 10px Fredoka").then(()=>{if(!spinning)drawFrame(-1);}).catch(()=>{});
 }

@@ -3109,3 +3109,71 @@ body.sb-roulette .result-area{margin-top:4px!important;}
  body.sb-roulette .wheel-stage{width:min(430px,calc(100vw - 20px));}
  body.sb-roulette .result-area{margin-top:2px!important;}
 }
+
+
+/* Roulette layout fix: uno stato alla volta, tutto in una schermata */
+html:has(body.sb-roulette),body.sb-roulette{height:100dvh!important;overflow:hidden!important;}
+body.sb-roulette{display:flex!important;flex-direction:column!important;min-height:0!important;}
+body.sb-roulette .game-header{flex:0 0 auto!important;min-height:72px!important;padding:8px 154px 8px 18px!important;}
+body.sb-roulette .setup-screen,body.sb-roulette .game-screen{flex:1 1 auto!important;min-height:0!important;height:auto!important;overflow:hidden!important;}
+body.sb-roulette.roulette-state-setup .setup-screen{display:flex!important;}
+body.sb-roulette.roulette-state-setup .game-screen{display:none!important;}
+body.sb-roulette.roulette-state-game .setup-screen{display:none!important;}
+body.sb-roulette.roulette-state-game .game-screen{display:grid!important;}
+body.sb-roulette .setup-screen{align-items:center!important;justify-content:center!important;padding:18px!important;}
+body.sb-roulette .setup-box{max-height:100%!important;overflow:auto!important;padding:30px 36px!important;}
+body.sb-roulette .setup-textarea{min-height:112px!important;max-height:24dvh!important;}
+body.sb-roulette .game-screen{
+  grid-template-columns:minmax(360px,560px) minmax(300px,430px);
+  grid-template-rows:auto auto minmax(0,1fr) auto auto;
+  grid-template-areas:"players players" "chips chips" "wheel result" "wheel spin" "wheel actions";
+  column-gap:34px;row-gap:8px;align-items:center;justify-content:center;
+  padding:10px 22px 16px!important;}
+body.sb-roulette .player-bar{grid-area:players;width:min(100%,1024px)!important;max-width:none!important;margin:0 auto!important;}
+body.sb-roulette .players-row{grid-area:chips;width:min(100%,1024px)!important;max-width:none!important;margin:0 auto!important;min-height:34px;align-items:center;}
+body.sb-roulette .wheel-stage{
+  grid-area:wheel;justify-self:center;align-self:center;
+  width:min(560px,100%,calc((100dvh - 238px)/1.12))!important;
+  max-height:100%!important;aspect-ratio:1/1.12!important;margin:0!important;}
+body.sb-roulette .wheel-wrap{position:absolute!important;inset:0!important;width:100%!important;height:100%!important;}
+body.sb-roulette .wheel-wrap canvas{display:block;width:100%!important;height:100%!important;}
+body.sb-roulette .result-area{grid-area:result;width:100%!important;max-width:none!important;margin:0!important;align-self:end;}
+body.sb-roulette .spin-btn{grid-area:spin;justify-self:center;align-self:center;}
+body.sb-roulette .action-row{grid-area:actions;justify-self:center;align-self:start;margin:0!important;}
+@media(max-height:780px) and (min-width:900px){
+  body.sb-roulette .game-header{min-height:64px!important;}
+  body.sb-roulette .game-screen{padding-top:6px!important;padding-bottom:10px!important;row-gap:5px;}
+  body.sb-roulette .player-name{font-size:30px!important;}
+  body.sb-roulette .players-row{min-height:30px;}
+  body.sb-roulette .chip{padding:4px 12px!important;}
+  body.sb-roulette .wheel-stage{width:min(500px,100%,calc((100dvh - 218px)/1.12))!important;}
+  body.sb-roulette .result-area{min-height:54px!important;padding:7px 18px!important;}
+  body.sb-roulette .spin-btn{padding:11px 52px!important;font-size:30px!important;}
+  body.sb-roulette .ghost-btn{padding:8px 18px!important;}
+}
+@media(max-width:899px){
+  body.sb-roulette .game-header{min-height:64px!important;padding:7px 104px 7px 10px!important;}
+  body.sb-roulette .setup-screen{padding:12px!important;}
+  body.sb-roulette .setup-box{padding:24px 20px!important;}
+  body.sb-roulette .setup-title{font-size:28px!important;}
+  body.sb-roulette .setup-sub{margin-bottom:18px!important;}
+  body.sb-roulette .setup-textarea{min-height:96px!important;margin-bottom:14px!important;}
+  body.sb-roulette .setup-row{margin-bottom:16px!important;}
+  body.sb-roulette.roulette-state-game .game-screen{
+    display:grid!important;grid-template-columns:minmax(0,1fr);
+    grid-template-rows:auto auto minmax(0,1fr) auto auto auto;
+    grid-template-areas:"players" "chips" "wheel" "result" "spin" "actions";
+    row-gap:6px;padding:7px 10px 10px!important;}
+  body.sb-roulette .player-bar{width:100%!important;flex-wrap:nowrap!important;}
+  body.sb-roulette .player-name{font-size:24px!important;white-space:nowrap;}
+  body.sb-roulette .round-info{font-size:18px!important;white-space:nowrap;}
+  body.sb-roulette .players-row{width:100%!important;min-height:30px;flex-wrap:nowrap!important;overflow:hidden!important;justify-content:center;}
+  body.sb-roulette .chip{padding:4px 10px!important;font-size:11px!important;white-space:nowrap;}
+  body.sb-roulette .wheel-stage{width:min(430px,calc(100vw - 20px),calc((100dvh - 342px)/1.12))!important;}
+  body.sb-roulette .result-area{min-height:50px!important;padding:6px 12px!important;}
+  body.sb-roulette .result-msg{font-size:19px!important;}
+  body.sb-roulette .spin-btn{padding:10px 46px!important;font-size:27px!important;}
+  body.sb-roulette .action-row{flex-wrap:nowrap!important;}
+  body.sb-roulette .ghost-btn{padding:8px 14px!important;font-size:11px!important;white-space:nowrap;}
+}
+@media(max-width:899px){body.sb-roulette .sb-waiting-decor{display:none!important;}}
