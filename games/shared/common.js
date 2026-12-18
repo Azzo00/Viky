@@ -339,7 +339,7 @@ const Mod = {
    chiusura; il cookie (stessa origine, 60 giorni) permette di rientrare
    senza richiedere il nome. Ogni accesso è protetto: se uno storage è
    bloccato, l'altro continua a funzionare. */
-const RIENTRO_VERSION = 'rientro-2';
+const RIENTRO_VERSION = 'rientro-3';
 const PlayerStore = {
   get(key){
     try{
@@ -390,6 +390,15 @@ const Player = {
   },
   guestKey(){ return PlayerStore.get('vikyGuestKey'); },
   setGuestKey(k){ return PlayerStore.set('vikyGuestKey', k || ''); },
+  restoreIdentity(identity){
+    const id = String((identity && identity.id) || '').trim().slice(0,40);
+    const name = String((identity && identity.name) || '').trim().slice(0,24);
+    const guest = String((identity && identity.guest) || '').trim().slice(0,80);
+    if(id) PlayerStore.set('vikyPlayerId', id);
+    if(name) PlayerStore.set('vikyPlayerName', name);
+    PlayerStore.set('vikyGuestKey', guest);
+    return Player.migrate();
+  },
   migrate(){
     const id = Player.id(), name = Player.name(), guest = Player.guestKey();
     if(id) PlayerStore.set('vikyPlayerId', id);
@@ -500,7 +509,7 @@ const Rana = (() => {
     if(!av || !name || typeof db === 'undefined' || !db) return;
     db.ref(`regia/rane/${Player.id()}`).set({ name, c: av.c, a: av.a, t: Date.now() });
   }
-  return { COLORS, COLOR_NAMES, ACC, svg, watch, of, ofId, chip, mine, setMine, sync, fromName };
+  return { COLORS, COLOR_NAMES, ACC, svg, watch, of, ofId, chip, mine, setMine, sync, fromName, all: () => Object.assign({}, all) };
 })();
 
 /* ── HUB DEI TELEFONI: regia/telefoni = {game, t} dice a gioca.html quale gioco mostrare ── */
