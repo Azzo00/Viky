@@ -51,6 +51,11 @@ body.big .ctrls, body.big .side{display:none;}
 .panel textarea,.panel select{width:100%;font-family:'Courier Prime',monospace;font-size:15px;padding:9px;background:rgba(0,0,0,.3);border:1px solid rgba(201,151,58,.4);color:var(--cream);margin-top:8px;}
 .hint{font-size:12px;color:rgba(232,224,204,.65);margin-top:8px;line-height:1.5;}
 #awardMsg{font-size:13px;color:var(--gold-light);min-height:18px;margin-top:8px;}
+/* Tema: il pannello è crema → pulsanti e messaggi scuri leggibili; pareggio su card crema */
+.sb-body .award-grid button,.sb-body .shot-row button{color:#073b5a!important;background:#fff3cf!important;border:2px solid #a06a32!important;border-radius:12px;font-family:'Fredoka',system-ui,sans-serif!important;font-weight:700;font-size:14px;line-height:1.3;}
+.sb-body .award-grid button:hover,.sb-body .shot-row button:hover{background:#ffd93b!important;color:#073b5a!important;}
+.sb-body #awardMsg{color:#17663a!important;font-weight:700;}
+.sb-body .tie-banner{background:#fff3cf!important;color:#073b5a!important;border:2px dashed #a06a32!important;border-radius:14px;font-weight:600;}
 body.big .main{grid-template-columns:1fr;max-width:1300px;}
 body.big .name{font-size:40px;} body.big .val{font-size:34px;} body.big .pos{font-size:40px;}
 @media(max-width:760px){.main{grid-template-columns:1fr;}.row{grid-template-columns:36px 1fr auto auto;gap:8px;padding:10px 8px;}.ctrls{grid-column:2/-1;}.name{font-size:20px;}.val{min-width:52px;font-size:17px;}}
