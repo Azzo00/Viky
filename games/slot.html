@@ -302,7 +302,7 @@ canvas.reel-canvas {
 </style>
 <link rel="stylesheet" href="../tema-spongebob/css/tema-spongebob.css?v=1">
 <link rel="stylesheet" href="../tema-spongebob/css/override-esistente.css?v=2">
-<link rel="stylesheet" href="../tema-spongebob/css/override-sito.css?v=46">
+<link rel="stylesheet" href="../tema-spongebob/css/override-sito.css?v=50">
 </head>
 <body class="sb-body sb-slot" data-sb-scene="krusty">
 
@@ -317,7 +317,7 @@ canvas.reel-canvas {
 
 <main class="main">
   <div class="machine">
-    <img class="slot-render-bg" src="../tema-spongebob/img/slot-macchina-3d-trasparente.webp" alt="" aria-hidden="true"
+    <img class="slot-render-bg" src="../tema-spongebob/img/slot-macchina-frontale.webp" alt="" aria-hidden="true"
       onload="document.body.classList.add('slot-render-ready');window.dispatchEvent(new Event('resize'))"
       onerror="this.remove();document.body.classList.remove('slot-render-ready')">
     <button class="slot-render-lever" type="button" onclick="spinAll()" aria-label="Gira usando la leva della slot"></button>
@@ -371,11 +371,11 @@ canvas.reel-canvas {
 
     <!-- BUTTONS -->
     <div class="btn-area">
-      <div class="bet-row">
-        <span class="bet-label">Posta:</span>
-        <button class="bet-btn active" onclick="setBet(this,1)">🥂 ×1</button>
-        <button class="bet-btn" onclick="setBet(this,2)">🥂 ×2</button>
-        <button class="bet-btn" onclick="setBet(this,3)">🥂 ×3</button>
+      <div class="bet-row" role="group" aria-label="Posta">
+        <span class="bet-label" aria-hidden="true">Posta:</span>
+        <button class="bet-btn active" onclick="setBet(this,1)" aria-label="Posta per uno">🥂 ×1</button>
+        <button class="bet-btn" onclick="setBet(this,2)" aria-label="Posta per due">🥂 ×2</button>
+        <button class="bet-btn" onclick="setBet(this,3)" aria-label="Posta per tre">🥂 ×3</button>
       </div>
       <button class="spin-btn" id="spinBtn" onclick="spinAll()">— GIRA —</button>
     </div>
