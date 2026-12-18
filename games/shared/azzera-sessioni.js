@@ -28,7 +28,7 @@
     'Foto, messaggi, dediche e moderazione',
     'Invitati e giocatori connessi, con le loro rane',
     'Classifica della serata: punti e shot non vengono azzerati',
-    'Scaletta personalizzata e data/ora della festa',
+    'Momenti della scaletta (si riparte dal primo) e data/ora della festa',
     'Nomi votabili dei Premi',
     'Configurazione di Indovina Chi: quadro, facce e soprannomi'
   ];
