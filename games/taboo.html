@@ -129,7 +129,13 @@ body::before{content:'';position:fixed;inset:0;z-index:0;pointer-events:none;bac
 <link rel="stylesheet" href="../tema-spongebob/css/override-sito.css?v=21">
 <script>/* Dentro la Regia: niente finestre del proiettore (c'è già lo Schermo) e niente intestazione */
 if(window.top !== window) document.documentElement.classList.add('in-regia');</script>
-<style>html.in-regia :is(header.game-header,.projector-btn,.projector-notice,.proj-open,.only-alone){display:none!important;}</style>
+<style>html.in-regia :is(header.game-header,.projector-btn,.projector-notice,.proj-open,.only-alone){display:none!important;}
+/* Dentro la Regia: niente sabbia, rana e spazio in fondo; scritte piccole leggibili */
+html.in-regia body.sb-body{padding-bottom:0!important;min-height:0!important;}html.in-regia .main{padding-bottom:12px!important;}
+html.in-regia body.sb-body::after,html.in-regia .frog-mascot{display:none!important;}
+html.in-regia :is(.turn-tag,.card-counter,.preview-tag){color:#ffd98a!important;}
+html.in-regia .conductor-preview{background:rgba(255,253,244,.12)!important;border-color:rgba(255,217,138,.55)!important;}
+html.in-regia .gallery-fab{bottom:12px;right:12px;}</style>
 </head>
 <body class="sb-body" data-sb-bolle="6" data-sb-page="taboo-conduttore">
 
@@ -319,6 +325,12 @@ let shuffled=[], cardIdx=0, pts=0, shots=0, skips=0, taboos=0;
 let timeLeft=45, totalSec=45, timerInterval=null;
 let describerId='', revealed=false, players={};
 let projectorWin=null;
+/* Pagina appena aperta = qui non c'è nessuna partita in corso. Se taboo/state è rimasto 'game'
+   da una partita interrotta (Regia ricaricata, gioco cambiato a metà), lo azzero: altrimenti il
+   proiettore mostrerebbe subito una carta vecchia con il tempo fermo. */
+if(db) db.ref('taboo/state/phase').once('value').then(s => {
+  if(s.val() === 'game' && !timerInterval){ db.ref('taboo/state').set({ phase:'idle' }); db.ref('taboo/parola').set(null); }
+});
 
 /* ── PROJECTOR ── */
 function ensureProjector(){
