@@ -103,7 +103,7 @@ body{background:var(--dark);color:var(--cream);font-family:'Courier Prime',monos
 </style>
 <link rel="stylesheet" href="../tema-spongebob/css/tema-spongebob.css?v=1">
 <link rel="stylesheet" href="../tema-spongebob/css/override-esistente.css?v=2">
-<link rel="stylesheet" href="../tema-spongebob/css/override-sito.css?v=24">
+<link rel="stylesheet" href="../tema-spongebob/css/override-sito.css?v=25">
 <script src="shared/accesso.js?v=1"></script>
 </head>
 <body class="sb-body phone" data-sb-bolle="6">
@@ -212,6 +212,7 @@ body{background:var(--dark);color:var(--cream);font-family:'Courier Prime',monos
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
 <script src="shared/firebase.js?v=2612c"></script>
 <script src="shared/common.js?v=2612d"></script>
+<script src="shared/riparti-home.js?v=1" data-role="regia"></script>
 <script>
 /* Pagine proiettabili. I giochi a un solo schermo si usano col mouse sul computer del proiettore;
    Asta, Verdetto, Quiz e Taboo si comandano dalle loro pagine del conduttore. */
@@ -241,12 +242,25 @@ let current = null;
 document.getElementById('grid').innerHTML = SCREENS.map((s,i) =>
   `<button class="tile${s.home?' home':''}" data-page="${s.page}" onclick="show(${i})"><span>${s.icon}</span>${esc(s.label)}</button>`).join('');
 
-db.ref('regia/schermo').on('value', snap => {
-  const v = snap.val();
-  current = v && v.page;
+/* Come lo Schermo: a riapertura dopo la chiusura di tutto si riparte dalla
+   home, senza mostrare/selezionare l'ultimo gioco salvato. */
+let regiaPronta = false, paginaInAttesa = null;
+function segnaPagina(page){
+  current = page;
   const s = SCREENS.find(x => x.page === current);
   document.querySelector('#now b').textContent = s ? `${s.icon} ${s.label}` : '—';
   document.querySelectorAll('.tile').forEach(t => t.classList.toggle('active', t.dataset.page === current));
+}
+RipartiHome.ready.then(esito => {
+  regiaPronta = true;
+  if(esito.reset){ segnaPagina(RipartiHome.HOME); rcPage = ''; renderRc(); }
+  else if(paginaInAttesa !== null){ segnaPagina(paginaInAttesa); rcPage = pageName(paginaInAttesa); renderRc(); }
+  paginaInAttesa = null;
+});
+db.ref('regia/schermo').on('value', snap => {
+  const v = snap.val();
+  if(!regiaPronta){ paginaInAttesa = v && v.page; return; }
+  segnaPagina(v && v.page);
 });
 
 let lastPlayers = {};
@@ -489,7 +503,10 @@ db.ref('premi/state/cats').on('value', s => { premiCats = s.val() || []; renderR
 const CONDUCTOR = { 'taboo-proiettore.html':'taboo.html', 'asta-proiettore.html':'asta.html', 'verdetto-proiettore.html':'verdetto.html' };
 let rcPage = '', rcData = null, rcFramePage = '', rcPending = false;
 const pageName = p => String(p || '').split('?')[0].split('/').pop();
-db.ref('regia/schermo').on('value', s => { rcPage = pageName(s.val() && s.val().page); renderRc(); });
+db.ref('regia/schermo').on('value', s => {
+  if(!regiaPronta) return;   /* l'esito di RipartiHome.ready riallinea rcPage */
+  rcPage = pageName(s.val() && s.val().page); renderRc();
+});
 db.ref('regia/comandi').on('value', s => { rcData = s.val(); renderRc(); });
 function sendRc(id, value){
   const it = rcData && (rcData.items || []).find(i => i.id === id);

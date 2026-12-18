@@ -100,10 +100,10 @@ body.ticker-on .sf{bottom:calc(2vh + 58px);}
 </style>
 <link rel="stylesheet" href="../tema-spongebob/css/tema-spongebob.css?v=1">
 <link rel="stylesheet" href="../tema-spongebob/css/override-esistente.css?v=2">
-<link rel="stylesheet" href="../tema-spongebob/css/override-sito.css?v=24">
+<link rel="stylesheet" href="../tema-spongebob/css/override-sito.css?v=25">
 </head>
 <body class="sb-body sb-proiettore" data-no-frog data-screen data-sb-bolle="no">
-<iframe id="frame" src="bacheca.html" allow="autoplay; fullscreen"></iframe>
+<iframe id="frame" src="../" allow="autoplay; fullscreen"></iframe>
 <div class="mood" id="mood"></div><div class="mood-vignette" id="moodV"></div>
 <div class="sf" id="sf"><span class="sf-bubble" id="sfBubble"></span></div>
 <div class="rc" id="rc"></div>
@@ -119,6 +119,7 @@ body.ticker-on .sf{bottom:calc(2vh + 58px);}
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
 <script src="shared/firebase.js?v=2612c"></script>
 <script src="shared/common.js?v=2612d"></script>
+<script src="shared/riparti-home.js?v=1" data-role="schermo"></script>
 <script>
 /* Lo schermo obbedisce alla Regia: regia/schermo = {page}, regia/fx = {type, text, t} */
 
@@ -128,17 +129,30 @@ function go(){
   if(document.documentElement.requestFullscreen) document.documentElement.requestFullscreen().catch(()=>{});
 }
 
+/* Finché non sappiamo se questa è una riapertura dopo la chiusura di tutto,
+   non applichiamo la pagina vecchia salvata in regia/schermo (dietro il gate
+   restava l'ultimo gioco): se si riparte, si mostra la home. */
+let schermoPronto = false, paginaInAttesa = null;
+function mostraPagina(page){
+  const frame = document.getElementById('frame');
+  const target = new URL(page, location.href).href;
+  if(frame.src !== target) frame.src = target;
+}
+RipartiHome.ready.then(esito => {
+  schermoPronto = true;
+  if(esito.reset) mostraPagina(RipartiHome.HOME);
+  else if(paginaInAttesa) mostraPagina(paginaInAttesa);
+  paginaInAttesa = null;
+});
 db.ref('regia/schermo').on('value', s => {
   const v = s.val();
   if(!v || !v.page) return;
-  const frame = document.getElementById('frame');
-  const target = new URL(v.page, location.href).href;
-  if(frame.src !== target) frame.src = target;
+  if(!schermoPronto){ paginaInAttesa = v.page; return; }
+  mostraPagina(v.page);
 });
 
-let fxReady = false, lastFxT = 0;
-db.ref('regia/fx').on('value', s => {
-  const fx = s.val();
+let fxReady = false, lastFxT = 0, fxInAttesa = null;
+function gestisciFx(fx){
   if(!fx) return;
   if(fx.t && fx.t === lastFxT) return;   // stesso effetto già mostrato
   /* Il primo valore di solito è un effetto vecchio e va ignorato, ma una sigla
@@ -159,6 +173,15 @@ db.ref('regia/fx').on('value', s => {
   if(fx.type === 'confetti') frogDo('dance', 3000, ['Festa!','Evviva!','Tipo… evviva!'][Math.floor(Math.random()*3)]);
   if(fx.type === 'dedica' || fx.type === 'banner') frogDo('cheer', 1200);
   if(fx.type === 'buzz' || fx.type === 'hammer') frogDo('sad', 1600);
+}
+db.ref('regia/fx').on('value', s => {
+  if(!schermoPronto){ fxInAttesa = s.val(); return; }
+  gestisciFx(s.val());
+});
+RipartiHome.ready.then(esito => {
+  /* A ripartenza gli effetti vecchi (sigla compresa) non partono da soli. */
+  if(!esito.reset && fxInAttesa) gestisciFx(fxInAttesa);
+  fxInAttesa = null;
 });
 
 /* ── Rana del proiettore (le pagine dentro lo schermo non mostrano la loro) ── */
@@ -211,9 +234,8 @@ function sigla(f){
 }
 
 /* ── Pausa con conto alla rovescia ── */
-let pzT = null;
-db.ref('regia/pausa').on('value', s => {
-  const p = s.val();
+let pzT = null, pausaInAttesa = undefined;
+function gestisciPausa(p){
   clearInterval(pzT);
   const old = document.getElementById('pz');
   if(!p || !p.until){ if(old){ old.classList.add('out'); setTimeout(() => old.remove(), 450); } return; }
@@ -231,6 +253,14 @@ db.ref('regia/pausa').on('value', s => {
     t.textContent = `${Math.floor(sec / 60)}:${String(sec % 60).padStart(2, '0')}`;
   };
   tick(); pzT = setInterval(tick, 500);
+}
+db.ref('regia/pausa').on('value', s => {
+  if(!schermoPronto){ pausaInAttesa = s.val(); return; }
+  gestisciPausa(s.val());
+});
+RipartiHome.ready.then(esito => {
+  if(!esito.reset && pausaInAttesa !== undefined) gestisciPausa(pausaInAttesa);
+  pausaInAttesa = undefined;
 });
 
 /* ── Striscia in basso: prime 3, ultima dedica, prossimo momento ── */
