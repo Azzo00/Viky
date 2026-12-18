@@ -1306,3 +1306,10 @@ body.sb-body:has(.machine) .payline{top:101px!important;}
 .sb-body .setup-input{text-align:center!important;
   font-family:'Fredoka','Nunito',sans-serif!important;font-size:19px!important;
   font-weight:700!important;color:#073b5a!important;}
+
+/* ---------- Finale: palco di nuovo a tutto schermo ----------
+   La regola dei personaggi ai lati mette .stage in position:relative;
+   nel Finale il palco nasce fixed inset:0 (dopo #bgfill) e deve restarlo,
+   altrimenti sfondo a meta' schermo e scene non centrate.
+   Premi, Asta e Verdetto proiettore restano relative. */
+.sb-proiettore #bgfill ~ .stage{position:fixed;inset:0;}
