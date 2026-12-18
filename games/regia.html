@@ -34,6 +34,10 @@ body{background:var(--dark);color:var(--cream);font-family:'Courier Prime',monos
 .banner-row button{font-family:'Special Elite',cursive;letter-spacing:2px;padding:0 16px;background:var(--gold);color:var(--brown);border:none;cursor:pointer;text-transform:uppercase;}
 .hint{font-size:12px;color:rgba(232,224,204,.6);line-height:1.6;margin-top:6px;}
 .hint a{color:var(--gold);}
+.tools{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;}
+.tools a{display:flex;flex-direction:column;align-items:center;gap:4px;padding:12px 6px;border-radius:14px;background:#fffdf4;border:2px solid #a06a32;color:#073b5a!important;text-decoration:none;font-size:24px;text-align:center;}
+.tools a small{font-size:12px;font-weight:700;line-height:1.2;color:#073b5a!important;}
+@media(max-width:420px){.tools{grid-template-columns:repeat(2,minmax(0,1fr));}}
 .tile.home{grid-column:1/-1;font-size:15px;padding:20px 10px;border-width:2px;}
 .tile.home span{font-size:30px;}
 .sc-box{border:1.5px solid var(--gold);border-radius:16px;padding:14px;background:linear-gradient(160deg,rgba(201,151,58,.12),rgba(0,0,0,.2));}
@@ -80,7 +84,7 @@ body{background:var(--dark);color:var(--cream);font-family:'Courier Prime',monos
 <header class="game-header">
   <a class="back-btn" href="../index.html">← Torna</a>
   <div class="hcenter">
-    <div class="hnum">Extra — telecomando</div>
+    <div class="hnum">Solo per il conduttore</div>
     <div class="htitle">🎛️ Regia</div>
   </div>
   <div style="width:80px"></div>
@@ -89,6 +93,14 @@ body{background:var(--dark);color:var(--cream);font-family:'Courier Prime',monos
 <main class="main">
   <div class="now" id="now">Sul proiettore: <b>—</b></div>
   <div class="hint">Sul computer del proiettore apri <a href="schermo.html" target="_blank">schermo.html</a> e premi "Avvia a schermo intero". Da qui scegli cosa mostrare. Per nascondere messaggi o foto usa la <a href="moderazione.html">Moderazione</a>. La lista degli invitati (CSV di Luma) si carica in <a href="invitati.html">Invitati</a>. Le dediche dai telefoni si approvano e si mandano a schermo dalla Moderazione. Prima della festa: <a href="controllo.html">✅ Prova generale</a>.</div>
+
+  <div class="section-title">🛠️ Strumenti del conduttore</div>
+  <div class="tools">
+    <a href="classifica.html">🏆<small>Classifica · punti e shot</small></a>
+    <a href="bacheca.html" target="_blank">🖼️<small>Bacheca</small></a>
+    <a href="foto.html" target="_blank">📷<small>Scatta e condividi</small></a>
+    <a href="moderazione.html">🧹<small>Moderazione</small></a>
+  </div>
 
   <div class="section-title">📋 Scaletta della serata</div>
   <div class="sc-box" id="scBox">

@@ -256,6 +256,9 @@ input[type="file"]{display:none;}
 .photo-card.saving .photo-placeholder::after{content:'Salvataggio…';position:absolute;inset:auto 0 0 0;background:rgba(61,43,31,.8);color:var(--gold-light);font-family:'Special Elite',cursive;font-size:11px;letter-spacing:2px;padding:6px;text-align:center;}
 .live-note{font-family:'Special Elite',cursive;font-size:10px;letter-spacing:2px;color:var(--brown);opacity:.55;text-transform:uppercase;text-align:center;margin-top:10px;}
 .game-btn.extra{border-style:dashed;}
+.sb-body a.add-msg-btn.mini-link{display:block;width:max-content;max-width:90%;margin:18px auto 0!important;padding:4px 10px!important;background:none!important;border:0!important;box-shadow:none!important;color:#073b5a!important;font-size:13px!important;letter-spacing:.5px!important;text-transform:none!important;text-decoration:underline!important;text-underline-offset:3px;opacity:.8;}
+.sb-regia-link{display:block;width:max-content;margin:6px auto 0;padding:4px 12px;font-size:12px;opacity:.45;text-decoration:none;color:inherit;}
+.sb-regia-link:hover,.sb-regia-link:focus-visible{opacity:1;}
 
 /* QR per i giocatori: visibile solo su schermi grandi (proiettore), non sui telefoni */
 .play-qr{position:fixed;right:22px;bottom:22px;z-index:900;display:none;align-items:center;gap:14px;background:rgba(15,10,5,.92);border:2px solid var(--gold);padding:12px 16px 12px 12px;box-shadow:0 10px 40px rgba(0,0,0,.5);text-decoration:none;}
@@ -446,6 +449,7 @@ input[type="file"]{display:none;}
               </div>
               <div class="cover-footer"><span>Modena, 2025</span><span>€ 3,90</span><span>Unimore Editore</span></div>
             </div>
+            <a class="add-msg-btn mini-link" href="games/grafici.html">📊 Allegato: i Grafici Assurdi</a>
           </div>
 
           <!-- SLIDE 2: Foto -->
@@ -511,7 +515,6 @@ input[type="file"]{display:none;}
     </div>
     <div class="games-grid">
       <a class="game-btn reveal" href="games/slot.html" style="transition-delay:.05s"><span class="gbicon">🎰</span><span class="gbtitle">Slot Machine</span><span class="gbdesc">Gira i rulli della laurea</span></a>
-      <a class="game-btn reveal" href="games/grafici.html" style="transition-delay:.1s"><span class="gbicon">📊</span><span class="gbtitle">Grafici Assurdi</span><span class="gbdesc">Dati ufficiali su Victoria</span></a>
       <a class="game-btn reveal" href="games/paese.html" style="transition-delay:.15s"><span class="gbicon">🌍</span><span class="gbtitle">Marketing Internazionale</span><span class="gbdesc">Indovina il paese</span></a>
       <a class="game-btn reveal feat" href="games/asta.html" style="transition-delay:.25s"><span class="live">dal telefono</span><span class="gbicon">🏦</span><span class="gbtitle">Asta Alcolica</span><span class="gbdesc">Punta meno di tutti e affronti la prova</span></a>
       <a class="game-btn reveal" href="games/roulette.html" style="transition-delay:.3s"><span class="gbicon">🎲</span><span class="gbtitle">Roulette degli Shot</span><span class="gbdesc">Chi beve lo shot vero?</span></a>
@@ -522,10 +525,6 @@ input[type="file"]{display:none;}
       <a class="game-btn reveal feat" href="games/chi-lha-detto.html" style="transition-delay:.55s"><span class="live">dal telefono</span><span class="gbicon">💬</span><span class="gbtitle">Chi l'ha detto?</span><span class="gbdesc">Victoria o un professore?</span></a>
       <a class="game-btn reveal feat" href="games/quiz.html" style="transition-delay:.6s"><span class="live">dal telefono</span><span class="gbicon">🔔</span><span class="gbtitle">Quiz a Squadre</span><span class="gbdesc">Buzzer dal telefono</span></a>
       <a class="game-btn reveal" href="games/sfida.html" style="transition-delay:.65s"><span class="gbicon">🃏</span><span class="gbtitle">Pesca la Sfida</span><span class="gbdesc">Il mazzo delle penitenze</span></a>
-      <a class="game-btn reveal extra" href="games/classifica.html" style="transition-delay:.7s"><span class="gbicon">🏆</span><span class="gbtitle">Classifica della Serata</span><span class="gbdesc">Shot e punti di tutti</span></a>
-      <a class="game-btn reveal extra" href="games/foto.html" style="transition-delay:.72s"><span class="gbicon">📷</span><span class="gbtitle">Scatta e condividi</span><span class="gbdesc">Manda foto alla bacheca</span></a>
-      <a class="game-btn reveal extra" href="games/bacheca.html" style="transition-delay:.75s"><span class="gbicon">🖼️</span><span class="gbtitle">Bacheca</span><span class="gbdesc">Messaggi e foto sul proiettore</span></a>
-      <a class="game-btn reveal extra" href="games/regia.html" style="transition-delay:.8s"><span class="gbicon">🎛️</span><span class="gbtitle">Regia</span><span class="gbdesc">Telecomando del proiettore</span></a>
     </div>
   </div>
 </div>
@@ -558,6 +557,7 @@ input[type="file"]{display:none;}
     </div>
     <button class="sb-btn sb-btn--giallo sb-btn--grande" type="button" data-sb-festeggia onclick="launchConfetti()">🎉 Festeggia!</button>
   </div>
+  <a class="sb-regia-link" href="games/regia.html" title="Solo per il conduttore">🎛️ Regia</a>
 </footer>
 
 <!-- MODAL -->
