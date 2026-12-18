@@ -263,13 +263,13 @@
     oss.observe(document.body,{subtree:true,attributes:true,attributeFilter:['class'],childList:true});
   }
   function montaAttesaViva(){
-    if(document.querySelector('.sb-waiting-decor')) return;
+    if(document.querySelector('.sb-home-hero') || document.querySelector('.sb-waiting-decor')) return;
     var base = baseTema();
     var d = document.createElement('div');
     d.className = 'sb-waiting-decor'; d.setAttribute('aria-hidden','true');
     d.innerHTML = '<img class="sb-wait-jelly-a" alt="" src="'+base+'img/decorazioni/medusa.svg">' +
       '<img class="sb-wait-jelly-b" alt="" src="'+base+'img/decorazioni/medusa.svg">' +
-      '<img class="sb-wait-frog sb-viky-rana-3d" alt="Viky Rana" src="'+base+'img/viky-rana.webp">';
+      '<img class="sb-wait-frog sb-viky-rana-identica" alt="Viky Rana" src="'+base+'img/viky-rana.webp">';
     document.body.appendChild(d);
   }
   function montaCaricamento(){
@@ -280,7 +280,7 @@
     var bolle = '';
     for(var i=0;i<18;i++){ var dim=10+Math.random()*34; bolle += '<span style="left:'+(Math.random()*98)+'vw;width:'+dim+'px;height:'+dim+'px;animation-duration:'+(2.6+Math.random()*2.6)+'s;animation-delay:-'+(Math.random()*3)+'s"></span>'; }
     o.innerHTML = '<div class="sb-loading-bubbles" aria-hidden="true">'+bolle+'</div><div class="sb-loading-box">' +
-      '<span class="sb-viky-rana-3d-wrap"><img class="sb-loading-frog sb-viky-rana-3d" alt="Viky Rana" src="'+base+'img/viky-rana.webp"></span>' +
+      '<span class="sb-viky-rana-identica-wrap"><img class="sb-loading-frog sb-viky-rana-identica" alt="Viky Rana" src="'+base+'img/viky-rana.webp"></span>' +
       '<div class="sb-loading-title">Un attimo a Bikini Bottom</div>' +
       '<div class="sb-loading-sub">Stiamo gonfiando le bolle e svegliando Gary…</div></div>';
     document.body.appendChild(o);
@@ -305,15 +305,7 @@
     setTimeout(chiudi, 12000);
   }
 
-  function caricaVikyRana3D(){
-    if(riduciMovimento || document.querySelector('script[data-sb-viky-3d]')) return;
-    var s=document.createElement('script');
-    s.src=baseTema()+'js/viky-rana-3d.js?v=1';
-    s.async=true; s.dataset.sbViky3d='1';
-    document.head.appendChild(s);
-  }
   function avvia() {
-    caricaVikyRana3D();
     var impostazione = document.body.getAttribute('data-sb-bolle');
     if (impostazione !== 'no') {
       var n = parseInt(impostazione, 10);
