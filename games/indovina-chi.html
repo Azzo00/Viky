@@ -7,11 +7,11 @@
 <meta name="theme-color" content="#073b5a">
 <title>🖼️ Indovina Chi — Laurea di Rana</title>
 <link rel="stylesheet" href="shared/style.css?v=2612c">
-<link rel="stylesheet" href="shared/indovina-chi.css?v=2">
+<link rel="stylesheet" href="shared/indovina-chi.css?v=3">
 <style>*{margin:0;padding:0;box-sizing:border-box}body{min-height:100vh}.hcenter{flex:1;text-align:center}.hnum{font-size:10px;letter-spacing:3px;text-transform:uppercase}.htitle{font-size:24px}</style>
 <link rel="stylesheet" href="../tema-spongebob/css/tema-spongebob.css?v=1">
 <link rel="stylesheet" href="../tema-spongebob/css/override-esistente.css?v=2">
-<link rel="stylesheet" href="../tema-spongebob/css/override-sito.css?v=20">
+<link rel="stylesheet" href="../tema-spongebob/css/override-sito.css?v=21">
 </head>
 <body class="sb-body">
 <header class="game-header">
@@ -32,7 +32,7 @@
     <button class="ic-btn si hidden" id="guessOkBtn" onclick="judgeGame(true)">🎉 Indovinello giusto</button>
     <button class="ic-btn no hidden" id="guessNoBtn" onclick="judgeGame(false)">🙅 Indovinello sbagliato</button>
     <button class="ic-btn alt" id="revealBtn" onclick="revealGame()">🖼️ Rivela quadro</button>
-    <button class="ic-btn danger" onclick="resetGame()">↺ Nuova partita</button>
+    <button class="ic-btn danger" id="resetBtn" onclick="resetGame()">↺ Nuova partita</button>
   </div>
   <p class="ic-hint">I giocatori entrano da Gioca sul telefono. A turno fanno 1 domanda: rispondi solo Sì o No, loro chiudono le caselline scartate sul proprio telefono.</p>
   <div class="ic-grid" id="grid"></div>
@@ -62,8 +62,8 @@ function startGame(){
 function answerGame(v){ update(s => IC.answer(s, v)); }
 function nextGame(){ update(s => IC.nextTurn(s)); }
 function judgeGame(ok){ update(s => IC.judgeGuess(s, ok)); if(ok) Fx.confetti(90); }
-function revealGame(){ if(confirm('Rivelare il quadro a tutti?')) update(s => IC.reveal(s)); }
-function resetGame(){ if(confirm('Nuova partita? Domande e turno ripartono da zero.')) update(s => IC.reset(s)); }
+function revealGame(){ if(state.phase === 'attesa' || state.revealed) return; if(confirm('Rivelare il quadro a tutti? La partita finisce.')) update(s => IC.reveal(s)); }
+function resetGame(){ if(state.phase === 'attesa') return; if(confirm('Nuova partita? La partita in corso viene chiusa e domande e turno ripartono da zero.')) update(s => IC.reset(s)); }
 function render(){
   document.getElementById('status').textContent = IC.phaseText(state, '');
   const list = IC.orderedPlayers(players);
@@ -80,7 +80,8 @@ function render(){
   document.getElementById('nextBtn').disabled = state.phase !== 'esito';
   document.getElementById('guessOkBtn').classList.toggle('hidden', state.phase !== 'indovinello');
   document.getElementById('guessNoBtn').classList.toggle('hidden', state.phase !== 'indovinello');
-  document.getElementById('revealBtn').disabled = !!state.revealed;
+  document.getElementById('revealBtn').disabled = state.phase === 'attesa' || !!state.revealed;
+  document.getElementById('resetBtn').disabled = state.phase === 'attesa';
   document.getElementById('grid').innerHTML = IC.config.persone.map(p => IC.faceCard(p)).join('');
   const hist = state.history || [];
   document.getElementById('history').innerHTML = hist.length

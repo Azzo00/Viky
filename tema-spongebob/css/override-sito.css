@@ -1773,3 +1773,7 @@ html:not(.rc-on) body.sb-body[data-sb-page="taboo-conduttore"]:has(#setupScreen)
   .sb-proiettore[data-screen] .start h1{padding:16px 24px 20px;}
   .sb-proiettore .controls{bottom:12px!important;}
 }
+
+/* Finale: titolo centrato nella tavola, niente metà vuota */
+.sb-proiettore:has(#bgfill) .start .huge{
+  width:fit-content;margin-inline:auto;text-align:center;}
