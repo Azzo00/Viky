@@ -2445,3 +2445,87 @@ body.sb-roulette .sb-waiting-decor .sb-wait-frog-pos{bottom:84px!important;z-ind
 .sb-transition .sb-transition-viky .sb-viky-video-wrap{
   position:relative;inset:auto;border:0;border-radius:0;background:none;animation:none;
 }
+
+
+/* ============================================================
+   AUDIT INTERMEZZI: sigle/aperture protagoniste e coerenti
+   Host trasparenti prima 151px a 720p, in cornice 187px:
+   ora stessa presenza visiva, compensando le proporzioni.
+   ============================================================ */
+.sb-proiettore .overlay.sg{
+  padding:2.2vh 3vw!important;box-sizing:border-box;gap:1vh;overflow:hidden;}
+.sb-proiettore .overlay.sg .sg-host{
+  height:min(40vh,380px);width:auto;max-width:48vw;object-fit:contain;
+  margin:0!important;flex:none;}
+.sb-proiettore .overlay.sg .sg-host--squiddi-laureato{height:min(31vh,300px);}
+.sb-proiettore .overlay.sg .sg-host--plankton-laureato{height:min(44vh,410px);}
+.sb-proiettore .overlay.sg .sg-host.framed{height:min(39vh,370px);}
+.sb-proiettore .overlay.sg .sg-host--patrick-laureato{height:min(42vh,400px);}
+.sb-proiettore .overlay.sg .sg-host--spongebob-laureato{height:min(37vh,350px);}
+.sb-proiettore .overlay.sg .sg-host--gary{height:min(35vh,330px);}
+.sb-proiettore .overlay.sg .sg-icon{font-size:clamp(120px,24vh,230px);line-height:1;}
+.sb-proiettore .overlay.sg .sg-kicker{
+  margin:0!important;font-size:clamp(19px,2vw,28px)!important;line-height:1.15;
+  letter-spacing:5px!important;}
+.sb-proiettore .overlay.sg .sg-title{
+  margin:0!important;font-size:clamp(72px,10vw,160px)!important;line-height:.98!important;
+  max-width:96vw;}
+.sb-proiettore .overlay.sg .sg-title--medio{font-size:clamp(58px,8vw,132px)!important;}
+.sb-proiettore .overlay.sg .sg-title--lungo{font-size:clamp(50px,6.8vw,112px)!important;}
+.sb-proiettore .overlay.sg .sg-rules{
+  display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;
+  width:min(1220px,94vw);max-width:94vw;margin-top:.6vh;}
+.sb-proiettore .overlay.sg .sg-rule{
+  justify-content:center;text-align:left;padding:15px 20px!important;border-radius:20px;
+  font-size:clamp(20px,2.35vw,34px)!important;line-height:1.18!important;min-height:76px;
+  box-sizing:border-box;}
+.sb-proiettore .overlay.sg .sg-rule b{flex:none;width:1.65em;height:1.65em;}
+
+/* Pausa e red carpet: stessa scala protagonista delle sigle */
+.sb-proiettore .pz-frog{width:min(34vh,320px)!important;}
+.sb-proiettore .pz-title{font-size:clamp(64px,8vw,120px)!important;margin-top:1vh!important;line-height:1!important;}
+.sb-proiettore .pz-time{font-size:clamp(96px,14vw,210px)!important;}
+.sb-proiettore .pz-sub{font-size:clamp(18px,2vw,28px)!important;margin-top:1vh!important;}
+.sb-proiettore .pz-next{font-size:clamp(22px,2.6vw,36px)!important;margin-top:2vh!important;}
+.sb-proiettore .rc .rana-av{--s:clamp(150px,22vh,230px);}
+.sb-proiettore .rc .n{font-size:clamp(54px,7vw,112px)!important;}
+
+/* Aperture pagine gioco: titoli e host header coerenti */
+.sb-body .setup-title{font-size:clamp(38px,5.2vw,68px)!important;line-height:1.04!important;}
+.sb-body .wait-title{font-size:clamp(30px,4.6vw,54px)!important;line-height:1.12!important;}
+body.sb-body:not(.sb-premi) .big-title{font-size:clamp(54px,7vw,106px)!important;line-height:1.02!important;}
+@media(min-width:1000px){
+  .sb-body:not(.big) .game-header{min-height:112px;padding-right:224px!important;}
+  .sb-body:not(.big) .sb-host{width:96px;height:96px;}
+  .sb-body:not(.big) .sb-host-deco{right:172px;width:46px;height:46px;}
+}
+.sb-waiting-decor .sb-wait-frog-pos,
+.sb-waiting-decor .sb-wait-frog-pos .sb-wait-frog{width:128px;height:128px;}
+
+@media(max-width:680px){
+  .sb-proiettore .overlay.sg{padding:18px 14px!important;gap:8px;}
+  .sb-proiettore .overlay.sg .sg-host{height:min(29vh,250px);max-width:78vw;}
+  .sb-proiettore .overlay.sg .sg-host--squiddi-laureato{height:min(24vh,210px);}
+  .sb-proiettore .overlay.sg .sg-host--plankton-laureato{height:min(34vh,290px);}
+  .sb-proiettore .overlay.sg .sg-host.framed{height:min(30vh,255px);}
+  .sb-proiettore .overlay.sg .sg-host--patrick-laureato{height:min(32vh,275px);}
+  .sb-proiettore .overlay.sg .sg-host--spongebob-laureato{height:min(28vh,240px);}
+  .sb-proiettore .overlay.sg .sg-host--gary{height:min(27vh,230px);}
+  .sb-proiettore .overlay.sg .sg-kicker{font-size:18px!important;letter-spacing:3.5px!important;}
+  .sb-proiettore .overlay.sg .sg-title{font-size:clamp(52px,15vw,68px)!important;}
+  .sb-proiettore .overlay.sg .sg-title--medio{font-size:clamp(46px,13vw,60px)!important;}
+  .sb-proiettore .overlay.sg .sg-title--lungo{font-size:clamp(40px,11vw,52px)!important;}
+  .sb-proiettore .overlay.sg .sg-rules{grid-template-columns:1fr;gap:9px;width:100%;max-width:100%;}
+  .sb-proiettore .overlay.sg .sg-rule{
+    min-height:0;padding:11px 15px!important;font-size:19px!important;border-radius:16px;}
+  .sb-proiettore .pz-frog{width:min(30vh,240px)!important;}
+  .sb-proiettore .pz-title{font-size:clamp(52px,15vw,72px)!important;}
+  .sb-proiettore .pz-time{font-size:clamp(82px,24vw,120px)!important;}
+  .sb-body .setup-title{font-size:clamp(32px,9vw,42px)!important;}
+  .sb-body .wait-title{font-size:clamp(28px,8vw,36px)!important;}
+  body.sb-body:not(.sb-premi) .big-title{font-size:clamp(42px,12vw,58px)!important;}
+  .sb-body .game-header{padding-right:112px!important;min-height:78px;}
+  .sb-host{width:50px;height:62px;}
+  .sb-waiting-decor .sb-wait-frog-pos,
+  .sb-waiting-decor .sb-wait-frog-pos .sb-wait-frog{width:84px;height:84px;}
+}
