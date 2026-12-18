@@ -2396,3 +2396,52 @@ body.sb-roulette .sb-waiting-decor .sb-wait-frog-pos{bottom:84px!important;z-ind
   .sb-home-viky-rana-medaglione .sb-viky-video{display:none!important;}
   .sb-home-viky-rana-medaglione .sb-viky-video-wrap>img{opacity:1!important;}
 }
+
+/* Viky Rana protagonista negli intermezzi: grande su proiettore, contenuta su telefono */
+.sb-transition .sb-transition-viky{
+  left:50%;top:calc(50% - 54px);bottom:auto;
+  transform:translate(-50%,-50%);
+}
+.sb-transition .sb-transition-viky .sb-viky-video-wrap,
+.sb-transition .sb-transition-viky img{
+  width:min(52vh,42vw,520px);height:min(52vh,42vw,520px);
+}
+.sb-transition .sb-transition-label{
+  bottom:5vh;z-index:3;max-width:calc(100vw - 48px);box-sizing:border-box;
+  text-align:center;
+}
+.sb-loading{padding:18px;}
+.sb-loading-box{
+  width:min(780px,calc(100vw - 36px));max-width:780px;box-sizing:border-box;
+  padding:clamp(18px,3vh,30px) clamp(20px,4vw,42px);
+}
+.sb-loading .sb-viky-video-wrap,
+.sb-loading-frog.sb-viky-rana-identica{
+  width:min(46vh,38vw,440px);height:min(46vh,38vw,440px);
+}
+.sb-loading-title{font-size:clamp(30px,4.6vw,56px);}
+.sb-waiting-decor .sb-wait-frog-pos,
+.sb-waiting-decor .sb-wait-frog-pos .sb-wait-frog{width:108px;height:108px;}
+@media(max-width:680px){
+  .sb-transition .sb-transition-viky{top:calc(50% - 64px);}
+  .sb-transition .sb-transition-viky .sb-viky-video-wrap,
+  .sb-transition .sb-transition-viky img{
+    width:min(44vh,72vw,320px);height:min(44vh,72vw,320px);
+  }
+  .sb-transition .sb-transition-label{
+    bottom:24px;max-width:calc(100vw - 24px);padding:10px 16px;
+    font-size:21px;line-height:1.15;white-space:normal;
+  }
+  .sb-loading{padding:12px;}
+  .sb-loading-box{width:calc(100vw - 24px);padding:18px 16px 20px;}
+  .sb-loading .sb-viky-video-wrap,
+  .sb-loading-frog.sb-viky-rana-identica{
+    width:min(34vh,62vw,260px);height:min(34vh,62vw,260px);
+  }
+  .sb-loading-title{font-size:clamp(28px,9vw,38px);}
+  .sb-waiting-decor .sb-wait-frog-pos,
+  .sb-waiting-decor .sb-wait-frog-pos .sb-wait-frog{width:72px;height:72px;}
+}
+.sb-transition .sb-transition-viky .sb-viky-video-wrap{
+  position:relative;inset:auto;border:0;border-radius:0;background:none;animation:none;
+}
