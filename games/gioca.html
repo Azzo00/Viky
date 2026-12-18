@@ -5,6 +5,9 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <link rel="icon" type="image/svg+xml" href="../tema-spongebob/img/decorazioni/rana.svg">
 <meta name="theme-color" content="#073b5a">
+<meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+<meta http-equiv="Pragma" content="no-cache">
+<meta http-equiv="Expires" content="0">
 <title>📱 Gioca — Laurea di Rana</title>
 <link rel="stylesheet" href="shared/style.css?v=2612c">
 <style>
@@ -118,8 +121,12 @@ body{background:var(--dark);color:var(--cream);font-family:'Courier Prime',monos
     <button onclick="openGame('taboo')"><span>🃏</span>Taboo</button>
     <button onclick="openGame('indovina')"><span>🖼️</span>Indovina Chi</button>
   </div>
+  <div class="list-title">Se chiudi la pagina</div>
+  <button class="big-btn alt" onclick="copyPersonalLink()">🔗 Salva il mio link personale</button>
+  <div class="sub" id="personalLinkHint" style="margin:8px 0 4px">Aprilo per rientrare senza rimettere il nome.</div>
   <div class="list-title">Il tuo nome</div>
   <button class="big-btn alt" onclick="changeName()">✎ Cambia nome</button>
+  <div class="sub" id="rientroDiag" style="margin-top:18px;font-size:9px;opacity:.55"></div>
 </div>
 
 <iframe id="frame" class="hidden" title="Gioco"></iframe>
@@ -127,7 +134,7 @@ body{background:var(--dark);color:var(--cream);font-family:'Courier Prime',monos
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
 <script src="shared/firebase.js?v=2612c"></script>
-<script src="shared/common.js?v=2612e"></script>
+<script src="shared/common.js?v=2612f"></script>
 <script>
 /* Ingresso unico dei giocatori: si scansiona un QR, si sceglie il nome una volta,
    poi la pagina segue regia/telefoni e carica da sola il gioco giusto. */
@@ -171,6 +178,8 @@ function setManual(on){
 }
 
 function renderNameScreen(){
+  const known = Player.name();
+  if(known && !document.getElementById('nameInput').value) document.getElementById('nameInput').value = known;
   const hasList = Object.keys(guests).length > 0;
   const picking = hasList && !manualMode;
   document.getElementById('pickBox').classList.toggle('hidden', !picking);
@@ -205,6 +214,20 @@ function pickGuest(k){
 }
 document.getElementById('nameInput').addEventListener('keydown', e => { if(e.key === 'Enter') saveName(); });
 
+async function copyPersonalLink(){
+  const link = Player.personalLink();
+  try{
+    if(navigator.share){ await navigator.share({ title:'Rientra alla festa di Viky', url:link }); return; }
+    await navigator.clipboard.writeText(link);
+    document.getElementById('personalLinkHint').textContent = 'Link copiato: incollalo nelle note o mandalo a te stesso.';
+  }catch(e){
+    document.getElementById('personalLinkHint').textContent = link;
+  }
+}
+function paintRientroDiag(){
+  const el=document.getElementById('rientroDiag');
+  if(el) el.textContent = RIENTRO_VERSION + ' · ' + (Player.name() ? 'nome salvato' : 'nome assente');
+}
 function changeName(){
   document.getElementById('nameInput').value = Player.name();
   document.getElementById('search').value = '';
@@ -239,6 +262,7 @@ function load(game){
 
 function showLobby(byHand){
   if(byHand) manual = true;
+  Player.migrate(); paintRientroDiag();
   paintMyRana();
   document.getElementById('hello').textContent = `Ciao ${Player.name()}!`;
   document.getElementById('backToGame').classList.toggle('hidden', !(byHand && GAMES[regiaGame]));
@@ -258,6 +282,7 @@ function followRegia(){
 }
 
 function start(){
+  Player.migrate(); paintRientroDiag();
   document.getElementById('meName').textContent = Player.name();
   announce();
   Rana.sync();                       // aggiorna il nome legato alla rana

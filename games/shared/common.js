@@ -339,6 +339,7 @@ const Mod = {
    chiusura; il cookie (stessa origine, 60 giorni) permette di rientrare
    senza richiedere il nome. Ogni accesso è protetto: se uno storage è
    bloccato, l'altro continua a funzionare. */
+const RIENTRO_VERSION = 'rientro-2';
 const PlayerStore = {
   get(key){
     try{
@@ -360,9 +361,12 @@ const PlayerStore = {
     try{ if(v) localStorage.setItem(key, v); else localStorage.removeItem(key); }catch(e){}
     try{
       const secure = location.protocol === 'https:' ? '; Secure' : '';
-      document.cookie = v
-        ? `${key}=${encodeURIComponent(v)}; Max-Age=${60*24*60*60}; Path=/; SameSite=Lax${secure}`
-        : `${key}=; Max-Age=0; Path=/; SameSite=Lax${secure}`;
+      const base = location.pathname.includes('/Viky/') ? '/Viky/' : '/';
+      [base, '/'].filter((x,i,a)=>a.indexOf(x)===i).forEach(path => {
+        document.cookie = v
+          ? `${key}=${encodeURIComponent(v)}; Max-Age=${60*24*60*60}; Path=${path}; SameSite=Lax${secure}`
+          : `${key}=; Max-Age=0; Path=${path}; SameSite=Lax${secure}`;
+      });
     }catch(e){}
     return v;
   },
@@ -386,7 +390,41 @@ const Player = {
   },
   guestKey(){ return PlayerStore.get('vikyGuestKey'); },
   setGuestKey(k){ return PlayerStore.set('vikyGuestKey', k || ''); },
+  migrate(){
+    const id = Player.id(), name = Player.name(), guest = Player.guestKey();
+    if(id) PlayerStore.set('vikyPlayerId', id);
+    if(name) PlayerStore.set('vikyPlayerName', name);
+    if(guest) PlayerStore.set('vikyGuestKey', guest);
+    ['vikyRana','vikyRanaScelta'].forEach(k=>{ const v=PlayerStore.get(k); if(v) PlayerStore.set(k,v); });
+    return { id, name, guest };
+  },
+  restoreFromUrl(){
+    try{
+      const q = new URLSearchParams(location.search);
+      const id = (q.get('io') || q.get('id') || '').trim().slice(0,40);
+      const name = (q.get('nome') || q.get('name') || '').trim().slice(0,24);
+      const guest = (q.get('guest') || '').trim().slice(0,80);
+      if(id) PlayerStore.set('vikyPlayerId', id);
+      if(name) PlayerStore.set('vikyPlayerName', name);
+      if(guest) PlayerStore.set('vikyGuestKey', guest);
+      if(id || name || guest){
+        q.delete('io'); q.delete('id'); q.delete('nome'); q.delete('name'); q.delete('guest');
+        const qs = q.toString();
+        history.replaceState(null, '', location.pathname + (qs ? '?' + qs : '') + location.hash);
+      }
+    }catch(e){}
+    return Player.migrate();
+  },
+  personalLink(){
+    const me = Player.migrate();
+    const u = new URL('gioca.html', location.href.includes('/games/') ? location.href : new URL('games/', location.href).href);
+    if(me.id) u.searchParams.set('io', me.id);
+    if(me.name) u.searchParams.set('nome', me.name);
+    if(me.guest) u.searchParams.set('guest', me.guest);
+    return u.href;
+  },
 };
+Player.restoreFromUrl();
 
 /* ── RANA PERSONALE: ogni invitato sceglie colore e accessorio (Firebase: regia/rane/{playerId} = {name,c,a,t}) ── */
 const Rana = (() => {
