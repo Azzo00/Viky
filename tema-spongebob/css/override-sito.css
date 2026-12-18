@@ -1425,3 +1425,83 @@ body.sb-body:has(.machine) .reel-fallback span.centro{font-size:54px!important;}
 /* Icona telefono affidabile nei titoli condivisione */
 .sb-body .sb-phone-icon{
   display:inline-block;vertical-align:-4px;margin-right:6px;color:#b3231b;}
+
+/* ---------- Leggibilita proiettore/telefono (check 18/12) ---------- */
+/* Asta proiettore: testi di attesa blu mare grandi sul pannello crema,
+   come Verdetto proiettore; niente crema su crema. */
+.sb-proiettore .pj-card .join-hint{
+  color:#073b5a!important;background:#dff6fd;border:3px solid rgba(11,90,131,.35);
+  border-radius:999px;padding:10px 24px;margin-top:2vh;
+  font-family:'Fredoka','Nunito',sans-serif!important;font-weight:700;
+  font-size:clamp(19px,2.2vw,28px)!important;letter-spacing:.4px!important;
+  text-transform:none!important;line-height:1.3;text-shadow:none!important;}
+.sb-proiettore .pj-card .eyebrow{color:#b3231b!important;opacity:1!important;
+  font-size:clamp(15px,1.7vw,22px)!important;text-shadow:none!important;}
+.sb-proiettore .pj-card .lot-desc{color:#073b5a!important;text-shadow:none!important;}
+.sb-proiettore .pj-card .verdict.pending{color:#0b5a83!important;}
+.sb-proiettore .pj-card .board-row{color:#073b5a!important;}
+.sb-proiettore .pj-card .qr-lbl{color:#073b5a!important;font-weight:700;}
+
+/* Taboo proiettore: spiegazione attesa in pillola scura, testo crema spesso */
+.sb-proiettore .waiting-sub{
+  display:inline-block;max-width:min(980px,90vw);
+  background:rgba(5,44,68,.94);color:#fff3cf!important;
+  border:3px solid #fff3cf;border-radius:999px;padding:14px 28px;
+  font-family:'Fredoka','Nunito',sans-serif!important;font-weight:700;
+  font-size:clamp(20px,2.4vw,30px)!important;line-height:1.35;
+  letter-spacing:.2px!important;text-shadow:none!important;opacity:1!important;}
+
+/* Quiz buzzer: attesa su card crema, testo grande da telefono */
+#closedScreen{
+  background:rgba(255,253,244,.97);border:4px solid #a06a32;border-radius:26px;
+  box-shadow:0 12px 0 rgba(7,59,90,.45),0 26px 50px rgba(4,38,58,.35);
+  padding:30px 24px 34px;}
+#closedScreen .frog{margin-bottom:8px;}
+#closedScreen .wait-title{
+  color:#073b5a!important;text-shadow:none!important;
+  font-size:clamp(30px,8vw,42px)!important;line-height:1.15;margin-bottom:14px;}
+#closedScreen .wait-sub{
+  color:#0b5a83!important;text-shadow:none!important;opacity:1!important;
+  font-family:'Fredoka','Nunito',sans-serif!important;font-weight:700;
+  font-size:18px!important;letter-spacing:.2px!important;
+  text-transform:none!important;line-height:1.55;}
+
+/* Home Grafici: valore fuori dalla barra, mai tagliato sulle barre corte
+   (es. 30m al 5%): spazio riservato a destra della traccia. */
+.sb-body .bar-track{overflow:visible!important;margin-right:92px;}
+.sb-body .bar-fill{overflow:visible!important;}
+.sb-body .bar-val{
+  left:calc(100% + 9px);right:auto!important;white-space:nowrap;
+  color:#073b5a!important;font-size:13px!important;font-weight:800;
+  text-shadow:none!important;}
+@media(max-width:560px){
+  .sb-body .bar-track{margin-right:76px;}
+  .sb-body .bar-val{font-size:11px!important;left:calc(100% + 7px);}
+}
+
+/* Home: QR "Si gioca!" piu compatto, copre meno contenuto in scroll;
+   z-index invariato 250, Festeggia libero a fine pagina. */
+.sb-body .play-qr{right:16px!important;bottom:16px!important;
+  padding:10px 12px!important;gap:10px!important;z-index:250!important;}
+.sb-body .play-qr .q svg,.sb-body .play-qr .q img{width:104px!important;height:104px!important;}
+.sb-body .play-qr .t{font-size:11px!important;line-height:1.65!important;}
+.sb-body .play-qr .t b{font-size:20px!important;}
+@media (min-width:1000px) and (hover:hover){
+  .sb-body .sb-footer-in{padding-bottom:196px!important;}
+}
+
+/* Taboo conduttore: setup compatto e pulsante Inizia sempre raggiungibile */
+body.sb-body:has(#setupScreen) .main{align-items:flex-start!important;padding-top:20px!important;}
+body.sb-body:has(#setupScreen) .setup-box{padding:26px 34px 30px!important;}
+body.sb-body:has(#setupScreen) .setup-title{font-size:clamp(34px,5vw,46px)!important;}
+body.sb-body:has(#setupScreen) .setup-sub{margin-bottom:16px!important;}
+body.sb-body:has(#setupScreen) .how-it-works{margin-bottom:16px!important;padding:14px 18px!important;}
+body.sb-body:has(#setupScreen) .how-list li{line-height:1.55!important;}
+body.sb-body:has(#setupScreen) .projector-notice{margin-bottom:16px!important;padding:11px 15px!important;}
+body.sb-body:has(#setupScreen) .start-btn{
+  position:sticky!important;bottom:16px;z-index:20;
+  box-shadow:0 10px 26px rgba(4,38,58,.45)!important;}
+@media(max-width:560px){
+  body.sb-body:has(#setupScreen) .setup-box{padding:22px 16px 26px!important;}
+  body.sb-body:has(#setupScreen) .start-btn{width:100%;padding:16px 12px!important;}
+}
