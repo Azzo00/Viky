@@ -1777,3 +1777,111 @@ html:not(.rc-on) body.sb-body[data-sb-page="taboo-conduttore"]:has(#setupScreen)
 /* Finale: titolo centrato nella tavola, niente metà vuota */
 .sb-proiettore:has(#bgfill) .start .huge{
   width:fit-content;margin-inline:auto;text-align:center;}
+
+/* ---------- Dado delle Conseguenze: cubo 3D vero ---------- */
+/* Il vecchio dado si fermava piatto frontale e sembrava un quadrato crema.
+   Ora: cubo con prospettiva, 3 lati visibili a riposo, numero+icona+categoria
+   su ogni faccia, ombra a terra che segue il rimbalzo. */
+.sb-body:has(#dice) .main{padding:18px 20px 30px;}
+.sb-body:has(#dice) #gameScreen{max-width:1040px;}
+.sb-body:has(#dice) .turn-bar{
+  background:rgba(5,44,68,.88);border:3px solid #fff3cf;border-radius:18px;
+  padding:10px 20px;margin-bottom:14px;box-shadow:0 8px 24px rgba(4,38,58,.4);}
+.sb-body:has(#dice) .turn-label{color:#9fe3ff!important;font-weight:700;}
+.sb-body:has(#dice) .turn-name{color:#ffd93b!important;font-size:30px;}
+.sb-body:has(#dice) .turn-count{color:#fff3cf!important;font-weight:700;font-size:14px;}
+/* Il nome di chi tocca e' gia' grande nella barra: niente chip duplicata */
+.sb-body:has(#dice) .player-chip.active{display:none;}
+.sb-body:has(#dice) .players-strip{margin-bottom:10px;}
+.sb-body:has(#dice) .players-strip:empty{margin:0;}
+.sb-body:has(#dice) .player-chip{
+  background:rgba(5,44,68,.78);border:2px solid rgba(255,243,207,.55);
+  color:#fff3cf!important;border-radius:999px;font-weight:700;}
+
+.sb-body:has(#dice) .dice-scene{
+  --dice-size:clamp(168px,24vh,218px);
+  width:calc(var(--dice-size) * 1.45);height:calc(var(--dice-size) * 1.32);
+  perspective:950px;margin:6px auto 4px;position:relative;cursor:pointer;}
+.sb-body:has(#dice) .dice-scene::after{ /* ombra a terra */
+  content:"";position:absolute;left:50%;bottom:2px;width:72%;height:26px;
+  transform:translateX(-50%);border-radius:50%;pointer-events:none;
+  background:radial-gradient(ellipse at center,rgba(3,26,42,.62),rgba(3,26,42,0) 68%);}
+.sb-body:has(#dice) .dice-scene.rolling::after{animation:sb-dice-shadow 1.9s ease-out both;}
+@keyframes sb-dice-shadow{
+  0%{transform:translateX(-50%) scale(1);opacity:1;}
+  24%{transform:translateX(-50%) scale(.62);opacity:.55;}
+  48%{transform:translateX(-50%) scale(1.08);opacity:1;}
+  66%{transform:translateX(-50%) scale(.78);opacity:.7;}
+  82%{transform:translateX(-50%) scale(1.03);opacity:1;}
+  92%{transform:translateX(-50%) scale(.94);opacity:.9;}
+  100%{transform:translateX(-50%) scale(1);opacity:1;}}
+.sb-body:has(#dice) .dice-wrap{
+  position:absolute;left:50%;top:44%;width:var(--dice-size);height:var(--dice-size);
+  margin:calc(var(--dice-size) / -2) 0 0 calc(var(--dice-size) / -2);
+  transform-style:preserve-3d;}
+.sb-body:has(#dice) .dice{
+  width:var(--dice-size);height:var(--dice-size);position:relative;
+  transform-style:preserve-3d;transition:none;filter:none;will-change:transform;}
+.sb-body:has(#dice) .face{
+  position:absolute;inset:0;width:var(--dice-size);height:var(--dice-size);
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;
+  border:5px solid #6f451a;border-radius:22px;backface-visibility:hidden;
+  background:
+    radial-gradient(circle at 32% 26%,rgba(255,255,255,.95),rgba(255,255,255,0) 46%),
+    linear-gradient(145deg,#fffdf4 0%,#fff3cf 58%,#f3d894 100%);
+  box-shadow:inset 0 0 0 3px rgba(160,106,50,.35),inset -14px -18px 28px rgba(111,69,26,.28),
+    inset 10px 12px 22px rgba(255,255,255,.75);
+  color:#6f451a;font-size:inherit;}
+/* Ombreggiatura diversa per lato: il volume si legge anche da lontano */
+.sb-body:has(#dice) .face.f1{transform:rotateY(0deg) translateZ(calc(var(--dice-size) / 2));}
+.sb-body:has(#dice) .face.f6{transform:rotateY(180deg) translateZ(calc(var(--dice-size) / 2));filter:brightness(.82);}
+.sb-body:has(#dice) .face.f2{transform:rotateY(90deg) translateZ(calc(var(--dice-size) / 2));filter:brightness(.9);}
+.sb-body:has(#dice) .face.f5{transform:rotateY(-90deg) translateZ(calc(var(--dice-size) / 2));filter:brightness(.94);}
+.sb-body:has(#dice) .face.f3{transform:rotateX(90deg) translateZ(calc(var(--dice-size) / 2));filter:brightness(1.05);}
+.sb-body:has(#dice) .face.f4{transform:rotateX(-90deg) translateZ(calc(var(--dice-size) / 2));filter:brightness(.78);}
+.sb-body:has(#dice) .face-num{
+  position:absolute;top:8px;left:14px;font-family:'Luckiest Guy','Bangers',cursive;
+  font-size:calc(var(--dice-size) * .21);line-height:1;color:#b3231b;
+  text-shadow:2px 2px 0 rgba(111,69,26,.35);}
+.sb-body:has(#dice) .face-icon{font-size:calc(var(--dice-size) * .4);line-height:1.05;
+  filter:drop-shadow(0 5px 4px rgba(111,69,26,.35));}
+.sb-body:has(#dice) .face-cat{
+  font-family:'Special Elite',cursive;font-weight:700;text-transform:uppercase;
+  letter-spacing:2px;font-size:calc(var(--dice-size) * .072);color:#6f451a;
+  background:rgba(255,217,59,.55);border:2px solid rgba(111,69,26,.5);
+  border-radius:999px;padding:2px 10px;max-width:92%;white-space:nowrap;overflow:hidden;}
+
+/* Card conseguenza compatta, sincronizzata con l'atterraggio */
+.sb-body:has(#dice) .result-card{padding:24px 26px 22px;border-radius:20px;}
+.sb-body:has(#dice) .result-emoji{font-size:44px;margin:4px 0 8px;}
+.sb-body:has(#dice) .result-shots{font-size:32px;padding:6px 22px;margin-top:12px;}
+.sb-body:has(#dice) #resultArea{margin-bottom:14px!important;}
+.sb-body:has(#dice) #resultArea:empty::before{
+  content:"🎲  Lancia il dado: la conseguenza appare qui";
+  display:flex;align-items:center;justify-content:center;text-align:center;
+  min-height:150px;padding:20px;border:3px dashed rgba(255,243,207,.65);border-radius:20px;
+  background:rgba(5,44,68,.55);color:#fff3cf;font-weight:700;font-size:18px;}
+
+/* Proiettore/desktop: dado a sinistra, conseguenza a destra, una schermata */
+@media(min-width:900px){
+  .sb-body:has(#dice) #gameScreen:not(.hidden){
+    display:grid;grid-template-columns:minmax(320px,430px) 1fr;
+    grid-template-areas:"turn turn" "strip strip" "dice result" "roll result";
+    column-gap:34px;align-items:center;}
+  .sb-body:has(#dice) .turn-bar{grid-area:turn;}
+  .sb-body:has(#dice) .players-strip{grid-area:strip;}
+  .sb-body:has(#dice) .dice-scene{grid-area:dice;--dice-size:clamp(190px,27vh,232px);}
+  .sb-body:has(#dice) #resultArea{grid-area:result;margin-bottom:0!important;}
+  .sb-body:has(#dice) .roll-btn{grid-area:roll;}
+  .sb-body:has(#dice) #resultArea:empty::before{min-height:230px;}
+}
+/* Telefono: cubo grande, card sotto */
+@media(max-width:899px){
+  .sb-body:has(#dice) .dice-scene{--dice-size:clamp(164px,46vw,196px);}
+  .sb-body:has(#dice) .turn-name{font-size:25px;}
+  .sb-body:has(#dice) .result-card{padding:20px 18px 18px;}
+  .sb-body:has(#dice) #resultArea:empty::before{min-height:104px;font-size:16px;}
+}
+@media(prefers-reduced-motion:reduce){
+  .sb-body:has(#dice) .dice-scene.rolling::after{animation-duration:.3s;}
+}
