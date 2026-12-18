@@ -334,23 +334,58 @@ const Mod = {
 /* ── GIOCATORE (identità unica per tutti i giochi dal telefono) ──
    Si sceglie il nome una volta sola (in gioca.html o in qualsiasi pagina giocatori) e vale ovunque.
    Ripresi i vecchi id/nomi, così chi era già iscritto non perde nulla. */
+/* Identità robusta al rientro: localStorage + cookie specchio.
+   Alcuni telefoni aprono il QR in una webview che svuota localStorage alla
+   chiusura; il cookie (stessa origine, 60 giorni) permette di rientrare
+   senza richiedere il nome. Ogni accesso è protetto: se uno storage è
+   bloccato, l'altro continua a funzionare. */
+const PlayerStore = {
+  get(key){
+    try{
+      const v = localStorage.getItem(key);
+      if(v) return v;
+    }catch(e){}
+    try{
+      const m = document.cookie.match(new RegExp('(?:^|; )' + key.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '=([^;]*)'));
+      if(m){
+        const v = decodeURIComponent(m[1]);
+        try{ localStorage.setItem(key, v); }catch(e){}
+        return v;
+      }
+    }catch(e){}
+    return '';
+  },
+  set(key, value){
+    const v = String(value ?? '');
+    try{ if(v) localStorage.setItem(key, v); else localStorage.removeItem(key); }catch(e){}
+    try{
+      const secure = location.protocol === 'https:' ? '; Secure' : '';
+      document.cookie = v
+        ? `${key}=${encodeURIComponent(v)}; Max-Age=${60*24*60*60}; Path=/; SameSite=Lax${secure}`
+        : `${key}=; Max-Age=0; Path=/; SameSite=Lax${secure}`;
+    }catch(e){}
+    return v;
+  },
+};
 const Player = {
   id(){
-    let id = localStorage.getItem('vikyPlayerId') || localStorage.getItem('astaPlayerId')
-          || localStorage.getItem('verdettoPlayerId') || localStorage.getItem('quizPlayerId');
+    let id = PlayerStore.get('vikyPlayerId') || PlayerStore.get('astaPlayerId')
+          || PlayerStore.get('verdettoPlayerId') || PlayerStore.get('quizPlayerId');
     if(!id) id = 'p' + Math.random().toString(36).slice(2, 10);
-    localStorage.setItem('vikyPlayerId', id);
+    PlayerStore.set('vikyPlayerId', id);
     return id;
   },
   name(){
-    return localStorage.getItem('vikyPlayerName') || localStorage.getItem('verdettoPlayerName')
-        || localStorage.getItem('astaPlayerName') || localStorage.getItem('quizName') || '';
+    return PlayerStore.get('vikyPlayerName') || PlayerStore.get('verdettoPlayerName')
+        || PlayerStore.get('astaPlayerName') || PlayerStore.get('quizName') || '';
   },
   setName(n){
     n = String(n || '').trim().slice(0, 24);
-    if(n) localStorage.setItem('vikyPlayerName', n);
+    if(n) PlayerStore.set('vikyPlayerName', n);
     return n;
   },
+  guestKey(){ return PlayerStore.get('vikyGuestKey'); },
+  setGuestKey(k){ return PlayerStore.set('vikyGuestKey', k || ''); },
 };
 
 /* ── RANA PERSONALE: ogni invitato sceglie colore e accessorio (Firebase: regia/rane/{playerId} = {name,c,a,t}) ── */
@@ -415,10 +450,10 @@ const Rana = (() => {
   const of = name => byName[Serata.key(name || '')] || fromName(name);
   /* size in px; senza size decide il CSS della pagina (var --s) */
   const chip = (name, size) => `<span class="rana-av"${size ? ` style="--s:${size}px"` : ''}>${svg(of(name))}</span>`;
-  function mine(){ try{ return JSON.parse(localStorage.getItem('vikyRana') || 'null'); }catch(e){ return null; } }
+  function mine(){ try{ return JSON.parse(PlayerStore.get('vikyRana') || 'null'); }catch(e){ return null; } }
   function setMine(av){
     av = { c: COLORS[av.c] ? av.c : 'verde', a: ACC_SVG[av.a] ? av.a : 'nessuno' };
-    localStorage.setItem('vikyRana', JSON.stringify(av));
+    PlayerStore.set('vikyRana', JSON.stringify(av));
     sync();
     return av;
   }
