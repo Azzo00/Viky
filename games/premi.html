@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>🏅 Premi della serata — Laurea di Rana</title>
 <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,700;1,400&family=Special+Elite&family=Courier+Prime:wght@400;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="shared/style.css?v=2612a">
+<link rel="stylesheet" href="shared/style.css?v=2612b">
 <style>
 *{margin:0;padding:0;box-sizing:border-box;}
 body{background:radial-gradient(ellipse at 50% 0%,#3d2b1f 0%,var(--dark) 70%);color:var(--cream);font-family:'Courier Prime',monospace;min-height:100vh;}
@@ -51,9 +51,9 @@ body{background:radial-gradient(ellipse at 50% 0%,#3d2b1f 0%,var(--dark) 70%);co
 
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
-<script src="shared/firebase.js?v=2612a"></script>
+<script src="shared/firebase.js?v=2612b"></script>
 <script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.min.js"></script>
-<script src="shared/common.js?v=2612a"></script>
+<script src="shared/common.js?v=2612b"></script>
 <script>
 /* Premi votati dagli invitati. Si usa col mouse sul PC del proiettore (o da qui con Spazio).
    Firebase: premi/state = {phase:'idle'|'voting'|'reveal'|'done', cats:[{icon,title}], cur}
@@ -171,6 +171,17 @@ function render(){
     Fx.confetti(120);
   }
 }
+
+/* Comandi dalla Regia (telefono del conduttore): premi/cmd = {do:'open'|'reveal'|'next', t} */
+const loadedAt = Date.now();
+db.ref('premi/cmd').on('value', s => {
+  const c = s.val();
+  if(!c || !c.t || c.t < loadedAt || Date.now() - c.t > 20000) return;
+  const phase = (state && state.phase) || 'idle';
+  if(c.do === 'open' && (phase === 'idle' || phase === 'done')) openVoting();
+  if(c.do === 'reveal' && phase === 'voting'){ db.ref('premi/state').update({ phase: 'reveal', cur: -1 }); setTimeout(nextAward, 600); }
+  if(c.do === 'next' && phase === 'reveal') nextAward();
+});
 
 document.addEventListener('keydown', e => {
   if(e.key !== ' ' && e.key !== 'Enter') return;

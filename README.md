@@ -75,6 +75,18 @@ Il codice per le pagine riservate (Moderazione, Invitati) è `2025` (`const PIN`
 ### Prima e durante la festa: le pagine di servizio
 
 **🎛️ `regia.html` — Telecomando** (👤 dal telefono; tile "Regia" nella home)
+- **📋 Scaletta della serata** (in cima): il momento in corso con il tempo trascorso (arancione se sfori), **il tuo copione**
+  (cosa dire a voce, solo sul tuo telefono) e **▶ Avvia** che passa al momento successivo: cambia proiettore e telefoni,
+  fa partire la sigla del gioco, la scritta o il gong. Con la pagina Premi a schermo compaiono i comandi 🗳️ Apri voti,
+  🏆 Chiudi e rivela, Prossimo premio → (li esegue il PC del proiettore).
+  - **Promemoria**: pausa in corso, "tra X' la rivelazione dei Premi", voti dei Premi non aperti, dediche da approvare.
+  - **☕ Pausa 5'/10'/15'**: schermata di pausa sul proiettore col conto alla rovescia e il prossimo momento; "Togli" la chiude.
+  - **📰 Striscia in basso**: accende/spegne la striscia "In diretta" sul proiettore.
+  - **Tutta la scaletta · modifica**: ▲▼ sposta, ⏭ salta, ✕ toglie; tocca un momento per cambiare icona, titolo, minuti,
+    pagina sul proiettore, pagina sui telefoni, sigla, gong, pausa, scritta all'avvio e copione (Salva), oppure "▶ Vai qui".
+    "+ Aggiungi" inserisce un momento (anche una ☕ Pausa) subito dopo quello in corso. "↺ Ripristina" torna a quella predefinita.
+  - La scaletta è salvata su Firebase (`regia/scaletta`): la ritrovi da qualsiasi telefono. Quella predefinita è `DEFAULT_STEPS`,
+    le sigle dei giochi sono in `SIGLE` (entrambe in `regia.html`).
 - Dice cosa c'è ora sul proiettore e cosa sui telefoni, e mostra **📱 Giocatori connessi (N)** con i nomi.
 - **Cosa mostrare**: tocchi una tile e il proiettore cambia pagina. Alcune tile spostano anche i telefoni sul gioco giusto:
 
@@ -104,6 +116,12 @@ Il codice per le pagine riservate (Moderazione, Invitati) è `2025` (`const PIN`
 - Premi **Avvia a schermo intero** (sblocca anche l'audio). Parte con la Bacheca.
 - Poi segue da sola la Regia: cambia pagina, mostra coriandoli, suoni, scritte e le **dediche** approvate (9 secondi a tutto schermo).
 - Segnala di essere collegato (`regia/schermoOnline`): la Prova generale lo vede.
+- **Sigla d'apertura**: avviando un gioco dalla scaletta compaiono per 5 secondi titolo e 3 regole a tutto schermo.
+- **Pausa**: rana che balla, "si riparte tra 4:59" e il prossimo momento.
+- **Striscia "In diretta"** in basso: momento attuale, prime 3 in classifica, ultima dedica mostrata, prossimo momento.
+- **Colori della serata**: un velo leggero passa dall'oro dell'aperitivo al rosa, al viola e al blu della notte man mano che avanza la scaletta.
+- **La rana del proiettore** (in basso a sinistra; le pagine proiettate non mostrano la loro): balla coi coriandoli, si copre
+  gli occhi al Taboo, è triste a tempo scaduto, applaude a ogni premio rivelato.
 
 **✅ `controllo.html` — Prova generale** (👤; link nella Regia) — da aprire il giorno prima e un'ora prima.
 - Controlla da sola: database collegato e velocità, **regole di Firebase** per tutte le sezioni (se manca qualcosa dice di reincollarle),
@@ -270,6 +288,8 @@ Slot, Grafici, Marketing, Copertina e Premi non usano la classifica.
 | `asta`, `verdetto`, `quiz`, `taboo`, `chi` | stato dei singoli giochi |
 | `regia/schermo`, `regia/fx` | cosa mostra il proiettore ed effetti (anche le dediche) |
 | `regia/festa`, `regia/schermoOnline` | data della festa, proiettore collegato |
+| `regia/scaletta`, `regia/pausa`, `regia/ticker` | scaletta, pausa in corso, striscia in basso |
+| `premi/cmd` | comandi dei Premi mandati dalla Regia |
 | `premi` | stato, voti e vincitori dei premi |
 | `dediche` | dediche dai telefoni (nome ≤ 40, testo ≤ 140) |
 | `regia/telefoni`, `regia/giocatori` | gioco sui telefoni e chi è connesso |
@@ -284,7 +304,7 @@ Le foto si scaricano tutte insieme dalla Moderazione → Album → **⬇️ Scar
 
 ### Consigli pratici
 - Dopo una pubblicazione il browser può tenere la versione vecchia per ~10 minuti: apri le pagine con un po' di anticipo e ricarica.
-- I file comuni sono richiamati con un numero di versione (`shared/common.js?v=2612a`): se modifichi `common.js`,
+- I file comuni sono richiamati con un numero di versione (`shared/common.js?v=2612b`): se modifichi `common.js`,
   `style.css` o `firebase.js`, cambia quel numero in tutte le pagine, così i telefoni scaricano subito la versione nuova.
 - **Effetti grafici** (in `shared/style.css` e `shared/common.js`): passaggi animati tra le pagine, rimbalzo e vibrazione dei pulsanti,
   rana animata, schede che si inclinano, comparse allo scorrimento (`data-reveal`, `data-stagger`), numeri che rotolano (`Fx.count`),

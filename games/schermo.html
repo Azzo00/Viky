@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>📽️ Schermo — Laurea di Rana</title>
 <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,700;1,400&family=Special+Elite&family=Courier+Prime:wght@400;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="shared/style.css?v=2612a">
+<link rel="stylesheet" href="shared/style.css?v=2612b">
 <style>
 *{margin:0;padding:0;box-sizing:border-box;}
 html,body{height:100%;background:#000;overflow:hidden;}
@@ -18,10 +18,74 @@ iframe{position:fixed;inset:0;width:100%;height:100%;border:0;background:var(--d
 .banner.show{opacity:1;transform:translate(-50%,0);}
 .cp{position:fixed;pointer-events:none;z-index:45;animation:fall linear forwards;}
 @keyframes fall{to{transform:translateY(110vh) rotate(720deg);}}
+
+/* Colori della serata: velo che passa dall'oro dell'aperitivo al blu/viola della notte */
+.mood{position:fixed;inset:0;z-index:5;pointer-events:none;mix-blend-mode:soft-light;opacity:.55;transition:background 40s linear;}
+.mood-vignette{position:fixed;inset:0;z-index:5;pointer-events:none;box-shadow:inset 0 0 18vw var(--mood-edge,rgba(0,0,0,.35));transition:box-shadow 40s linear;}
+
+/* Rana del proiettore */
+.sf{position:fixed;left:2vw;bottom:2vh;width:clamp(90px,9vw,150px);z-index:30;pointer-events:none;filter:drop-shadow(0 10px 20px rgba(0,0,0,.45));transition:bottom .5s cubic-bezier(.34,1.56,.64,1);animation:sfIdle 3.2s ease-in-out infinite;}
+body.ticker-on .sf{bottom:calc(2vh + 58px);}
+@keyframes sfIdle{0%,100%{transform:translateY(0)}50%{transform:translateY(-6px)}}
+.sf .paw{opacity:0;transform-box:fill-box;transform-origin:50% 100%;transform:translateY(40px);transition:all .35s cubic-bezier(.34,1.56,.64,1);}
+.sf.cover .paw{opacity:1;transform:translateY(0);}
+.sf.cover .pupil{opacity:0;}
+.sf.dance{animation:sfDance .5s ease-in-out 6;}
+@keyframes sfDance{0%,100%{transform:rotate(-8deg) translateY(0)}50%{transform:rotate(8deg) translateY(-18px)}}
+.sf.dance .arm.l,.sf.cheer .arm.l{transform:rotate(55deg);}
+.sf.dance .arm.r,.sf.cheer .arm.r{transform:rotate(-55deg);}
+.sf.cheer{animation:sfJump .45s ease 2;}
+@keyframes sfJump{50%{transform:translateY(-22px) scale(1.06)}}
+.sf.clap .arm.l{animation:clapL .22s ease-in-out infinite alternate;}
+.sf.clap .arm.r{animation:clapR .22s ease-in-out infinite alternate;}
+@keyframes clapL{from{transform:rotate(10deg)}to{transform:rotate(-38deg) translateX(10px)}}
+@keyframes clapR{from{transform:rotate(-10deg)}to{transform:rotate(38deg) translateX(-10px)}}
+.sf.sad .m-happy{opacity:0;} .sf.sad .m-sad{opacity:1;}
+.sf.sad{animation:sfSad 1.6s ease;}
+@keyframes sfSad{30%{transform:translateY(6px) rotate(-4deg)}}
+.sf-bubble{position:absolute;bottom:92%;left:70%;white-space:nowrap;background:var(--cream);color:var(--brown);font-family:'Playfair Display',serif;font-style:italic;font-size:clamp(14px,1.4vw,22px);padding:8px 14px;border-radius:16px 16px 16px 4px;box-shadow:0 6px 18px rgba(0,0,0,.35);opacity:0;transform:translateY(8px) scale(.9);transition:all .3s cubic-bezier(.34,1.56,.64,1);}
+.sf-bubble.show{opacity:1;transform:none;}
+
+/* Striscia in basso stile telegiornale */
+.ticker{position:fixed;left:0;right:0;bottom:0;height:54px;z-index:35;display:flex;align-items:stretch;background:rgba(13,10,7,.86);backdrop-filter:blur(10px);border-top:2px solid var(--gold);transform:translateY(100%);transition:transform .6s cubic-bezier(.16,1,.3,1);font-family:'Courier Prime',monospace;}
+.ticker.show{transform:none;}
+.ticker .chip{flex:none;display:flex;align-items:center;gap:8px;padding:0 18px;background:var(--gold);color:var(--brown);font-family:'Special Elite',cursive;letter-spacing:3px;font-size:14px;text-transform:uppercase;font-weight:700;}
+.ticker .chip i{width:10px;height:10px;border-radius:50%;background:#c0262d;animation:live 1.2s infinite;}
+@keyframes live{50%{opacity:.25}}
+.ticker .win{flex:1;overflow:hidden;position:relative;mask-image:linear-gradient(90deg,transparent,#000 4%,#000 96%,transparent);}
+.ticker .track{position:absolute;top:0;bottom:0;left:0;display:flex;align-items:center;white-space:nowrap;animation:tick linear infinite;color:var(--cream);font-size:22px;}
+.ticker .track span{padding:0 34px;}
+.ticker .track b{color:var(--gold-light);font-weight:400;font-family:'Special Elite',cursive;letter-spacing:2px;font-size:15px;margin-right:10px;text-transform:uppercase;}
+@keyframes tick{from{transform:translateX(0)}to{transform:translateX(-50%)}}
+
+/* Sigla d'apertura e pausa */
+.overlay{position:fixed;inset:0;z-index:60;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;color:var(--cream);background:radial-gradient(ellipse at center,rgba(45,30,18,.97),rgba(13,10,7,.99) 70%);animation:ovIn .45s cubic-bezier(.16,1,.3,1) both;}
+.overlay.out{animation:ovOut .45s ease forwards;}
+@keyframes ovIn{from{opacity:0;transform:scale(1.06)}}
+@keyframes ovOut{to{opacity:0;transform:scale(.96)}}
+.overlay:before{content:'';position:absolute;inset:-50%;background:repeating-conic-gradient(from 0deg,rgba(201,151,58,.07) 0 10deg,transparent 10deg 20deg);animation:spin 40s linear infinite;z-index:-1;}
+@keyframes spin{to{transform:rotate(360deg)}}
+.sg-icon{font-size:clamp(80px,12vw,170px);animation:pop .7s cubic-bezier(.34,1.56,.64,1) both;}
+.sg-kicker{font-family:'Special Elite',cursive;letter-spacing:6px;text-transform:uppercase;color:var(--gold);font-size:clamp(14px,1.6vw,22px);margin-top:1vh;}
+.sg-title{font-family:'Playfair Display',serif;font-style:italic;font-weight:700;color:var(--gold-light);font-size:clamp(54px,8.5vw,140px);line-height:1;margin:1vh 0 4vh;text-shadow:0 8px 40px rgba(201,151,58,.45);}
+.sg-rules{display:flex;gap:2.5vw;flex-wrap:wrap;justify-content:center;max-width:92vw;}
+.sg-rule{display:flex;align-items:center;gap:14px;padding:16px 24px;border-radius:18px;background:rgba(255,248,230,.07);border:1.5px solid rgba(201,151,58,.45);font-size:clamp(18px,2vw,30px);opacity:0;animation:ruleIn .6s cubic-bezier(.34,1.56,.64,1) forwards;}
+.sg-rule b{display:inline-grid;place-items:center;width:1.7em;height:1.7em;border-radius:50%;background:var(--gold);color:var(--brown);font-family:'Playfair Display',serif;}
+@keyframes ruleIn{from{opacity:0;transform:translateY(30px) scale(.9)}to{opacity:1;transform:none}}
+.pz-frog{width:clamp(160px,18vw,280px);animation:sfDance 1.4s ease-in-out infinite;}
+.pz-frog .arm.l{transform:rotate(55deg);} .pz-frog .arm.r{transform:rotate(-55deg);}
+.pz-title{font-family:'Playfair Display',serif;font-style:italic;color:var(--gold);font-size:clamp(50px,7vw,110px);margin-top:2vh;}
+.pz-time{font-family:'Playfair Display',serif;font-size:clamp(70px,12vw,200px);color:var(--cream);font-variant-numeric:tabular-nums;line-height:1;text-shadow:0 8px 40px rgba(0,0,0,.5);}
+.pz-sub{font-family:'Special Elite',cursive;letter-spacing:4px;text-transform:uppercase;color:rgba(232,224,204,.75);font-size:clamp(14px,1.6vw,24px);margin-top:2vh;}
+.pz-next{margin-top:3vh;padding:14px 30px;border-radius:999px;border:1.5px solid var(--gold);font-size:clamp(18px,2.2vw,32px);color:var(--gold-light);}
+@media (prefers-reduced-motion: reduce){.sf,.pz-frog,.overlay:before,.ticker .track{animation:none!important;}}
 </style>
 </head>
-<body data-no-frog>
+<body data-no-frog data-screen>
 <iframe id="frame" src="bacheca.html" allow="autoplay; fullscreen"></iframe>
+<div class="mood" id="mood"></div><div class="mood-vignette" id="moodV"></div>
+<div class="sf" id="sf"><span class="sf-bubble" id="sfBubble"></span></div>
+<div class="ticker" id="ticker"><div class="chip"><i></i>In diretta</div><div class="win"><div class="track" id="tickTrack"></div></div></div>
 <div class="banner" id="banner"></div>
 <div class="start" id="start">
   <h1>📽️ Schermo della festa</h1>
@@ -31,8 +95,8 @@ iframe{position:fixed;inset:0;width:100%;height:100%;border:0;background:var(--d
 
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
-<script src="shared/firebase.js?v=2612a"></script>
-<script src="shared/common.js?v=2612a"></script>
+<script src="shared/firebase.js?v=2612b"></script>
+<script src="shared/common.js?v=2612b"></script>
 <script>
 /* Lo schermo obbedisce alla Regia: regia/schermo = {page}, regia/fx = {type, text, t} */
 
@@ -61,6 +125,129 @@ db.ref('regia/fx').on('value', s => {
   if(fx.type === 'buzz') Sfx.play('buzz');
   if(fx.type === 'banner') banner(fx.text || '');
   if(fx.type === 'dedica') dedica(fx.text || '', fx.author || '');
+  if(fx.type === 'sigla') sigla(fx);
+  /* La rana reagisce */
+  if(fx.type === 'confetti') frogDo('dance', 3000, ['Festa!','Evviva!','Tipo… evviva!'][Math.floor(Math.random()*3)]);
+  if(fx.type === 'dedica' || fx.type === 'banner') frogDo('cheer', 1200);
+  if(fx.type === 'buzz' || fx.type === 'hammer') frogDo('sad', 1600);
+});
+
+/* ── Rana del proiettore (le pagine dentro lo schermo non mostrano la loro) ── */
+const PAWS = `<g class="paw"><ellipse cx="33" cy="32" rx="12" ry="9" fill="#5bb83f" stroke="#2f7a24" stroke-width="1.5"/><ellipse cx="67" cy="32" rx="12" ry="9" fill="#5bb83f" stroke="#2f7a24" stroke-width="1.5"/></g>`;
+document.getElementById('sf').insertAdjacentHTML('afterbegin', FROG_SVG.replace('</svg>', PAWS + '</svg>'));
+const sfEl = document.getElementById('sf'), sfBubble = document.getElementById('sfBubble');
+let sfT, sfBT;
+function frogDo(cls, ms, text){
+  sfEl.classList.remove('dance','cheer','clap','cover','sad'); void sfEl.offsetWidth;
+  sfEl.classList.add(cls);
+  clearTimeout(sfT); sfT = setTimeout(() => sfEl.classList.remove(cls), ms);
+  if(text){ sfBubble.textContent = text; sfBubble.classList.add('show'); clearTimeout(sfBT); sfBT = setTimeout(() => sfBubble.classList.remove('show'), Math.max(ms, 2200)); }
+}
+/* Taboo: si copre gli occhi al Taboo, triste a tempo scaduto, salta quando indovinano */
+let tabooPrev = null;
+db.ref('taboo/state').on('value', s => {
+  const v = s.val() || {};
+  if(tabooPrev && v.phase === 'game' && tabooPrev.phase === 'game'){
+    const ds = (v.shots || 0) - (tabooPrev.shots || 0), dp = (v.pts || 0) - (tabooPrev.pts || 0);
+    if(ds >= 2) frogDo('cover', 2600, 'Non guardo!');
+    else if(ds === 1) frogDo('sad', 1600, 'Tempo!');
+    else if(dp > 0) frogDo('cheer', 1200);
+  }
+  tabooPrev = v;
+});
+/* Premi: applaude a ogni vincitore */
+let premiCur = null;
+db.ref('premi/state').on('value', s => {
+  const v = s.val() || {};
+  if(v.phase === 'reveal' && typeof v.cur === 'number' && v.cur >= 0 && premiCur !== null && v.cur !== premiCur) frogDo('clap', 3500, 'Bravo/a!');
+  if(v.phase === 'done' && premiCur !== 'done' && premiCur !== null) frogDo('dance', 3000);
+  premiCur = v.phase === 'done' ? 'done' : (typeof v.cur === 'number' ? v.cur : -1);
+});
+
+/* ── Sigla d'apertura di un gioco ── */
+function sigla(f){
+  document.querySelectorAll('.overlay.sg').forEach(e => e.remove());
+  const o = document.createElement('div');
+  o.className = 'overlay sg';
+  const rules = Array.isArray(f.rules) ? f.rules.slice(0, 3) : [];
+  o.innerHTML = `<div class="sg-icon">${esc(f.icon || '🎲')}</div><div class="sg-kicker">Si gioca a</div>
+    <div class="sg-title">${esc(f.title || '')}</div>
+    <div class="sg-rules">${rules.map((r, i) => `<div class="sg-rule" style="animation-delay:${.9 + i * .45}s"><b>${i + 1}</b>${esc(r)}</div>`).join('')}</div>`;
+  document.body.appendChild(o);
+  Sfx.play('gong'); setTimeout(() => Sfx.play('pop'), 900);
+  frogDo('cheer', 1400, 'Si gioca!');
+  setTimeout(() => { o.classList.add('out'); setTimeout(() => o.remove(), 450); }, 5200);
+}
+
+/* ── Pausa con conto alla rovescia ── */
+let pzT = null;
+db.ref('regia/pausa').on('value', s => {
+  const p = s.val();
+  clearInterval(pzT);
+  const old = document.getElementById('pz');
+  if(!p || !p.until){ if(old){ old.classList.add('out'); setTimeout(() => old.remove(), 450); } return; }
+  const o = old || document.createElement('div');
+  o.className = 'overlay'; o.id = 'pz';
+  o.innerHTML = `<div class="pz-frog">${FROG_SVG}</div><div class="pz-title">☕ Pausa</div>
+    <div class="pz-sub" id="pzSub">si riparte tra</div><div class="pz-time" id="pzTime"></div>
+    ${p.next ? `<div class="pz-next">Prossimo: ${esc(p.next)}</div>` : ''}`;
+  if(!old){ document.body.appendChild(o); Sfx.play('pop'); }
+  const tick = () => {
+    const left = p.until - Date.now();
+    const t = document.getElementById('pzTime'); if(!t) return;
+    if(left <= 0){ t.textContent = 'Si riparte!'; document.getElementById('pzSub').textContent = 'tutti ai posti'; clearInterval(pzT); Sfx.play('gong'); return; }
+    const sec = Math.ceil(left / 1000);
+    t.textContent = `${Math.floor(sec / 60)}:${String(sec % 60).padStart(2, '0')}`;
+  };
+  tick(); pzT = setInterval(tick, 500);
+});
+
+/* ── Striscia in basso: prime 3, ultima dedica, prossimo momento ── */
+const tk = { on: false, top: [], ded: null, next: null, now: null };
+function drawTicker(){
+  const el = document.getElementById('ticker');
+  el.classList.toggle('show', tk.on); document.body.classList.toggle('ticker-on', tk.on);
+  if(!tk.on) return;
+  const items = [];
+  if(tk.now) items.push(`<span><b>Adesso</b>${esc(tk.now)}</span>`);
+  if(tk.top.length) items.push(`<span><b>Classifica</b>${tk.top.map((p, i) => `${['🥇','🥈','🥉'][i]} ${esc(p.name)} · 🥂 ${p.shots || 0} ⭐ ${p.points || 0}`).join('&nbsp;&nbsp;&nbsp;')}</span>`);
+  if(tk.ded) items.push(`<span><b>Dedica</b>“${esc(tk.ded.text)}” — ${esc(tk.ded.author || '')}</span>`);
+  if(tk.next) items.push(`<span><b>Tra poco</b>${esc(tk.next)}</span>`);
+  items.push(`<span><b>📱</b>Inquadra il QR della home per giocare e mandare dediche</span>`);
+  const html = items.join('<span>✦</span>');
+  const track = document.getElementById('tickTrack');
+  if(track.dataset.html === html) return;
+  track.dataset.html = html;
+  track.innerHTML = html + '<span>✦</span>' + html + '<span>✦</span>';
+  requestAnimationFrame(() => { track.style.animationDuration = Math.max(20, track.scrollWidth / 2 / 90) + 's'; });
+}
+db.ref('regia/ticker').on('value', s => { tk.on = !!(s.val() && s.val().on); drawTicker(); });
+db.ref('serata/giocatori').on('value', s => {
+  tk.top = Object.values(s.val() || {}).filter(p => p && p.name).sort((a, b) => (b.shots || 0) - (a.shots || 0) || (b.points || 0) - (a.points || 0)).slice(0, 3);
+  drawTicker();
+});
+db.ref('dediche').on('value', s => {
+  const shown = Object.values(s.val() || {}).filter(d => d && d.shown).sort((a, b) => b.shown - a.shown);
+  tk.ded = shown[0] || null; drawTicker();
+});
+
+/* ── Colori della serata: seguono l'avanzamento della scaletta ── */
+const MOOD = [[255,176,64],[232,96,120],[128,72,210],[48,64,170]];   // aperitivo → tramonto → sera → notte
+function moodAt(p){
+  p = Math.max(0, Math.min(1, p)) * (MOOD.length - 1);
+  const i = Math.min(MOOD.length - 2, Math.floor(p)), f = p - i;
+  return MOOD[i].map((c, k) => Math.round(c + (MOOD[i + 1][k] - c) * f));
+}
+db.ref('regia/scaletta').on('value', s => {
+  const v = s.val() || {}, steps = Array.isArray(v.steps) ? v.steps : [], cur = typeof v.cur === 'number' ? v.cur : -1;
+  const [r, g, b] = moodAt(steps.length > 1 ? Math.max(0, cur) / (steps.length - 1) : 0);
+  document.getElementById('mood').style.background = `radial-gradient(ellipse at 50% 120%, rgba(${r},${g},${b},.9), rgba(${r},${g},${b},.35) 60%, transparent 85%)`;
+  document.getElementById('moodV').style.setProperty('--mood-edge', `rgba(${Math.round(r*.25)},${Math.round(g*.25)},${Math.round(b*.25)},.55)`);
+  const st = steps[cur];
+  let n = cur + 1; while(steps[n] && steps[n].skip) n++;
+  tk.now = st ? `${st.icon} ${st.title}` : null;
+  tk.next = steps[n] ? `${steps[n].icon} ${steps[n].title}` : null;
+  drawTicker();
 });
 
 /* Dedica approvata dalla Moderazione: a tutto schermo per qualche secondo */

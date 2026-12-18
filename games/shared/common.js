@@ -77,6 +77,8 @@ const Frog = (() => {
   let el, bubble, hideT;
   function mount(){
     if(el || document.body.dataset.noFrog !== undefined) return;
+    /* Dentro lo schermo del proiettore c'è già la rana di schermo.html */
+    try{ if(window.frameElement && window.parent.document.body.hasAttribute('data-screen')) return; }catch(e){}
     el = document.createElement('div');
     el.className = 'frog-mascot';
     el.innerHTML = '<span class="frog-face">' + FROG_SVG + '</span><span class="frog-bubble"></span>';
