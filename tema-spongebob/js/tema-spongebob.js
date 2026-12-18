@@ -62,6 +62,35 @@
       document.body.appendChild(c);
       (function (el) { setTimeout(function () { el.remove(); }, 5600); })(c);
     }
+    /* Bolle, stelle marine e meduse che salgono dal fondo.
+       Solo decorative: pointer-events none da CSS, mai blocchi. */
+    var salita = riduciMovimento ? 8 : 34;
+    var base = baseTema();
+    for (var j = 0; j < salita; j++) {
+      var tipo = j % 9 === 0 ? 'medusa' : (j % 3 === 0 ? 'stella' : 'bolla');
+      var el;
+      if (tipo === 'medusa') {
+        el = document.createElement('img');
+        el.src = base + 'img/decorazioni/medusa.svg';
+        el.alt = '';
+        el.setAttribute('aria-hidden', 'true');
+      } else {
+        el = document.createElement('span');
+        if (tipo === 'stella') el.textContent = '★';
+      }
+      el.className = 'sb-festa sb-festa--' + tipo;
+      var d = tipo === 'medusa' ? 44 + Math.random() * 34
+        : tipo === 'stella' ? 20 + Math.random() * 22
+        : 12 + Math.random() * 30;
+      el.style.width = d + 'px';
+      el.style.height = d + 'px';
+      if (tipo === 'stella') el.style.fontSize = d + 'px';
+      el.style.left = (Math.random() * 96) + 'vw';
+      el.style.animationDuration = (3.6 + Math.random() * 3.2) + 's';
+      el.style.animationDelay = (Math.random() * 0.9) + 's';
+      document.body.appendChild(el);
+      (function (nodo) { setTimeout(function () { nodo.remove(); }, 8200); })(el);
+    }
   }
 
   var toastEl = null, toastTimer = null;

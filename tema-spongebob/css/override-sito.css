@@ -899,3 +899,288 @@ body.sb-body:not(.sb-proiettore):not(:has(.sb-home-hero)):not([data-hub])::after
   content:"";position:absolute;left:0;right:0;bottom:0;height:64px;margin:0;
   background:radial-gradient(ellipse 120% 100% at 50% 115%,#ffe9b0,#f7e3ae 58%,#e8c87e);
   border-top:4px solid rgba(160,106,50,.55);pointer-events:none;}
+
+/* ============================================================
+   PACCHETTO BELLISSIMO (branch pacchetto-bellissimo)
+   Un unico episodio: sigla Bikini Bottom, sezioni come scene,
+   giochi come palco Krusty Krab, finale da ricordare.
+   Poche scene grandi, niente sticker ovunque. Solo grafica.
+   ============================================================ */
+
+/* ---------- Ticker: tavola di legno Krusty Krab, niente fascia nera ---------- */
+.sb-body .ticker-wrap{
+  background:
+    repeating-linear-gradient(0deg,transparent 0 20px,rgba(70,42,12,.38) 20px 22px),
+    linear-gradient(180deg,#a97435,#7d4f16)!important;
+  color:#ffe9b0!important;border-bottom:4px solid #6f451a!important;
+  box-shadow:0 4px 14px rgba(4,38,58,.35);
+  font-family:'Fredoka','Nunito',sans-serif!important;font-weight:600!important;
+  font-size:13.5px!important;letter-spacing:.4px!important;
+  position:sticky;top:0;z-index:300!important;padding:11px 0!important;}
+.sb-body .ticker-track{color:#fff3cf;text-shadow:0 1px 3px rgba(70,42,12,.8);}
+
+/* ---------- Sigla episodio: prima schermata Bikini Bottom ---------- */
+.sb-body .sb-home-hero{
+  background:
+    linear-gradient(180deg,rgba(56,182,221,.05) 0%,rgba(21,147,196,.08) 46%,rgba(11,111,158,.42) 86%,rgba(8,78,115,.88) 100%),
+    url('../img/sfondi/bikini-bottom.webp') center 24%/cover no-repeat!important;
+  padding:18px 18px 52px!important;}
+.sb-body .sb-home-hero > *{position:relative;z-index:2;}
+.sb-body .sb-home-hero .sb-insegna{margin-top:58px!important;
+  box-shadow:0 18px 40px rgba(4,38,58,.45),inset 0 2px 0 rgba(255,230,180,.55),inset 0 -10px 20px rgba(60,35,5,.45);}
+.sb-body .sb-home-hero .sb-hero{box-shadow:0 20px 44px rgba(4,38,58,.45);}
+@media(min-width:1000px){
+  .sb-body .sb-home-hero{min-height:calc(100svh - 46px);
+    display:flex;flex-direction:column;justify-content:center;}
+  .sb-body .sb-home-hero .sb-insegna{width:min(900px,100%);margin-top:64px!important;}
+  .sb-body .sb-home-hero .sb-hero{width:min(1040px,100%);}
+  .sb-body .sb-home-hero .sb-menu{width:min(920px,100%);}
+  .sb-body .sb-titolo{font-size:clamp(64px,7.2vw,96px)!important;}
+}
+@media(max-width:680px){
+  .sb-body .sb-home-hero{padding:8px 10px 42px!important;
+    background-position:center 18%!important;}
+  .sb-body .sb-home-hero .sb-insegna{margin-top:52px!important;}
+}
+
+/* ---------- Transizioni onda/sabbia tra le scene ---------- */
+.sb-body .stats-bar,.sb-body .section,.sb-body .carousel-section,
+.sb-body .facts-strip,.sb-body .games-section,.sb-body .sb-footer{
+  position:relative;isolation:isolate;}
+.sb-body .stats-bar::before,.sb-body .section::before,
+.sb-body .carousel-section::before,.sb-body .facts-strip::before,
+.sb-body .games-section::before{
+  content:"";position:absolute;left:0;right:0;top:-1px;height:26px;z-index:0;
+  pointer-events:none;opacity:.9;
+  background:
+    radial-gradient(circle at 24px -8px,transparent 22px,rgba(255,243,207,.95) 23px,rgba(255,243,207,.95) 26px,transparent 27px) 0 0/72px 26px repeat-x;}
+.sb-body .stats-bar > *,.sb-body .section > *,.sb-body .carousel-section > *,
+.sb-body .facts-strip > *,.sb-body .games-section > *,.sb-body .sb-footer > *{
+  position:relative;z-index:2;}
+.sb-body .games-section::before{color:transparent!important;font-size:0!important;}
+
+/* Statistiche su sabbia chiara, carte vetro crema */
+.sb-body .stats-bar{
+  background:
+    linear-gradient(180deg,rgba(8,78,115,.72),rgba(10,93,134,.82)),
+    url('../img/sfondi/bikini-bottom.webp') center 82%/cover no-repeat!important;
+  padding:52px 16px 30px!important;}
+.sb-body .stat-item{
+  background:linear-gradient(180deg,rgba(255,253,244,.96),rgba(255,243,207,.94))!important;
+  border:3px solid #a06a32!important;border-radius:18px!important;
+  box-shadow:0 8px 0 rgba(111,69,26,.45),0 14px 28px rgba(4,38,58,.30)!important;}
+
+/* ---------- Carriera di Rana: bolle dietro le carte, mai sopra i testi ---------- */
+.sb-body .section .section-header,.sb-body .section .timeline,
+.sb-body .section .tl-item{position:relative;z-index:2;}
+.sb-body .tl-item{
+  background:linear-gradient(180deg,rgba(255,253,244,.97),rgba(255,247,223,.95))!important;
+  border:3px solid rgba(160,106,50,.75)!important;border-radius:18px!important;
+  box-shadow:0 8px 22px rgba(4,38,58,.28)!important;}
+
+/* ---------- Foto/Messaggi: rivista su sabbia, polaroid Bikini Bottom ---------- */
+.sb-body .photo-card{
+  background:#fffdf4!important;border:3px solid #a06a32!important;border-radius:10px!important;
+  padding:12px 12px 16px!important;
+  box-shadow:0 12px 26px rgba(7,59,90,.30)!important;}
+.sb-body .photo-card:nth-child(odd){transform:rotate(-1.1deg);}
+.sb-body .photo-card:nth-child(even){transform:rotate(1deg);}
+.sb-body .photo-card:hover{transform:rotate(0) translateY(-4px);}
+.sb-body .message-card{
+  background:linear-gradient(180deg,#fffdf4,#fff7df)!important;
+  border:3px solid rgba(160,106,50,.8)!important;border-radius:16px!important;
+  box-shadow:0 10px 24px rgba(7,59,90,.26)!important;margin:0 6px;}
+.sb-body .message-author{padding-right:8px;}
+@media(min-width:681px){
+  .sb-body .carousel-slide{padding:2px 76px 10px!important;}
+  .sb-body .carousel-arrow.left{left:10px!important;}
+  .sb-body .carousel-arrow.right{right:10px!important;}
+}
+
+/* ---------- Personaggi footer allineati + tramonto ---------- */
+.sb-body .sb-fascia-personaggi{
+  display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr));
+  gap:18px!important;align-items:end;max-width:900px;margin:34px auto 6px!important;
+  padding:0 18px;position:relative;z-index:2;}
+.sb-body .sb-fascia-personaggi figure{
+  display:flex;flex-direction:column;align-items:center;justify-content:flex-end;
+  margin:0!important;text-align:center;min-width:0;}
+.sb-body .sb-fascia-personaggi img{
+  height:168px!important;width:auto;max-width:100%;object-fit:cover;object-position:center top;}
+.sb-body .sb-fascia-personaggi figcaption{
+  min-height:58px;display:flex;align-items:flex-start;justify-content:center;
+  text-align:center;line-height:1.15;margin-top:9px!important;}
+@media(max-width:680px){
+  .sb-body .sb-fascia-personaggi{gap:8px!important;padding:0 10px;}
+  .sb-body .sb-fascia-personaggi img{height:112px!important;}
+  .sb-body .sb-fascia-personaggi figcaption{font-size:19px!important;min-height:48px;}
+}
+.sb-body .sb-footer{
+  background:
+    linear-gradient(180deg,rgba(255,138,92,.34) 0%,rgba(239,79,154,.20) 26%,rgba(7,59,90,.86) 62%,rgba(5,44,68,.96) 100%),
+    url('../img/sfondi/campi-meduse.webp') center 82%/cover no-repeat!important;}
+.sb-body .sb-footer-in{align-items:center;}
+
+/* ---------- QR "Si gioca!": cartello Krusty Krab ---------- */
+.sb-body .play-qr{
+  background:
+    repeating-linear-gradient(0deg,transparent 0 24px,rgba(70,42,12,.34) 24px 26px),
+    linear-gradient(180deg,#b57e3e,#8a5a1e)!important;
+  border:4px solid #6f451a!important;border-radius:18px!important;
+  box-shadow:0 14px 34px rgba(4,38,58,.45),inset 0 2px 0 rgba(255,230,180,.5)!important;
+  padding:14px 16px 14px 12px!important;}
+.sb-body .play-qr::before,.sb-body .play-qr::after{
+  content:"";position:absolute;top:-24px;width:6px;height:24px;border-radius:4px;
+  background:repeating-linear-gradient(45deg,#d9b878 0 5px,#a9824a 5px 10px);
+  pointer-events:none;}
+.sb-body .play-qr::before{left:22px;transform:rotate(6deg);transform-origin:bottom;}
+.sb-body .play-qr::after{right:22px;transform:rotate(-6deg);transform-origin:bottom;}
+.sb-body .play-qr .q{background:#fff!important;border:3px solid #fff3cf;border-radius:12px;padding:6px!important;}
+.sb-body .play-qr .t,.sb-body .play-qr .t *{color:#fff3cf!important;
+  text-shadow:0 1px 3px rgba(70,42,12,.85);}
+.sb-body .play-qr .t b{color:#ffd93b!important;
+  font-family:'Luckiest Guy','Fredoka',sans-serif!important;font-weight:400!important;}
+.sb-body .play-qr .x{color:#ffe9b0!important;background:rgba(7,59,90,.55)!important;
+  border:2px solid rgba(255,233,176,.8)!important;border-radius:50%;
+  width:28px;height:28px;line-height:1;top:6px!important;right:6px!important;z-index:2;}
+
+/* ---------- Giochi come palco: host grande su proiettore, pulito su telefono ---------- */
+@media(min-width:1000px){
+  .sb-body .game-header{min-height:96px;padding:14px 196px 14px 20px!important;}
+  .sb-host{right:64px;bottom:6px;width:76px;height:92px;border-radius:16px;}
+  .sb-host-deco{right:150px;bottom:16px;width:42px;height:42px;}
+  body.sb-body:not(.sb-proiettore) .main,
+  body.sb-body:not(.sb-proiettore) .main-body{position:relative;z-index:2;}
+}
+@media(max-width:680px){
+  .sb-medusa-deco{display:none!important;}
+  body.sb-body{
+    background:
+      linear-gradient(180deg,rgba(7,59,90,.90),rgba(10,93,134,.92) 55%,rgba(7,59,90,.95)),
+      url('../img/sfondi/krusty-krab.webp') center 12%/cover no-repeat,
+      #0a5d86!important;}
+  body.sb-body:has(.sb-home-hero){
+    background:
+      radial-gradient(ellipse 90% 46% at 50% -8%,rgba(255,255,255,.45),transparent 60%),
+      linear-gradient(180deg,#38b6dd 0%,#1593c4 30%,#0b6f9e 68%,#084e73 100%)!important;
+    background-size:100% 100vh!important;background-repeat:no-repeat!important;
+    background-color:#084e73!important;}
+}
+
+/* ---------- Classifica: bancone dei campioni Krusty Krab ---------- */
+.sb-body #board{position:relative;padding-top:54px!important;overflow:hidden;}
+.sb-body #board::before{
+  content:"🏆 Bancone dei campioni";
+  position:absolute;left:0;right:0;top:0;height:42px;
+  display:flex;align-items:center;justify-content:center;
+  background:
+    repeating-linear-gradient(0deg,transparent 0 18px,rgba(70,42,12,.34) 18px 20px),
+    linear-gradient(180deg,#b57e3e,#8a5a1e);
+  border-bottom:4px solid #6f451a;color:#ffd93b;
+  font-family:'Luckiest Guy','Fredoka',sans-serif;font-size:19px;letter-spacing:.6px;
+  text-shadow:2px 2px 0 rgba(70,42,12,.8);}
+.sb-body #board .row{border-left:8px solid #cfe3ee!important;}
+.sb-body #board .row:nth-child(1){
+  background:linear-gradient(90deg,#fff0b3,#ffe98a 70%,#ffd93b)!important;
+  border-color:#f2b705!important;border-left-color:#e6392f!important;
+  padding-top:18px!important;padding-bottom:18px!important;
+  box-shadow:0 8px 20px rgba(180,130,0,.30);}
+.sb-body #board .row:nth-child(2){border-left-color:#b8c7d1!important;}
+.sb-body #board .row:nth-child(3){border-left-color:#d99a5b!important;}
+.sb-body.big #board{padding-top:72px!important;}
+.sb-body.big #board::before{height:58px;font-size:30px;}
+
+/* ---------- Finale: palco meduse, podio bancone, foto polaroid ---------- */
+.sb-proiettore .stage{
+  background:
+    linear-gradient(180deg,rgba(7,59,90,.42),rgba(7,59,90,.76)),
+    url('../img/sfondi/campi-meduse.webp') center/cover no-repeat!important;}
+.sb-proiettore .start{
+  background:
+    linear-gradient(180deg,rgba(7,59,90,.34),rgba(7,59,90,.74)),
+    url('../img/sfondi/bikini-bottom.webp') center/cover no-repeat!important;}
+.sb-proiettore .podio .st{
+  background:
+    repeating-linear-gradient(0deg,transparent 0 30px,rgba(70,42,12,.34) 30px 33px),
+    linear-gradient(180deg,#c98f45,#96601f 58%,#7d4f16)!important;
+  border:4px solid #6f451a!important;border-bottom:0!important;
+  color:#ffd93b!important;
+  font-family:'Luckiest Guy','Fredoka',sans-serif!important;font-style:normal!important;
+  text-shadow:3px 3px 0 rgba(70,42,12,.8);
+  box-shadow:inset 0 3px 0 rgba(255,230,180,.55),0 14px 30px rgba(4,38,58,.4);}
+.sb-proiettore .board{
+  background:linear-gradient(180deg,rgba(255,253,244,.97),rgba(255,247,223,.96))!important;
+  border:4px solid #a06a32!important;border-radius:22px!important;
+  box-shadow:0 18px 44px rgba(4,38,58,.45)!important;}
+.sb-proiettore .photo{
+  background:#fffdf4!important;border:14px solid #fffdf4!important;border-bottom-width:44px!important;
+  border-radius:8px!important;box-shadow:0 22px 50px rgba(4,38,58,.5)!important;}
+
+/* ---------- Copertina: ultima pagina rivista RANA ---------- */
+.sb-body .magazine{max-width:560px!important;}
+.sb-body .masthead span{
+  white-space:nowrap!important;letter-spacing:1.6px!important;
+  font-size:clamp(9px,2.2vw,11px)!important;}
+.sb-body .cover-img{height:min(360px,52vw)!important;min-height:280px;}
+@media(max-width:480px){
+  .sb-body .masthead span{letter-spacing:.8px!important;font-size:9px!important;}
+  .sb-body .masthead h1{letter-spacing:6px!important;}
+}
+
+/* ---------- Schermo: intro con personaggi, niente bordi sottostanti ---------- */
+.sb-proiettore[data-screen] .start{
+  overflow:hidden;isolation:isolate;
+  background:
+    linear-gradient(180deg,rgba(7,59,90,.30),rgba(7,59,90,.72) 78%,rgba(5,44,68,.92)),
+    url('../img/sfondi/bikini-bottom.webp') center/cover no-repeat!important;}
+.sb-proiettore[data-screen] .start::before,
+.sb-proiettore[data-screen] .start::after{
+  content:"";position:absolute;bottom:4vh;width:clamp(120px,15vw,220px);aspect-ratio:4/4.6;
+  background-size:cover;background-position:center top;background-repeat:no-repeat;
+  border:5px solid #fff3cf;border-radius:20px;
+  box-shadow:0 18px 40px rgba(4,38,58,.5);pointer-events:none;z-index:0;}
+.sb-proiettore[data-screen] .start::before{
+  left:4vw;transform:rotate(-5deg);
+  background-image:url('../img/spongebob-laureato.webp');}
+.sb-proiettore[data-screen] .start::after{
+  right:4vw;transform:rotate(5deg);
+  background-image:url('../img/patrick-laureato.webp');}
+.sb-proiettore[data-screen] .start > *{position:relative;z-index:2;}
+.sb-proiettore[data-screen] .banner{visibility:hidden;}
+.sb-proiettore[data-screen] .banner.show{visibility:visible;}
+@media(max-width:760px){
+  .sb-proiettore[data-screen] .start::before,
+  .sb-proiettore[data-screen] .start::after{width:104px;bottom:2vh;opacity:.92;}
+}
+
+/* ---------- Slot: linea rossa esattamente sulla riga centrale ----------
+   Desktop: bordo alto 2 + padding 24 + meta' rullo 75 = 101.
+   Telefono: bordo alto 2 + padding 18 + meta' rullo 66 = 86. */
+body.sb-body:has(.machine) .payline{top:101px!important;}
+@media(max-width:560px){
+  body.sb-body:has(.machine) .payline{top:86px!important;}
+}
+
+/* ---------- Festeggia: bolle, meduse e stelle marine che salgono ---------- */
+.sb-festa{position:fixed;bottom:-70px;z-index:500;pointer-events:none;
+  animation:sbFestaSu linear forwards;will-change:transform,opacity;}
+.sb-festa--bolla{border-radius:50%;
+  background:radial-gradient(circle at 32% 30%,rgba(255,255,255,.98),rgba(127,216,242,.32) 58%,rgba(255,255,255,.08));
+  border:2px solid rgba(255,255,255,.8);}
+.sb-festa--stella{color:#ff9ec7;text-shadow:0 3px 8px rgba(4,38,58,.35);
+  font-family:'Fredoka',sans-serif;line-height:1;}
+.sb-festa--medusa{object-fit:contain;filter:drop-shadow(0 8px 16px rgba(4,38,58,.35));}
+@keyframes sbFestaSu{
+  0%{transform:translateY(0) translateX(0) rotate(-4deg);opacity:0}
+  10%{opacity:1}
+  55%{transform:translateY(-58vh) translateX(22px) rotate(5deg);opacity:1}
+  100%{transform:translateY(-112vh) translateX(-16px) rotate(-6deg);opacity:0}}
+@media(prefers-reduced-motion:reduce){
+  .sb-festa{animation-duration:1.2s!important;}
+  .sb-body .photo-card:nth-child(odd),.sb-body .photo-card:nth-child(even){transform:none;}
+}
+.sb-proiettore .board{padding:18px 30px!important;}
+.sb-proiettore .board .row{color:#073b5a!important;border-bottom-color:rgba(160,106,50,.35)!important;}
+.sb-proiettore .board .row .n{color:#073b5a!important;}
+.sb-proiettore .board .row .v{color:#b3231b!important;font-family:'Fredoka',sans-serif!important;font-weight:700;}
+.sb-proiettore .podio .nm{color:#fff!important;text-shadow:0 3px 0 rgba(7,59,90,.75),0 8px 22px rgba(4,38,58,.5);}

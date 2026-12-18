@@ -268,7 +268,7 @@ input[type="file"]{display:none;}
 </style>
 <link rel="stylesheet" href="tema-spongebob/css/tema-spongebob.css?v=1">
 <link rel="stylesheet" href="tema-spongebob/css/override-esistente.css?v=2">
-<link rel="stylesheet" href="tema-spongebob/css/override-sito.css?v=11">
+<link rel="stylesheet" href="tema-spongebob/css/override-sito.css?v=12">
 </head>
 <body class="sb-body">
 
@@ -551,7 +551,7 @@ input[type="file"]{display:none;}
       <p class="sb-footer-frase">“Tipo… ce l'ho fatta. Tipo.”</p>
       <div class="sb-footer-firma">— Victoria Rozhko, Dott.ssa in Economia e Marketing Internazionale</div>
     </div>
-    <button class="sb-btn sb-btn--giallo sb-btn--grande" type="button" onclick="launchConfetti()">🎉 Festeggia!</button>
+    <button class="sb-btn sb-btn--giallo sb-btn--grande" type="button" data-sb-festeggia onclick="launchConfetti()">🎉 Festeggia!</button>
   </div>
 </footer>
 
@@ -856,6 +856,6 @@ function launchConfetti(){
 <script>
 if(typeof QR !== 'undefined') QR.render(document.getElementById('playQrCode'), QR.url('games/gioca.html'), 4);
 </script>
-<script src="tema-spongebob/js/tema-spongebob.js?v=2" defer></script>
+<script src="tema-spongebob/js/tema-spongebob.js?v=3" defer></script>
 </body>
 </html>
