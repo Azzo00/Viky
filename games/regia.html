@@ -100,10 +100,30 @@ body{background:var(--dark);color:var(--cream);font-family:'Courier Prime',monos
 .sc-add button,.sc-reset{font-family:'Special Elite',cursive;font-size:12px;padding:9px 12px;background:var(--gold);color:var(--brown);border:none;border-radius:8px;cursor:pointer;}
 .sc-reset{margin-top:10px;background:transparent;color:rgba(232,224,204,.6);border:1px solid rgba(232,224,204,.3);}
 @media(max-width:520px){.sc-add{grid-template-columns:1fr 64px;}.sc-tick{margin-left:0;}}
+.reset-box{border:2px dashed rgba(255,107,107,.65);border-radius:16px;padding:14px;background:rgba(90,10,10,.18);}
+.reset-box p{font-size:13px;line-height:1.55;color:rgba(232,224,204,.82);}
+.reset-open{display:block;width:100%;margin-top:12px;padding:15px 10px;border:2px solid #ff8a8a;border-radius:14px;background:transparent;color:#ffd7d7;font:inherit;font-size:15px;font-weight:800;cursor:pointer;}
+.reset-open:disabled{opacity:.45;cursor:default;}
+.reset-modal{position:fixed;inset:0;z-index:900;display:flex;align-items:center;justify-content:center;padding:16px;background:rgba(2,24,38,.82);}
+.reset-modal.hidden{display:none;}
+.reset-card{width:min(620px,100%);max-height:min(88vh,820px);overflow:auto;background:#fffdf4;color:#073b5a;border:4px solid #a06a32;border-radius:22px;padding:22px;box-shadow:0 18px 50px rgba(0,0,0,.45);}
+.reset-card h2{font-size:24px;line-height:1.2;margin-bottom:8px;}
+.reset-card p{font-size:14px;line-height:1.55;}
+.reset-card h3{font-size:14px;margin:16px 0 6px;text-transform:uppercase;letter-spacing:1px;}
+.reset-card ul{padding-left:20px;font-size:14px;line-height:1.5;}
+.reset-actions{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:20px;}
+.reset-actions button{font:inherit;font-size:15px;font-weight:800;padding:14px 10px;border-radius:14px;cursor:pointer;}
+.reset-cancel{border:2px solid #a06a32;background:#fff;color:#073b5a;}
+.reset-confirm{border:2px solid #8f1d1d;background:#c0392b;color:#fff;}
+.reset-confirm:disabled,.reset-cancel:disabled{opacity:.45;cursor:default;}
+.reset-results{margin-top:14px;font-size:14px;line-height:1.6;}
+.reset-results .ok{color:#17663a;font-weight:700;}
+.reset-results .err{color:#b3231b;font-weight:700;}
+@media(max-width:520px){.reset-actions{grid-template-columns:1fr;}.reset-card{padding:18px;}}
 </style>
 <link rel="stylesheet" href="../tema-spongebob/css/tema-spongebob.css?v=1">
 <link rel="stylesheet" href="../tema-spongebob/css/override-esistente.css?v=2">
-<link rel="stylesheet" href="../tema-spongebob/css/override-sito.css?v=26">
+<link rel="stylesheet" href="../tema-spongebob/css/override-sito.css?v=27">
 <script src="shared/accesso.js?v=1"></script>
 </head>
 <body class="sb-body phone" data-sb-bolle="6">
@@ -206,13 +226,36 @@ body{background:var(--dark);color:var(--cream);font-family:'Courier Prime',monos
     <input id="bannerText" maxlength="80" placeholder="Scritta sullo schermo (es. Brindisi a Rana!)">
     <button onclick="sendBanner()">Mostra</button>
   </div>
+
+  <div class="section-title">🧹 Prima della festa</div>
+  <div class="reset-box">
+    <p>Chiude partite e prove rimaste aperte e rimette proiettore e telefoni all'inizio. Foto, messaggi, classifica punti/shot, scaletta e nomi dei Premi restano.</p>
+    <button class="reset-open" id="resetOpen" type="button" onclick="openResetSessions()">🧹 Azzera sessioni giochi</button>
+    <div class="reset-results" id="resetResults" aria-live="polite"></div>
+  </div>
 </main>
+
+<div class="reset-modal hidden" id="resetModal" role="dialog" aria-modal="true" aria-labelledby="resetTitle">
+  <div class="reset-card">
+    <h2 id="resetTitle">Azzera sessioni giochi?</h2>
+    <p>Usalo prima della festa o dopo una prova. Le partite in corso vengono chiuse e le schermate di attesa ripartono pulite.</p>
+    <h3>Viene azzerato</h3>
+    <ul id="resetList"></ul>
+    <h3>Non viene toccato</h3>
+    <ul id="resetPreserved"></ul>
+    <div class="reset-actions">
+      <button class="reset-cancel" id="resetCancel" type="button" onclick="closeResetSessions()">Annulla</button>
+      <button class="reset-confirm" id="resetConfirm" type="button" onclick="confirmResetSessions()">Sì, azzera le sessioni</button>
+    </div>
+  </div>
+</div>
 
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
 <script src="shared/firebase.js?v=2612c"></script>
 <script src="shared/common.js?v=2612d"></script>
 <script src="shared/riparti-home.js?v=2" data-role="regia"></script>
+<script src="shared/azzera-sessioni.js?v=1"></script>
 <script>
 /* Pagine proiettabili. I giochi a un solo schermo si usano col mouse sul computer del proiettore;
    Asta, Verdetto, Quiz e Taboo si comandano dalle loro pagine del conduttore. */
@@ -695,6 +738,53 @@ function renderSc(full = true){
     </div>`).join('');
 }
 setInterval(() => renderSc(false), 1000);
+
+
+/* ── AZZERA SESSIONI GIOCHI ──
+   Pulsante protetto dalla password conduttore della Regia, in fondo alla pagina
+   e con conferma esplicita: chiude prove/partite, preserva contenuti e classifica. */
+let resetRunning = false;
+function openResetSessions(){
+  if(resetRunning) return;
+  document.getElementById('resetList').innerHTML = AzzeraSessioni.RESET_LABELS.map(x => `<li>${esc(x)}</li>`).join('');
+  document.getElementById('resetPreserved').innerHTML = AzzeraSessioni.PRESERVED_LABELS.map(x => `<li>${esc(x)}</li>`).join('');
+  document.getElementById('resetModal').classList.remove('hidden');
+  document.getElementById('resetCancel').focus();
+}
+function closeResetSessions(){
+  if(resetRunning) return;
+  document.getElementById('resetModal').classList.add('hidden');
+  document.getElementById('resetOpen').focus();
+}
+async function confirmResetSessions(){
+  if(resetRunning) return;
+  resetRunning = true;
+  const open = document.getElementById('resetOpen');
+  const cancel = document.getElementById('resetCancel');
+  const confirmBtn = document.getElementById('resetConfirm');
+  const out = document.getElementById('resetResults');
+  open.disabled = cancel.disabled = confirmBtn.disabled = true;
+  confirmBtn.textContent = 'Azzeramento in corso…';
+  out.innerHTML = 'Sto azzerando le sessioni…';
+  try{
+    const esito = await AzzeraSessioni.run(db);
+    document.getElementById('resetModal').classList.add('hidden');
+    segnaPagina(RipartiHome.HOME); rcPage = ''; renderRc();
+    out.innerHTML = esito.results.map(r => r.ok
+      ? `<div class="ok">✓ ${esc(r.label)} azzerato</div>`
+      : `<div class="err">✕ ${esc(r.label)} non azzerato (${esc(r.error)}). Puoi riprovare: l'azzeramento è ripetibile.</div>`).join('')
+      + (esito.ok ? '<div class="ok">Pronto: proiettore in home, telefoni in attesa, scaletta non iniziata.</div>' : '');
+    Phone.buzz(esito.ok ? [50,40,50] : 120);
+  }catch(e){
+    out.innerHTML = `<div class="err">✕ Azzeramento non riuscito (${esc(e.code || e.message || e)}). Nessun contenuto è stato cancellato.</div>`;
+  }finally{
+    resetRunning = false;
+    open.disabled = cancel.disabled = confirmBtn.disabled = false;
+    confirmBtn.textContent = 'Sì, azzera le sessioni';
+  }
+}
+document.getElementById('resetModal').addEventListener('click', e => { if(e.target.id === 'resetModal') closeResetSessions(); });
+document.addEventListener('keydown', e => { if(e.key === 'Escape') closeResetSessions(); });
 
 document.getElementById('bannerText').addEventListener('keydown', e => { if(e.key === 'Enter') sendBanner(); });
 </script>
