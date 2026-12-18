@@ -1246,7 +1246,7 @@ body.sb-body:has(.machine) .payline{top:101px!important;}
   background-size:contain!important;background-position:center!important;
   background-color:rgba(255,253,244,.92);}
 .sb-proiettore[data-screen] .start::after{
-  background-image:url('../img/personaggi/krabs-laureato.webp')!important;
+  background-image:url('../img/personaggi/krabs-laureato.webp?v=2')!important;
   background-size:contain!important;background-position:center!important;
   background-color:rgba(255,253,244,.92);}
 /* Finale: Squiddi e Plankton ai lati bassi del palco, solo schermo largo */
