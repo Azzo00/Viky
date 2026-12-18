@@ -103,7 +103,7 @@ body{background:var(--dark);color:var(--cream);font-family:'Courier Prime',monos
 </style>
 <link rel="stylesheet" href="../tema-spongebob/css/tema-spongebob.css?v=1">
 <link rel="stylesheet" href="../tema-spongebob/css/override-esistente.css?v=2">
-<link rel="stylesheet" href="../tema-spongebob/css/override-sito.css?v=22">
+<link rel="stylesheet" href="../tema-spongebob/css/override-sito.css?v=23">
 <script src="shared/accesso.js?v=1"></script>
 </head>
 <body class="sb-body phone" data-sb-bolle="6">
@@ -266,7 +266,13 @@ db.ref('regia/telefoni').on('value', s => {
 });
 
 function show(i){
+  const cambiata = current !== SCREENS[i].page;
   db.ref('regia/schermo').set({ page: SCREENS[i].page, t: Date.now() });
+  /* Apertura iniziale anche aprendo il gioco a mano dalla griglia (non solo dalla scaletta):
+     stessa sigla titolo + 3 regole. Se è già la pagina sullo schermo non si ripete,
+     così una partita in corso non viene coperta. */
+  const sig = cambiata && typeof SIGLE !== 'undefined' && SIGLE[SCREENS[i].page.split('?')[0]];
+  if(sig) setTimeout(() => fx('sigla', '', sig), 900);
   /* I telefoni (gioca.html) passano al controller del gioco proiettato; home e finale = attesa */
   if(SCREENS[i].phone) Hub.setGame(SCREENS[i].phone);
   else if(SCREENS[i].home || SCREENS[i].page === 'finale.html') Hub.setGame('lobby');
@@ -307,18 +313,21 @@ db.ref('regia/festa').on('value', s => {
 
 /* Sigle d'apertura: titolo + 3 regole, a tutto schermo sul proiettore */
 const SIGLE = {
-  'chi-lha-detto.html':       { icon:'💬', title:"Chi l'ha detto?", rules:['Compare una frase','Votate dal telefono chi l\'ha detta','Giusto = punto · sbagliato = shot'] },
-  'quiz.html':                { icon:'🔔', title:'Quiz a Squadre', rules:['Scegliete la squadra dal telefono','Tutti rispondono A, B, C o D prima del tempo','Giusta = punto · sbagliata = shot'] },
-  'verdetto-proiettore.html': { icon:'⚖️', title:'Il Verdetto', rules:['Victoria racconta una cosa su di sé','Votate: vero o falso?','Chi sbaglia beve'] },
-  'asta-proiettore.html':     { icon:'🏦', title:'Asta Alcolica', rules:['In palio una prova da fare','Offrite dal telefono','Chi vince fa la prova… o beve'] },
-  'taboo-proiettore.html':    { icon:'🃏', title:'Taboo', rules:['Fai indovinare la parola','Senza dire le parole vietate','Taboo = 2 shot'] },
-  'indovina-chi.html':        { icon:'🖼️', title:'Indovina Chi', rules:['Guardate il quadro coperto','Una domanda a testa: solo Sì o No','Chiudete le facce scartate dal telefono'] },
-  'roulette.html':            { icon:'🎲', title:'Roulette degli Shot', rules:['Un bicchierino a testa','Alcuni sono quelli veri','Gira e speri'] },
-  'dado.html':                { icon:'🎲', title:'Dado delle Conseguenze', rules:['Tira il dado','Sei facce, sei destini','Niente scuse'] },
-  'sfida.html':               { icon:'🃏', title:'Pesca la Sfida', rules:['Pesca una carta','Prova, verità o regola','Chi si rifiuta beve'] },
-  'avanti.html':              { icon:'🎤', title:'Avanti Magistrale', rules:['Si avanza solo sbagliando','Rispondi giusto e ricominci','Due minuti di tempo'] },
-  'slot.html':                { icon:'🎰', title:'Slot della Laurea', rules:['Punta e tira','Tre uguali = 110 e lode','Due uguali = bevi'] },
-  'premi.html':               { icon:'🏅', title:'Premi della serata', rules:['Votate dal telefono','Un premio per categoria','I vincitori alla fine'] },
+  'chi-lha-detto.html':       { icon:'💬', host:'personaggi/squiddi-laureato.webp', title:"Chi l'ha detto?", rules:['Compare una frase','Votate dal telefono chi l\'ha detta','Giusto = punto · sbagliato = shot'] },
+  'quiz.html':                { icon:'🔔', host:'personaggi/sandy-laureata.webp', title:'Quiz a Squadre', rules:['Scegliete la squadra dal telefono','Tutti rispondono A, B, C o D prima del tempo','Giusta = punto · sbagliata = shot'] },
+  'verdetto-proiettore.html': { icon:'⚖️', host:'personaggi/plankton-laureato.webp', title:'Il Verdetto', rules:['Victoria racconta una cosa su di sé','Votate: vero o falso?','Chi sbaglia beve'] },
+  'asta-proiettore.html':     { icon:'🏦', host:'personaggi/krabs-laureato.webp?v=2', title:'Asta Alcolica', rules:['In palio una prova da fare','Offrite dal telefono','Chi vince fa la prova… o beve'] },
+  'taboo-proiettore.html':    { icon:'🃏', host:'personaggi/squiddi-laureato.webp', title:'Taboo', rules:['Fai indovinare la parola','Senza dire le parole vietate','Taboo = 2 shot'] },
+  'indovina-chi.html':        { icon:'🖼️', host:'personaggi/sandy-laureata.webp', title:'Indovina Chi', rules:['Guardate il quadro coperto','Una domanda a testa: solo Sì o No','Chiudete le facce scartate dal telefono'] },
+  'roulette.html':            { icon:'🎲', host:'patrick-laureato.webp', title:'Roulette degli Shot', rules:['Un bicchierino a testa','Alcuni sono quelli veri','Gira e speri'] },
+  'dado.html':                { icon:'🎲', host:'patrick-laureato.webp', title:'Dado delle Conseguenze', rules:['Tira il dado','Sei facce, sei destini','Niente scuse'] },
+  'sfida.html':               { icon:'🃏', host:'personaggi/plankton-laureato.webp', title:'Pesca la Sfida', rules:['Pesca una carta','Prova, verità o regola','Chi si rifiuta beve'] },
+  'avanti.html':              { icon:'🎤', host:'patrick-laureato.webp', title:'Avanti Magistrale', rules:['Si avanza solo sbagliando','Rispondi giusto e ricominci','Due minuti di tempo'] },
+  'slot.html':                { icon:'🎰', host:'spongebob-laureato.webp', title:'Slot della Laurea', rules:['Punta e tira','Tre uguali = 110 e lode','Due uguali = bevi'] },
+  'premi.html':               { icon:'🏅', host:'personaggi/krabs-laureato.webp?v=2', title:'Premi della serata', rules:['Votate dal telefono','Un premio per categoria','I vincitori alla fine'] },
+  'grafici.html':             { icon:'📊', host:'personaggi/krabs-laureato.webp?v=2', title:'Grafici Assurdi', rules:['Dati ufficiali su Victoria','Grafici assurdi da leggere insieme','Nessuno è stato verificato'] },
+  'paese.html':               { icon:'🌍', host:'personaggi/sandy-laureata.webp', title:'Marketing Internazionale', rules:['Victoria vende prodotti assurdi','Indovinate il paese giusto','Sette domande, un solo marketing'] },
+  'classifica.html':          { icon:'🏆', host:'gary.webp', title:'Classifica della Serata', rules:['Shot bevuti e punti','Chi è in testa alla serata','Applauso ai primi tre'] },
 };
 
 const DEFAULT_STEPS = [
@@ -336,7 +345,7 @@ const DEFAULT_STEPS = [
     copione:'Pausa: sui telefoni c\'è la pagina delle dediche.\nApprovale dalla Moderazione → Dediche: vanno sul proiettore una alla volta.' },
   { icon:'⚖️', title:'Il Verdetto', page:'verdetto-proiettore.html', phone:'verdetto', dur:20, sigla:true,
     copione:'Victoria al centro: racconta una cosa, gli altri votano vero o falso dal telefono.\nGiusto = punto, sbagliato = shot.' },
-  { icon:'🏆', title:'Classifica parziale', page:'classifica.html?big', phone:'lobby', dur:3,
+  { icon:'🏆', title:'Classifica parziale', page:'classifica.html?big', phone:'lobby', dur:3, sigla:true,
     copione:'Leggi i primi tre e prendili in giro.\nRicorda che c\'è ancora tempo per votare i premi.' },
   { icon:'🏦', title:'Asta alcolica', page:'asta-proiettore.html', phone:'asta', dur:25, sigla:true,
     copione:'Presenta la prova all\'asta, i giocatori offrono dal telefono.\nVictoria giudica se la prova è riuscita.' },
@@ -346,7 +355,7 @@ const DEFAULT_STEPS = [
     copione:'Il quadro resta coperto sul proiettore. A turno ogni giocatore fa 1 domanda dal telefono e tu rispondi Sì o No dalla Regia.\nOgnuno chiude sul proprio telefono le facce scartate. Chi pensa di sapere chi è preme “È lui/lei!”; conferma tu se è giusto e rivela il quadro.' },
   { icon:'🎲', title:'Giochi liberi', page:'roulette.html', phone:'lobby', dur:25, sigla:true,
     copione:'Spazio flessibile: Roulette, Dado, Sfida o Slot dalla griglia qui sotto.\nAllunga o accorcia in base all\'atmosfera.' },
-  { icon:'🏅', title:'Rivelazione dei Premi', page:'premi.html', phone:'premi', dur:15, premi:'reveal',
+  { icon:'🏅', title:'Rivelazione dei Premi', page:'premi.html', phone:'premi', dur:15, premi:'reveal', sigla:true,
     copione:'Le votazioni si chiudono adesso.\nUsa "Prossimo premio →" qui sopra: un vincitore alla volta, applauso a ognuno.' },
   { icon:'🎓', title:'Gran Finale', page:'finale.html', phone:'lobby', dur:10,
     copione:'Abbassa le luci, lascia scorrere il finale.\nSull\'ultima schermata: brindisi o torta.' },
@@ -360,7 +369,7 @@ const stepPageLabel = st => { const s = SCREENS.find(x => x.page === st.page); r
 
 db.ref('regia/scaletta').on('value', s => {
   sc = s.val();
-  if(!sc || !Array.isArray(sc.steps)) { sc = { steps: DEFAULT_STEPS, cur: -1, startedAt: 0, v: 2 }; db.ref('regia/scaletta').set(sc); return; }
+  if(!sc || !Array.isArray(sc.steps)) { sc = { steps: DEFAULT_STEPS, cur: -1, startedAt: 0, v: 4 }; db.ref('regia/scaletta').set(sc); return; }
   /* Scalette salvate prima del red carpet: lo accende nel momento degli arrivi */
   if(!sc.v){ const i = sc.steps.findIndex(x => x.page === '../'); const upd = { v: 2 }; if(i >= 0) upd[`steps/${i}/redcarpet`] = true; db.ref('regia/scaletta').update(upd); return; }
   /* Scalette salvate prima di Indovina Chi: aggiungi il suo momento prima dei giochi liberi */
@@ -372,6 +381,17 @@ db.ref('regia/scaletta').on('value', s => {
       if(def) steps.splice(i >= 0 ? i : steps.length, 0, def);
     }
     db.ref('regia/scaletta').update({ steps, v: 3 });
+    return;
+  }
+  /* Scalette salvate prima delle aperture di Classifica/Premi/Grafici/Paese: accendi la sigla dove mancava */
+  if((sc.v || 0) < 4){
+    const steps = sc.steps.map(x => {
+      const base = (x.page || '').split('?')[0];
+      const mancava = base === 'classifica.html' || base === 'grafici.html' || base === 'paese.html'
+        || (base === 'premi.html' && /rivelazione/i.test(x.title || ''));
+      return mancava && !x.sigla ? { ...x, sigla: true } : x;
+    });
+    db.ref('regia/scaletta').update({ steps, v: 4 });
     return;
   }
   renderSc();

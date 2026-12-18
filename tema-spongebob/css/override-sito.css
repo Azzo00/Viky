@@ -134,6 +134,7 @@ body.sb-proiettore[data-screen]{background:#0b4f74;}
 .sb-proiettore .sg-kicker,.sb-proiettore .pz-sub{font-family:'Fredoka',system-ui,sans-serif!important;font-weight:700;color:#dff6fd!important;}
 .sb-proiettore .sg-title,.sb-proiettore .pz-title{font-family:'Luckiest Guy','Fredoka',system-ui,sans-serif!important;font-style:normal!important;color:var(--sb-spugna,#ffd93b)!important;text-shadow:0 8px 0 #073b5a,0 0 40px rgba(255,217,59,.35)!important;}
 .sb-proiettore .sg-rule{background:rgba(255,253,244,.95)!important;border:3px solid var(--sb-legno,#a06a32)!important;color:#073b5a!important;font-family:'Fredoka',system-ui,sans-serif;font-weight:600;}
+.sb-proiettore .sg-host{height:clamp(110px,21vh,200px);width:auto;max-width:60vw;object-fit:contain;filter:drop-shadow(0 14px 22px rgba(7,59,90,.45));animation:pop .7s cubic-bezier(.34,1.56,.64,1) both;}
 .sb-proiettore .sg-rule b{background:var(--sb-rosa-forte,#ef4f9a)!important;color:#fff!important;font-family:'Luckiest Guy','Fredoka',system-ui,sans-serif!important;}
 .sb-proiettore .pz-time{font-family:'Luckiest Guy','Fredoka',system-ui,sans-serif!important;color:#fff!important;text-shadow:0 8px 0 #073b5a!important;}
 .sb-proiettore .pz-next{border:3px solid var(--sb-spugna,#ffd93b)!important;background:rgba(7,59,90,.5);color:var(--sb-spugna,#ffd93b)!important;font-family:'Fredoka',system-ui,sans-serif;font-weight:700;}

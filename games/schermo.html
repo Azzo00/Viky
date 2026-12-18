@@ -98,7 +98,7 @@ body.ticker-on .sf{bottom:calc(2vh + 58px);}
 </style>
 <link rel="stylesheet" href="../tema-spongebob/css/tema-spongebob.css?v=1">
 <link rel="stylesheet" href="../tema-spongebob/css/override-esistente.css?v=2">
-<link rel="stylesheet" href="../tema-spongebob/css/override-sito.css?v=22">
+<link rel="stylesheet" href="../tema-spongebob/css/override-sito.css?v=23">
 </head>
 <body class="sb-body sb-proiettore" data-no-frog data-screen data-sb-bolle="no">
 <iframe id="frame" src="bacheca.html" allow="autoplay; fullscreen"></iframe>
@@ -190,7 +190,9 @@ function sigla(f){
   const o = document.createElement('div');
   o.className = 'overlay sg';
   const rules = Array.isArray(f.rules) ? f.rules.slice(0, 3) : [];
-  o.innerHTML = `<div class="sg-icon">${esc(f.icon || '🎲')}</div><div class="sg-kicker">Si gioca a</div>
+  const host = typeof f.host === 'string' && /^(personaggi\/)?[a-z0-9_-]+\.webp(\?v=\d+)?$/i.test(f.host)
+    ? `<img class="sg-host" src="../tema-spongebob/img/${esc(f.host)}" alt="">` : '';
+  o.innerHTML = `${host || `<div class="sg-icon">${esc(f.icon || '🎲')}</div>`}<div class="sg-kicker">Si gioca a</div>
     <div class="sg-title">${esc(f.title || '')}</div>
     <div class="sg-rules">${rules.map((r, i) => `<div class="sg-rule" style="animation-delay:${.9 + i * .45}s"><b>${i + 1}</b>${esc(r)}</div>`).join('')}</div>`;
   document.body.appendChild(o);
