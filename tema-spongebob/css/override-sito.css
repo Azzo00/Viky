@@ -3086,3 +3086,26 @@ body.sb-roulette .start-btn{background:linear-gradient(180deg,#ff7a6e,#e6392f 55
  body.sb-roulette .ghost-btn{padding:10px 16px!important;font-size:12px!important;}
 }
 @media(prefers-reduced-motion:reduce){body.sb-roulette .wheel-wrap{transform:none;}}
+
+/* Roulette render 3D: disco, base e indicatore separati */
+body.sb-roulette .wheel-stage{position:relative!important;width:min(560px,calc(100vw - 24px));aspect-ratio:1/1.12;margin:0 auto;filter:none!important;}
+body.sb-roulette .wheel-wrap{position:absolute!important;inset:0;margin:0!important;transform:none!important;}
+body.sb-roulette .wheel-wrap canvas{border-radius:0!important;position:relative;z-index:2;}
+body.sb-roulette .wheel-render-base{position:absolute;z-index:1;left:14%;bottom:-2%;width:72%;height:auto;pointer-events:none;user-select:none;}
+body.sb-roulette .wheel-render-pointer{position:absolute;z-index:5;left:35%;top:0;width:30%;height:auto;pointer-events:none;user-select:none;filter:drop-shadow(0 5px 5px rgba(2,35,52,.35));}
+body.sb-roulette.roulette-render-fallback .wheel-render-base,
+body.sb-roulette.roulette-render-fallback .wheel-render-pointer{display:none!important;}
+body.sb-roulette .result-area{margin-top:4px!important;}
+@media(min-width:900px){
+ body.sb-roulette .game-screen{display:grid!important;grid-template-columns:minmax(430px,560px) minmax(300px,430px);grid-template-areas:"players players" "chips chips" "wheel result" "wheel spin" "wheel actions";column-gap:34px;align-items:center;justify-content:center;}
+ body.sb-roulette .player-bar{grid-area:players;width:100%;}
+ body.sb-roulette .players-row{grid-area:chips;width:100%;}
+ body.sb-roulette .wheel-stage{grid-area:wheel;}
+ body.sb-roulette .result-area{grid-area:result;width:100%;align-self:end;}
+ body.sb-roulette .spin-btn{grid-area:spin;justify-self:center;}
+ body.sb-roulette .action-row{grid-area:actions;justify-self:center;align-self:start;}
+}
+@media(max-width:680px){
+ body.sb-roulette .wheel-stage{width:min(430px,calc(100vw - 20px));}
+ body.sb-roulette .result-area{margin-top:2px!important;}
+}

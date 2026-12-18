@@ -80,7 +80,7 @@ canvas{display:block;border-radius:50%;}
 </style>
 <link rel="stylesheet" href="../tema-spongebob/css/tema-spongebob.css?v=1">
 <link rel="stylesheet" href="../tema-spongebob/css/override-esistente.css?v=2">
-<link rel="stylesheet" href="../tema-spongebob/css/override-sito.css?v=53">
+<link rel="stylesheet" href="../tema-spongebob/css/override-sito.css?v=54">
 </head>
 <body class="sb-body sb-roulette" data-sb-scene="meduse">
 
@@ -126,9 +126,11 @@ canvas{display:block;border-radius:50%;}
   <div class="players-row" id="playersRow"></div>
 
   <!-- CANVAS -->
-  <div class="wheel-stage"><div class="wheel-pointer" aria-hidden="true"></div><div class="wheel-wrap" id="wheelWrap">
-    <canvas id="c"></canvas>
-  </div><div class="wheel-base" aria-hidden="true"></div></div>
+  <div class="wheel-stage" id="wheelStage">
+    <img class="wheel-render-base" src="../tema-spongebob/img/roulette-base-render.webp" alt="" aria-hidden="true" draggable="false">
+    <div class="wheel-wrap" id="wheelWrap"><canvas id="c"></canvas></div>
+    <img class="wheel-render-pointer" src="../tema-spongebob/img/roulette-indicatore-render.webp" alt="" aria-hidden="true" draggable="false">
+  </div>
 
   <div class="result-area">
     <div class="result-msg" id="resultMsg"></div>
@@ -166,6 +168,13 @@ let raf          = null;
 
 // canvas / geometry (set on init)
 let CX, CY, R_OUTER, R_WHEEL, R_SLOT, R_BALL;
+const wheelRenderImg=new Image();
+let wheelRenderReady=false, wheelRenderFailed=false;
+wheelRenderImg.onload=()=>{wheelRenderReady=true;document.body.classList.add('roulette-render-ready');if(CX!==undefined)drawFrame(-1);};
+wheelRenderImg.onerror=()=>{wheelRenderFailed=true;document.body.classList.add('roulette-render-fallback');if(CX!==undefined)drawFrame(-1);};
+wheelRenderImg.src='../tema-spongebob/img/roulette-ruota-render.webp';
+function useWheelRender(){return wheelRenderReady && !wheelRenderFailed && numSlots===8;}
+function ballTrackRadius(){return useWheelRender()?R_OUTER*0.91:R_OUTER-10;}
 
 /* ══════════════════════════════
    SETUP
@@ -187,18 +196,23 @@ function startGame(){
 
 function initCanvas(){
   const wrap=document.getElementById('wheelWrap');
-  const size=Math.max(300,Math.min(window.innerWidth-36,window.innerHeight*0.52,560));
+  const stage=document.getElementById('wheelStage');
+  const desktop=window.innerWidth>=900;
+  const size=Math.max(300,Math.min(window.innerWidth-(desktop?560:24),desktop?window.innerHeight-205:520,560));
+  const stageH=Math.round(size*1.12);
   const canvas=document.getElementById('c');
-  canvas.width=canvas.height=size;
-  wrap.style.width=wrap.style.height=size+'px';
+  canvas.width=size;canvas.height=stageH;
+  canvas.style.width=size+'px';canvas.style.height=stageH+'px';
+  wrap.style.width=size+'px';wrap.style.height=stageH+'px';
+  stage.style.width=size+'px';stage.style.height=stageH+'px';
 
-  CX=CY=size/2;
-  R_OUTER = size/2 - 8;
-  R_WHEEL = R_OUTER - Math.max(34,size*0.075);
-  R_SLOT  = R_WHEEL - Math.max(24,size*0.055);
+  CX=size/2;CY=size*0.52;
+  R_OUTER = size*0.47;
+  R_WHEEL = R_OUTER*0.86;
+  R_SLOT  = R_OUTER*0.68;
   R_BALL  = Math.max(9,size*0.023);
 
-  ballRadius = R_OUTER - 10;     // ball starts on outer track
+  ballRadius = ballTrackRadius();
   drawFrame();
 }
 
@@ -217,7 +231,7 @@ function newRound(){
   clearResult();
   document.getElementById('spinBtn').disabled=false;
   document.getElementById('nextBtn').style.display='none';
-  ballRadius=R_OUTER-10;
+  ballRadius=ballTrackRadius();
   ballAngle=Math.random()*Math.PI*2;
   drawFrame();
 }
@@ -230,13 +244,37 @@ function drawFrame(landedSlot=-1){
   if(!canvas || CX===undefined) return; // canvas non ancora inizializzato (prima di startGame)
   const ctx=canvas.getContext('2d');
   const size=canvas.width;
-  ctx.clearRect(0,0,size,size);
+  ctx.clearRect(0,0,canvas.width,canvas.height);
 
-  drawTable(ctx, size);
-  drawWheel(ctx, landedSlot);
+  if(useWheelRender()){
+    drawRenderWheel(ctx, landedSlot);
+  }else{
+    drawTable(ctx, size);
+    drawWheel(ctx, landedSlot);
+  }
   drawBall(ctx, landedSlot);
 }
 
+function drawRenderWheel(ctx, landedSlot){
+  ctx.save();
+  ctx.beginPath();ctx.ellipse(CX,CY+R_OUTER*1.02,R_OUTER*.78,R_OUTER*.10,0,0,Math.PI*2);
+  ctx.fillStyle='rgba(2,35,52,.34)';ctx.fill();
+  ctx.translate(CX,CY);
+  // Il render ha lo spicchio 1 in alto: allinea il suo centro allo slot logico 0.
+  ctx.rotate(wheelAngle+Math.PI/2+Math.PI/numSlots);
+  ctx.drawImage(wheelRenderImg,-R_OUTER,-R_OUTER,R_OUTER*2,R_OUTER*2);
+  ctx.restore();
+  if(landedSlot>=0){
+    const slice=(Math.PI*2)/numSlots;
+    const start=wheelAngle+landedSlot*slice;
+    ctx.save();
+    ctx.beginPath();ctx.arc(CX,CY,R_WHEEL*.82,start,start+slice);
+    ctx.lineWidth=R_OUTER*.20;ctx.strokeStyle='rgba(255,246,191,.42)';ctx.stroke();
+    ctx.beginPath();ctx.arc(CX,CY,R_WHEEL*.82,start,start+slice);
+    ctx.lineWidth=4;ctx.strokeStyle='rgba(255,255,255,.9)';ctx.stroke();
+    ctx.restore();
+  }
+}
 function drawTable(ctx,size){
   // Ombra e scocca legno/dorata con profondità.
   ctx.save();
@@ -349,7 +387,7 @@ ctx.fillStyle=isLanded?'#b3231b':'#ffffff';
 
 function drawBall(ctx, landedSlot){
   // don't draw ball if spin hasn't started yet and no landed slot
-  if(landedSlot<0 && !spinning && ballRadius===R_OUTER-10 && !spinStarted) return;
+  if(landedSlot<0 && !spinning && ballRadius===ballTrackRadius() && !spinStarted) return;
 
   const bx=CX+Math.cos(ballAngle)*ballRadius;
   const by=CY+Math.sin(ballAngle)*ballRadius;
@@ -398,7 +436,10 @@ function spin(){
   // 2. Wheel final angle (CW)
   const wheelSpins = 2 + Math.random()*1.5;
   const wheelStart = wheelAngle;
-  const wheelFinal = wheelStart + Math.PI*2 * wheelSpins;
+  // Lo slot vincente si ferma in alto, sotto l'indicatore del render.
+  const targetWheelAngle = -Math.PI/2 - wantSlot*sliceAngle - sliceAngle/2;
+  const wheelDelta = ((targetWheelAngle-wheelStart)%(Math.PI*2)+Math.PI*2)%(Math.PI*2);
+  const wheelFinal = wheelStart + Math.PI*2*Math.ceil(wheelSpins) + wheelDelta;
 
   // 3. Center of wantSlot in world-space at wheelFinal
   //    drawWheel paints slot i from: wheelAngle + i*sliceAngle
@@ -411,7 +452,7 @@ function spin(){
   const ballStart = ballAngle;
   const ballFinal = slotWorldCenter - Math.PI*2 * ballFullRotations;
 
-  const rStart = R_OUTER - 10;
+  const rStart = ballTrackRadius();
   const rEnd   = R_SLOT;
   const duration = 4500 + Math.random()*800;
   const t0 = performance.now();
@@ -556,6 +597,7 @@ function showToast(msg){
   requestAnimationFrame(idleRotate);
 })();
 /* ridisegna con Fredoka appena il font del tema è pronto */
+window.addEventListener('resize',()=>{if(!spinning&&document.getElementById('gameScreen').style.display==='flex')initCanvas();});
 if(document.fonts&&document.fonts.load){
   document.fonts.load("700 10px Fredoka").then(()=>{if(!spinning)drawFrame(-1);}).catch(()=>{});
 }
