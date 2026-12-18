@@ -108,7 +108,7 @@ body{background:var(--dark);color:var(--cream);font-family:'Courier Prime',monos
 </head>
 <body class="sb-body phone" data-sb-bolle="6">
 <header class="game-header">
-  <a class="back-btn" href="../index.html">← Torna</a>
+  <div style="width:80px"></div>
   <div class="hcenter">
     <div class="hnum">Solo per il conduttore</div>
     <div class="htitle">🎛️ Regia</div>
@@ -470,6 +470,20 @@ function sendRc(id, value){
   db.ref('regia/comando').set({ page: rcPage, id, value: value === undefined ? null : value, n: Math.random() });
   Sfx.play('tick');
 }
+/* Taboo: il riquadro del conduttore prende l'altezza della schermata visibile (.screen),
+   così non resta spazio vuoto sotto i pulsanti. */
+function fitRcFrame(fr){
+  const iv = setInterval(() => {
+    if(!fr.isConnected){ clearInterval(iv); return; }
+    try{
+      const w = fr.contentWindow, scr = fr.contentDocument && fr.contentDocument.querySelector('.screen:not(.hidden)');
+      if(!scr) return;
+      const r = scr.getBoundingClientRect();
+      if(r.height >= w.innerHeight - 4 && fr.style.height) return;   /* schermata alta quanto la finestra: lascio com'è */
+      fr.style.height = Math.max(420, Math.ceil(r.bottom + w.scrollY + 20)) + 'px';
+    }catch(e){}
+  }, 600);
+}
 function renderRc(){
   const box = document.getElementById('rcBox');
   if(box.contains(document.activeElement) && document.activeElement.matches('input,textarea,select')){ rcPending = true; return; }
@@ -479,6 +493,7 @@ function renderRc(){
     if(rcFramePage !== cond){
       rcFramePage = cond;
       box.innerHTML = `<p class="rc-note">Comandi del conduttore (la stessa pagina che apriresti a parte):</p><iframe class="rc-frame" src="${cond}"></iframe>`;
+      if(cond === 'taboo.html') fitRcFrame(box.querySelector('.rc-frame'));   /* Asta e Verdetto restano a 78vh */
     }
     return;
   }
