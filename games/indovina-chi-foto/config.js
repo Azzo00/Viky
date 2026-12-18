@@ -11,10 +11,18 @@ window.INDOVINA_CHI_CONFIG = {
     alt: 'Quadro misterioso da indovinare',
     didascalia: 'Chi è nel quadro?'
   },
-  persone: Array.from({ length: 24 }, (_, i) => ({
-    id: 'persona-' + String(i + 1).padStart(2, '0'),
-    soprannome: 'Persona ' + (i + 1),
-    foto: '',
-    dettagli: 'Avatar segnaposto: foto e dettagli in arrivo'
-  }))
+  persone: [
+    {
+      id: 'persona-01',
+      soprannome: 'Scimmia',
+      foto: 'indovina-chi-foto/persona-01.webp',
+      dettagli: 'ricci scuri, barbetta, collanina colorata, maglione nero sulle spalle'
+    },
+    ...Array.from({ length: 23 }, (_, i) => ({
+      id: 'persona-' + String(i + 2).padStart(2, '0'),
+      soprannome: 'Persona ' + (i + 2),
+      foto: '',
+      dettagli: 'Avatar segnaposto: foto e dettagli in arrivo'
+    }))
+  ]
 };
