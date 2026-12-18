@@ -302,7 +302,7 @@ canvas.reel-canvas {
 </style>
 <link rel="stylesheet" href="../tema-spongebob/css/tema-spongebob.css?v=1">
 <link rel="stylesheet" href="../tema-spongebob/css/override-esistente.css?v=2">
-<link rel="stylesheet" href="../tema-spongebob/css/override-sito.css?v=34">
+<link rel="stylesheet" href="../tema-spongebob/css/override-sito.css?v=35">
 </head>
 <body class="sb-body sb-slot" data-sb-scene="krusty">
 
@@ -457,9 +457,9 @@ class Reel {
 
     // background gradient per reel
     const bg = ctx.createLinearGradient(0,0,w,0);
-    bg.addColorStop(0,'#0f0803');
-    bg.addColorStop(.5,'#1a0f06');
-    bg.addColorStop(1,'#0f0803');
+    bg.addColorStop(0,'#dff6fd');
+    bg.addColorStop(.5,'#fffdf4');
+    bg.addColorStop(1,'#fff3cf');
     ctx.fillStyle = bg;
     ctx.fillRect(0,0,w,h);
 
@@ -475,8 +475,8 @@ class Reel {
 
       // distance from center (0 = center, 1 = edge)
       const dist = Math.abs(y - center) / (h/2);
-      const alpha = Math.max(.22, 1 - dist * .85);
-      const scale = 1 - dist * 0.25;
+      const alpha = Math.max(.74, 1 - dist * .34);
+      const scale = 1 - dist * 0.10;
 
       ctx.save();
       ctx.globalAlpha = alpha;
@@ -486,7 +486,7 @@ class Reel {
       // highlight center cell
       const isCenterCell = Math.abs(y - center) < this.symH * 0.52;
       if(isCenterCell && !this.spinning){
-        ctx.fillStyle = 'rgba(201,151,58,0.08)';
+        ctx.fillStyle = 'rgba(255,217,59,0.30)';
         ctx.fillRect(-w/2, -this.symH/2, w, this.symH);
       }
 
@@ -500,7 +500,7 @@ class Reel {
     }
 
     // separator lines
-    ctx.strokeStyle = 'rgba(201,151,58,0.15)';
+    ctx.strokeStyle = 'rgba(111,69,26,0.38)';
     ctx.lineWidth = 1;
     for(let i=0;i<=REEL_VISIBLE;i++){
       const y = i * this.symH;
