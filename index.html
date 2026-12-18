@@ -256,7 +256,18 @@ input[type="file"]{display:none;}
 .photo-card.saving .photo-placeholder::after{content:'Salvataggio…';position:absolute;inset:auto 0 0 0;background:rgba(61,43,31,.8);color:var(--gold-light);font-family:'Special Elite',cursive;font-size:11px;letter-spacing:2px;padding:6px;text-align:center;}
 .live-note{font-family:'Special Elite',cursive;font-size:10px;letter-spacing:2px;color:var(--brown);opacity:.55;text-transform:uppercase;text-align:center;margin-top:10px;}
 .game-btn.extra{border-style:dashed;}
-.sb-body a.add-msg-btn.mini-link{display:block;width:max-content;max-width:90%;margin:18px auto 0!important;padding:4px 10px!important;background:none!important;border:0!important;box-shadow:none!important;color:#073b5a!important;font-size:13px!important;letter-spacing:.5px!important;text-transform:none!important;text-decoration:underline!important;text-underline-offset:3px;opacity:.8;}
+.grafici-slide{max-width:720px;margin:0 auto;}
+.sb-body .grafici-head{text-align:center;font-family:'Luckiest Guy','Fredoka',sans-serif!important;font-size:clamp(26px,4vw,38px);color:#073b5a;margin-bottom:18px;}
+.grafici-head span{display:block;font-family:'Fredoka',sans-serif;font-size:13px;letter-spacing:2px;text-transform:uppercase;font-weight:700;color:#a06a32;margin-top:4px;}
+.grafici-slide .chart-card{background:var(--paper);border:2px solid var(--brown);padding:24px;margin-bottom:20px;box-shadow:5px 5px 0 var(--gold);}
+.grafici-slide .chart-title{font-family:'Playfair Display',serif;font-size:20px;color:var(--brown);font-style:italic;margin-bottom:4px;}
+.grafici-slide .chart-sub{font-size:10px;color:var(--gold);letter-spacing:2px;text-transform:uppercase;font-family:'Special Elite',cursive;margin-bottom:18px;}
+.grafici-slide .bar-row{display:flex;align-items:center;gap:10px;margin-bottom:10px;}
+.grafici-slide .bar-label{width:180px;font-size:12px;text-align:right;flex-shrink:0;line-height:1.3;}
+.grafici-slide .bar-track{flex:1;height:28px;position:relative;overflow:hidden;}
+.grafici-slide .bar-fill{height:100%;position:absolute;left:0;top:0;transition:width 1.3s cubic-bezier(.16,1,.3,1);width:0;}
+.grafici-slide .bar-val{position:absolute;right:7px;top:50%;transform:translateY(-50%);font-size:11px;font-weight:700;}
+@media(max-width:500px){.grafici-slide .bar-label{width:105px;font-size:10px;}.grafici-slide .chart-card{padding:16px;}}
 .sb-regia-link{display:block;width:max-content;margin:6px auto 0;padding:4px 12px;font-size:12px;opacity:.45;text-decoration:none;color:inherit;}
 .sb-regia-link:hover,.sb-regia-link:focus-visible{opacity:1;}
 
@@ -449,7 +460,6 @@ input[type="file"]{display:none;}
               </div>
               <div class="cover-footer"><span>Modena, 2025</span><span>€ 3,90</span><span>Unimore Editore</span></div>
             </div>
-            <a class="add-msg-btn mini-link" href="games/grafici.html">📊 Allegato: i Grafici Assurdi</a>
           </div>
 
           <!-- SLIDE 2: Foto -->
@@ -479,6 +489,14 @@ input[type="file"]{display:none;}
             <div class="live-note">I messaggi e le foto compaiono in diretta su tutti i telefoni e sulla bacheca</div>
           </div>
 
+          <!-- SLIDE 4: Grafici Assurdi (i grafici si leggono da games/grafici.html, unica fonte) -->
+          <div class="carousel-slide">
+            <div class="grafici-slide">
+              <div class="grafici-head">📊 Grafici Assurdi<span>Dati ufficiali su Victoria</span></div>
+              <div id="graficiCharts"><a class="add-msg-btn" href="games/grafici.html" style="text-decoration:none;text-align:center;max-width:360px;">📊 Apri i Grafici Assurdi</a></div>
+            </div>
+          </div>
+
         </div>
       </div>
     </div>
@@ -486,6 +504,7 @@ input[type="file"]{display:none;}
       <div class="dot active" onclick="goToSlide(0)" role="button" tabindex="0" aria-label="Vai a Copertina" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();goToSlide(0);}"></div>
       <div class="dot" onclick="goToSlide(1)" role="button" tabindex="0" aria-label="Vai a Foto" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();goToSlide(1);}"></div>
       <div class="dot" onclick="goToSlide(2)" role="button" tabindex="0" aria-label="Vai a Messaggi" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();goToSlide(2);}"></div>
+      <div class="dot" onclick="goToSlide(3)" role="button" tabindex="0" aria-label="Vai a Grafici" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();goToSlide(3);}"></div>
     </div>
     <div class="slide-label" id="slideLabel">Copertina</div>
   </div>
@@ -616,8 +635,26 @@ const cntObs=new IntersectionObserver(entries=>{
 },{threshold:.5});
 document.querySelectorAll('.stat-item').forEach(el=>cntObs.observe(el));
 
+/* GRAFICI nel carosello: prende i grafici da games/grafici.html, così si modificano in un posto solo */
+let graficiLoaded=false;
+fetch('games/grafici.html').then(r=>r.ok?r.text():Promise.reject()).then(html=>{
+  const doc=new DOMParser().parseFromString(html,'text/html');
+  const cards=[...doc.querySelectorAll('.chart-card')];
+  if(!cards.length) return;
+  document.getElementById('graficiCharts').innerHTML=cards.map(c=>c.outerHTML).join('');
+  graficiLoaded=true;
+  if(cur===3) animateGrafici();
+  requestAnimationFrame(fitCarousel);
+}).catch(()=>{});
+function animateGrafici(){
+  if(!graficiLoaded) return;
+  const bars=document.querySelectorAll('#graficiCharts .bar-fill');
+  bars.forEach(b=>{b.style.width='0';});
+  setTimeout(()=>bars.forEach(b=>{b.style.width=b.dataset.w;}),350);
+}
+
 /* CAROUSEL */
-const LABELS=['Copertina','Foto','Messaggi'];
+const LABELS=['Copertina','Foto','Messaggi','Grafici'];
 let cur=0;
 function fitCarousel(){
   const vp=document.querySelector('.carousel-viewport');
@@ -651,6 +688,7 @@ function updateCarousel(daUtente){
   document.querySelectorAll('.carousel-slide').forEach((sl,i)=>sl.classList.toggle('current',i===cur));
   document.querySelectorAll('.dot').forEach((d,i)=>d.classList.toggle('active',i===cur));
   document.getElementById('slideLabel').textContent=LABELS[cur];
+  if(cur===3) animateGrafici();
   observeCarouselSlide();
   requestAnimationFrame(fitCarousel);
   setTimeout(fitCarousel,650);
@@ -667,7 +705,7 @@ document.addEventListener('keydown',e=>{
   if(e.key==='ArrowLeft') moveCarousel(-1);
   if(e.key==='ArrowRight') moveCarousel(1);
 });
-function moveCarousel(d){cur=(cur+d+3)%3;updateCarousel(true);}
+function moveCarousel(d){cur=(cur+d+LABELS.length)%LABELS.length;updateCarousel(true);}
 function goToSlide(i){cur=i;updateCarousel(true);}
 
 /* swipe */
