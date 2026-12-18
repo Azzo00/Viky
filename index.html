@@ -257,8 +257,11 @@ input[type="file"]{display:none;}
 .play-qr .x{position:absolute;top:2px;right:6px;color:var(--gold);font-size:14px;cursor:pointer;background:none;border:0;}
 @media (min-width:1000px) and (hover:hover){ .play-qr{display:flex;} }
 </style>
+<link rel="stylesheet" href="tema-spongebob/css/tema-spongebob.css?v=1">
+<link rel="stylesheet" href="tema-spongebob/css/override-esistente.css?v=1">
+<link rel="stylesheet" href="tema-spongebob/css/override-sito.css?v=1">
 </head>
-<body>
+<body class="sb-body">
 
 <!-- TICKER -->
 <div class="ticker-wrap">
@@ -277,26 +280,70 @@ input[type="file"]{display:none;}
 </div>
 
 <!-- HERO -->
-<header class="hero" id="hero">
-  <div class="hero-blob b1" data-depth="-0.25"></div>
-  <div class="hero-blob b2" data-depth="0.2"></div>
-  <div class="hero-blob b3" data-depth="0.4"></div>
-  <div class="hero-mascot hero-layer" id="heroMascot" data-depth="0.12"></div>
-  <div class="hero-ornament">✦ &nbsp; Laurea Triennale — Unimore — 2025 &nbsp; ✦</div>
-  <h1 id="heroTitle" class="hero-layer" data-depth="0.06">Victoria<br><em class="glow-letters">"Rana"</em><br>Rozhko</h1>
-  <div class="hero-sub">Economia &amp; Marketing Internazionale</div>
-  <div id="partyCdWrap" class="hidden"><div class="party-cd-lbl" id="partyCdLbl">Alla festa mancano</div><div class="party-cd" id="partyCd"></div></div>
-  <div class="hero-frog">~ ~ ~ 🐸 piedi freddi, laurea calda 🐸 ~ ~ ~</div>
-  <p class="hero-desc">Dopo 3–4 anni di appunti perfetti, lezioni in loop, font corretti al decimo di punto, un Erasmus che era più sfacimento che studio… benvenuti alla festa di laurea di Rana!</p>
-  <div><a class="hero-cta" href="#giochi">🎲 &nbsp;Vai ai giochi</a></div>
-  <div class="scroll-hint">
-    <span>Scorri</span>
-    <div class="scroll-arrow"></div>
+<header class="hero sb-home-hero" id="hero">
+  <div class="hero-mascot" id="heroMascot" hidden></div>
+
+  <!-- Insegna di legno -->
+  <div class="sb-insegna">
+    <img class="sb-insegna-personaggio sb-insegna-personaggio--sx" src="tema-spongebob/img/spongebob-laureato.webp" alt="SpongeBob con il tocco da laureato">
+    <img class="sb-insegna-personaggio sb-insegna-personaggio--dx" src="tema-spongebob/img/patrick-laureato.webp" alt="Patrick con il tocco da laureato">
+    <div class="sb-kicker">✦ Laurea triennale · Unimore · 2025 ✦</div>
+    <h1 class="sb-titolo" id="heroTitle"><span class="sb-bianco">La</span> <span class="sb-giallo">Laurea</span><br><span class="sb-bianco">di</span> <span class="sb-rosa">Viky</span></h1>
+    <span class="sb-insegna-sub">Victoria “Rana” Rozhko · Economia &amp; Marketing Internazionale</span>
   </div>
+
+  <!-- Viky -->
+  <section class="sb-hero">
+    <div class="sb-hero-in">
+      <div class="sb-hero-foto">
+        <img src="tema-spongebob/img/viky-laureata.webp" alt="Viky con la rana sulla spalla, il tocco da laureata e la pergamena">
+        <div class="sb-targhetta">Dottoressa Rana<small>~ piedi freddi, laurea calda ~</small></div>
+      </div>
+      <div class="sb-hero-testo">
+        <h2 class="sb-hero-saluto">Ciao, sono <span class="sb-evidenzia">Viky!</span></h2>
+        <span class="sb-sottolinea"></span>
+        <p class="hero-desc">Dopo 3–4 anni di appunti perfetti, lezioni in loop, font corretti al decimo di punto, un Erasmus che era più sfacimento che studio… benvenuti alla festa di laurea di Rana!</p>
+        <div id="partyCdWrap" class="hidden"><div class="party-cd-lbl" id="partyCdLbl">Alla festa mancano</div><div class="party-cd" id="partyCd"></div></div>
+        <div class="sb-btn-riga">
+          <a class="sb-btn sb-btn--rosso" href="#giochi">🎲 Vai ai giochi</a>
+          <a class="sb-btn sb-btn--giallo" href="#menu">🦀 Il nostro menu</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Menu delle sezioni -->
+  <section class="sb-menu" id="menu">
+    <div class="sb-menu-testa">
+      <span class="sb-nastro">⚓ Il nostro menu ⚓</span>
+      <div class="sb-menu-sotto">Scegli cosa esplorare!</div>
+    </div>
+    <a class="sb-riga-menu" href="#statistiche">
+      <span class="sb-riga-icona sb-riga-icona--mare">📈</span>
+      <span class="sb-riga-corpo"><span class="sb-riga-titolo">Statistiche</span><span class="sb-riga-desc">Numeri, voti, caffè e notti insonni: la storia della laurea in pillole.</span></span>
+      <span class="sb-puntini"></span>
+      <span class="sb-badge-stella"><span><small>in shot</small><span class="sb-badge-grande">0 €</span><small>di noia</small></span></span>
+      <span class="sb-riga-freccia">›</span>
+    </a>
+    <a class="sb-riga-menu" href="#timeline">
+      <span class="sb-riga-icona sb-riga-icona--verde"><img src="tema-spongebob/img/decorazioni/rana.svg" alt=""></span>
+      <span class="sb-riga-corpo"><span class="sb-riga-titolo">Carriera di Rana</span><span class="sb-riga-desc">Dalla palude alla scrivania: tappe, progetti e sogni della Rana laureata.</span></span>
+      <span class="sb-puntini"></span>
+      <span class="sb-badge-stella"><span><small>in shot</small><span class="sb-badge-grande">100%</span><small>Rana</small></span></span>
+      <span class="sb-riga-freccia">›</span>
+    </a>
+    <a class="sb-riga-menu" href="#giochi">
+      <span class="sb-riga-icona sb-riga-icona--viola">🎉</span>
+      <span class="sb-riga-corpo"><span class="sb-riga-titolo">Giochi della festa</span><span class="sb-riga-desc">Quiz, sfide e premi pazzi per festeggiare insieme fino a sera.</span></span>
+      <span class="sb-puntini"></span>
+      <span class="sb-badge-stella"><span><small>in shot</small><span class="sb-badge-grande">tanti</span><small>premi</small></span></span>
+      <span class="sb-riga-freccia">›</span>
+    </a>
+  </section>
 </header>
 
 <!-- STATS -->
-<div class="stats-bar">
+<div class="stats-bar" id="statistiche">
   <div class="stats-inner">
     <div class="stat-item reveal"><div class="stat-num" data-target="4">0</div><div class="stat-label">Anni di università</div></div>
     <div class="stat-item reveal" style="transition-delay:.1s"><div class="stat-num" data-target="600">0</div><div class="stat-label">Pagine di appunti</div></div>
@@ -473,12 +520,30 @@ input[type="file"]{display:none;}
   </div>
 </div>
 
+<!-- PERSONAGGI E FONDALE -->
+<div class="sb-fascia-personaggi">
+  <figure><img class="sb-personaggio" src="tema-spongebob/img/spongebob-laureato.webp" alt="SpongeBob laureato"><figcaption>SpongeBob, dottore in Krabby Patty</figcaption></figure>
+  <figure><img class="sb-personaggio" src="tema-spongebob/img/gary.webp" alt="Gary"><figcaption>Gary, testimone ufficiale</figcaption></figure>
+  <figure><img class="sb-personaggio" src="tema-spongebob/img/patrick-laureato.webp" alt="Patrick laureato"><figcaption>Patrick, laurea honoris causa</figcaption></figure>
+</div>
+<div class="sb-fondale" aria-hidden="true">
+  <img class="sb-deco-ananas" src="tema-spongebob/img/decorazioni/casa-ananas.svg" alt="">
+  <img class="sb-deco-alga" src="tema-spongebob/img/decorazioni/alga.svg" alt="">
+  <img class="sb-deco-conchiglia" src="tema-spongebob/img/decorazioni/conchiglia.svg" alt="">
+  <img class="sb-deco-alga2" src="tema-spongebob/img/decorazioni/alga.svg" alt="">
+  <img class="sb-deco-corallo" src="tema-spongebob/img/decorazioni/corallo.svg" alt="">
+</div>
+
 <!-- FOOTER -->
-<footer class="site-footer">
-  <span class="footer-frog">🐸</span>
-  <div class="footer-msg">"Tipo… ce l'ho fatta. Tipo."</div>
-  <div class="footer-sub">— Victoria Rozhko, Dott.ssa in Economia e Marketing Internazionale —</div>
-  <button class="confetti-btn" onclick="launchConfetti()">🎉 &nbsp; Festeggia! &nbsp; 🎉</button>
+<footer class="sb-footer">
+  <div class="sb-footer-in">
+    <img class="sb-footer-libri" src="tema-spongebob/img/decorazioni/pergamena.svg" alt="">
+    <div>
+      <p class="sb-footer-frase">“Tipo… ce l'ho fatta. Tipo.”</p>
+      <div class="sb-footer-firma">— Victoria Rozhko, Dott.ssa in Economia e Marketing Internazionale</div>
+    </div>
+    <button class="sb-btn sb-btn--giallo sb-btn--grande" type="button" onclick="launchConfetti()">🎉 Festeggia!</button>
+  </div>
 </footer>
 
 <!-- MODAL -->
@@ -740,5 +805,6 @@ function launchConfetti(){
 <script>
 if(typeof QR !== 'undefined') QR.render(document.getElementById('playQrCode'), QR.url('games/gioca.html'), 4);
 </script>
+<script src="tema-spongebob/js/tema-spongebob.js?v=1" defer></script>
 </body>
 </html>

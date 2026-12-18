@@ -1,0 +1,56 @@
+/* ============================================================
+   TEMA SPONGEBOB — correzioni per le parti del sito più recenti del kit
+   (home con insegna, conto alla rovescia, giochi "dal telefono", QR, rana).
+   Caricato DOPO tema-spongebob.css e override-esistente.css.
+   ============================================================ */
+
+/* Le bolle non devono allargare la pagina (100vw include la barra di scorrimento) */
+.sb-bolle{width:100%;max-width:100%;overflow:hidden;}
+html,body.sb-body{overflow-x:clip;}
+
+/* ── HOME: la vecchia testata diventa contenitore di insegna + Viky + menu ── */
+.sb-home-hero{min-height:0!important;padding:28px 0 10px!important;border-bottom:0!important;background:none!important;text-align:initial;overflow:visible!important;}
+.sb-home-hero .hero-particle{display:none;}
+.sb-home-hero .sb-insegna{margin-top:34px;}
+.sb-home-hero .sb-hero{margin-top:26px;}
+.sb-home-hero .sb-menu{margin-top:34px;}
+/* il titolo dell'insegna non usa le regole della vecchia testata */
+.sb-home-hero h1.sb-titolo{opacity:1;animation:none;line-height:.95;color:inherit;}
+.sb-home-hero h1.sb-titolo .split-char{color:inherit;}
+.sb-home-hero h1.sb-titolo em{color:inherit;}
+
+/* testo di benvenuto: leggibile sul pannello crema */
+.sb-hero .hero-desc{color:var(--sb-mare-profondo,#073b5a)!important;opacity:1!important;animation:none!important;font-size:16px;line-height:1.65;max-width:none;margin:12px 0 0;}
+
+/* conto alla rovescia alla festa dentro il pannello di Viky */
+.sb-hero .party-cd-lbl{color:var(--sb-rosa-forte,#ef4f9a);font-family:'Fredoka',system-ui,sans-serif;font-weight:700;letter-spacing:2px;margin-top:16px;opacity:1;animation:none;}
+.sb-hero .party-cd{background:var(--sb-mare-profondo,#073b5a);border:3px solid var(--sb-spugna,#ffd93b);border-radius:18px;margin:8px 0 0;opacity:1;animation:none;}
+.sb-hero .party-cd .u b{color:var(--sb-spugna,#ffd93b);font-family:'Luckiest Guy','Fredoka',system-ui,sans-serif;}
+.sb-hero .party-cd .u small{color:#dff6fd;}
+.sb-hero .party-cd.now{color:var(--sb-spugna,#ffd93b);font-family:'Luckiest Guy','Fredoka',system-ui,sans-serif;font-style:normal;}
+
+/* righe del menu: su telefono il testo ha più spazio */
+@media (max-width:520px){
+  .sb-riga-menu .sb-puntini{display:none;}
+}
+
+/* ── Giochi: badge "dal telefono" e carte in evidenza ── */
+.game-btn .live{background:var(--sb-rosso,#e6392f)!important;color:#fff!important;font-family:'Fredoka',system-ui,sans-serif;border-radius:999px;}
+.game-btn.feat{border-color:var(--sb-spugna,#ffd93b)!important;box-shadow:0 0 0 3px rgba(255,217,59,.45),0 10px 26px rgba(7,59,90,.25)!important;}
+
+/* ── QR fisso "gioca dal telefono" ── */
+.play-qr{background:var(--sb-crema,#fff7df)!important;border:3px solid var(--sb-legno,#a06a32)!important;color:var(--sb-mare-profondo,#073b5a)!important;border-radius:18px!important;}
+.play-qr *{color:var(--sb-mare-profondo,#073b5a)!important;}
+
+/* ── Messaggi in caricamento ── */
+.skeleton-card{background:rgba(255,253,244,.6)!important;border-color:rgba(160,106,50,.3)!important;}
+
+/* ── Footer: niente doppio spazio sotto al fondale ── */
+.sb-fondale + .sb-footer{margin-top:0;}
+
+/* ── Titolo della sezione giochi nello stile del kit ── */
+.games-header h2{font-family:'Luckiest Guy','Fredoka',system-ui,sans-serif!important;font-style:normal!important;color:var(--sb-spugna,#ffd93b)!important;letter-spacing:1px;text-shadow:0 4px 0 rgba(7,59,90,.55);}
+.games-header p{font-family:'Fredoka',system-ui,sans-serif!important;color:#dff6fd!important;letter-spacing:2px!important;}
+
+/* ── Insegna: il sottotitolo va a capo e resta sopra ai personaggi ── */
+.sb-home-hero .sb-insegna-sub{position:relative;z-index:3;white-space:normal;max-width:calc(100% - 20px);text-align:center;line-height:1.35;}

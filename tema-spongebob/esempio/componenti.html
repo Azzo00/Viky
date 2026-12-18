@@ -1,0 +1,256 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Componenti — kit tema SpongeBob Laurea di Viky</title>
+<link rel="stylesheet" href="../css/tema-spongebob.css">
+<style>
+  .demo-nota{max-width:820px;margin:14px auto 0;color:#eaf8ff;text-align:center;line-height:1.55}
+  .demo-nota code{background:rgba(7,59,90,.65);padding:2px 8px;border-radius:7px;color:#ffd93b}
+  .demo-deco{display:grid;grid-template-columns:repeat(auto-fill,minmax(118px,1fr));gap:14px;max-width:1020px;margin:0 auto}
+  .demo-deco figure{margin:0;background:rgba(255,255,255,.92);border-radius:16px;padding:16px 10px 10px;text-align:center;box-shadow:0 4px 14px rgba(7,59,90,.18)}
+  .demo-deco img{height:76px;width:auto;margin:0 auto;object-fit:contain}
+  .demo-deco figcaption{font-family:'Fredoka',sans-serif;font-weight:600;font-size:12.5px;color:#3d5a70;margin-top:9px;word-break:break-all}
+</style>
+</head>
+<body class="sb-body">
+
+<header class="sb-header">
+  <div class="sb-header-in">
+    <a class="sb-back" href="index.html">‹ Home esempio</a>
+    <a class="sb-logo" href="index.html">
+      <img src="../img/decorazioni/logo-granchio.svg" alt="">
+      <span class="sb-logo-testo">Kit grafico<small>Componenti sb-</small></span>
+    </a>
+    <nav class="sb-nav"><a href="index.html">Home</a><a href="#" class="sb-attivo">Componenti</a></nav>
+  </div>
+</header>
+
+<main class="sb-wrap">
+  <div class="sb-insegna">
+    <img class="sb-insegna-personaggio sb-insegna-personaggio--sx" src="../img/spongebob-laureato.webp" alt="">
+    <img class="sb-insegna-personaggio sb-insegna-personaggio--dx" src="../img/patrick-laureato.webp" alt="">
+    <div class="sb-kicker">Vetrina per Claude</div>
+    <h1 class="sb-titolo"><span class="sb-giallo">Componenti</span> <span class="sb-rosa">del kit</span></h1>
+    <span class="sb-insegna-sub">Classi con prefisso sb- · copia, incolla, adatta i contenuti</span>
+  </div>
+  <p class="demo-nota">Ogni blocco qui sotto usa solo <code>css/tema-spongebob.css</code> e
+    <code>js/tema-spongebob.js</code>. I frammenti pronti da copiare sono in <code>snippets/</code>.</p>
+
+  <!-- Pulsanti -->
+  <section class="sb-sezione">
+    <div class="sb-sezione-testa"><span class="sb-sezione-tag">.sb-btn</span>
+      <h2 class="sb-sezione-titolo">Pulsanti</h2></div>
+    <div class="sb-btn-riga">
+      <button class="sb-btn sb-btn--giallo" type="button">Giallo spugna</button>
+      <button class="sb-btn sb-btn--rosso" type="button" data-sb-festeggia>Rosso Krusty 🎉</button>
+      <button class="sb-btn sb-btn--mare" type="button">Blu mare</button>
+      <button class="sb-btn sb-btn--rosa" type="button">Rosa medusa</button>
+      <button class="sb-btn sb-btn--fantasma" type="button">Fantasma</button>
+    </div>
+    <div class="sb-btn-riga">
+      <button class="sb-btn sb-btn--giallo sb-btn--grande" type="button">Grande (proiettore)</button>
+      <button class="sb-btn sb-btn--mare sb-btn--piccolo" type="button">Piccolo</button>
+      <button class="sb-btn sb-btn--rosso" type="button" onclick="SBTema.toast('🫧 Messaggio salvato, Rana approva!')">Prova il toast</button>
+    </div>
+  </section>
+
+  <!-- Riga menu -->
+  <section class="sb-sezione sb-menu">
+    <div class="sb-menu-testa"><span class="sb-nastro">⚓ Il nostro menu ⚓</span>
+      <div class="sb-menu-sotto">Righe .sb-riga-menu con badge stella</div></div>
+    <a class="sb-riga-menu" href="#">
+      <span class="sb-riga-icona sb-riga-icona--mare">📈</span>
+      <span class="sb-riga-corpo"><span class="sb-riga-titolo">Statistiche</span>
+      <span class="sb-riga-desc">Descrizione breve della sezione, una o due righe.</span></span>
+      <span class="sb-puntini"></span>
+      <span class="sb-badge-stella"><span><small>in shot</small><span class="sb-badge-grande">0 €</span><small>di noia</small></span></span>
+      <span class="sb-riga-freccia">›</span>
+    </a>
+    <a class="sb-riga-menu" href="#">
+      <span class="sb-riga-icona sb-riga-icona--rosa">💌</span>
+      <span class="sb-riga-corpo"><span class="sb-riga-titolo">Lascia un messaggio</span>
+      <span class="sb-riga-desc">Compare in diretta sulla bacheca del proiettore.</span></span>
+      <span class="sb-puntini"></span>
+      <span class="sb-badge-stella"><span><small>prezzo</small><span class="sb-badge-grande">gratis</span><small>per Rana</small></span></span>
+      <span class="sb-riga-freccia">›</span>
+    </a>
+  </section>
+
+  <!-- Mock Asta -->
+  <section class="sb-sezione">
+    <div class="sb-sezione-testa"><span class="sb-sezione-tag">Mock UI · .sb-pannello</span>
+      <h2 class="sb-sezione-titolo">Asta <span class="sb-giallo">Alcolica</span></h2></div>
+    <div class="sb-pannello">
+      <div class="sb-eyebrow">Lotto n° 3 · dal telefono</div>
+      <h3 class="sb-pannello-titolo">Quanti shot punti, <span class="sb-rosa">coraggioso?</span></h3>
+      <p class="sb-pannello-sotto">Chi punta meno di tutti affronta la prova. Patrick ha già puntato 40.</p>
+      <div class="sb-contatore">
+        <button class="sb-contatore-btn" type="button" id="demo-meno" aria-label="Diminuisci">−</button>
+        <div class="sb-contatore-valore" id="demo-valore">5</div>
+        <button class="sb-contatore-btn" type="button" id="demo-piu" aria-label="Aumenta">+</button>
+      </div>
+      <div class="sb-contatore-label">shot puntati</div>
+      <div class="sb-btn-riga">
+        <button class="sb-btn sb-btn--rosso sb-btn--grande" type="button" onclick="SBTema.toast('🏦 Puntata registrata!')">Punta!</button>
+        <button class="sb-btn sb-btn--mare" type="button">Rivela</button>
+      </div>
+      <div class="sb-barra-riga"><span>SpongeBob</span><span class="sb-barra"><span class="sb-barra-fill" style="--sb-val:72%;display:block"></span></span><span>18</span></div>
+      <div class="sb-barra-riga"><span>Patrick</span><span class="sb-barra"><span class="sb-barra-fill sb-barra-fill--rosa" style="--sb-val:96%;display:block"></span></span><span>40</span></div>
+      <div class="sb-barra-riga"><span>Rana</span><span class="sb-barra"><span class="sb-barra-fill sb-barra-fill--verde" style="--sb-val:34%;display:block"></span></span><span>7</span></div>
+    </div>
+  </section>
+
+  <!-- Mock Verdetto -->
+  <section class="sb-sezione">
+    <div class="sb-sezione-testa"><span class="sb-sezione-tag">Mock UI · .sb-scelte</span>
+      <h2 class="sb-sezione-titolo">Verdetto della <span class="sb-giallo">Giuria</span></h2></div>
+    <div class="sb-pannello">
+      <div class="sb-eyebrow">Vero o falso?</div>
+      <h3 class="sb-pannello-titolo">“Victoria ha studiato Diritto Commerciale in 48 ore”</h3>
+      <p class="sb-pannello-sotto">600 pagine, zero pietà. La giuria di Bikini Bottom attende il tuo voto.</p>
+      <div class="sb-scelte">
+        <button class="sb-scelta sb-scelta--vero" type="button">✅ VERO<small>È andata proprio così</small></button>
+        <button class="sb-scelta sb-scelta--falso" type="button">❌ FALSO<small>Impossibile, beve chi sbaglia</small></button>
+      </div>
+    </div>
+  </section>
+
+  <!-- Mock Classifica -->
+  <section class="sb-sezione">
+    <div class="sb-sezione-testa"><span class="sb-sezione-tag">Mock UI · .sb-classifica</span>
+      <h2 class="sb-sezione-titolo">Classifica della <span class="sb-giallo">Serata</span></h2></div>
+    <div class="sb-pannello sb-pannello--largo">
+      <table class="sb-classifica">
+        <thead><tr><th>Pos.</th><th>Invitato</th><th style="text-align:right">Shot · Punti</th></tr></thead>
+        <tbody>
+          <tr class="sb-primo"><td class="sb-pos">1</td><td><span class="sb-medaglia">🥇</span> Rana (la dottoressa)</td><td class="sb-punti">3 shot · 120 pt</td></tr>
+          <tr><td class="sb-pos">2</td><td><span class="sb-medaglia">🥈</span> Patrick</td><td class="sb-punti">9 shot · 98 pt</td></tr>
+          <tr><td class="sb-pos">3</td><td><span class="sb-medaglia">🥉</span> SpongeBob</td><td class="sb-punti">5 shot · 87 pt</td></tr>
+          <tr><td class="sb-pos">4</td><td>Gary 🐌</td><td class="sb-punti">0 shot · 40 pt</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- Form messaggio -->
+  <section class="sb-sezione">
+    <div class="sb-sezione-testa"><span class="sb-sezione-tag">Mock UI · .sb-campo</span>
+      <h2 class="sb-sezione-titolo">Lascia un <span class="sb-giallo">messaggio</span></h2></div>
+    <form class="sb-pannello" onsubmit="event.preventDefault();SBTema.toast('💌 Messaggio inviato alla bacheca!');SBTema.festeggia(50)">
+      <div class="sb-campo">
+        <label for="demo-nome">Il tuo nome</label>
+        <input class="sb-input" id="demo-nome" type="text" placeholder="Es. Patrick Stella">
+      </div>
+      <div class="sb-campo">
+        <label for="demo-testo">Messaggio per Rana</label>
+        <textarea class="sb-textarea" id="demo-testo" placeholder="Congratulazioni dottoressa! Tipo…"></textarea>
+        <div class="sb-aiuto">Compare in diretta su telefoni e bacheca del proiettore.</div>
+      </div>
+      <div class="sb-campo">
+        <label>Umore da Bikini Bottom</label>
+        <div class="sb-chip-riga">
+          <button class="sb-chip sb-selezionata" type="button">🫧 Euforico</button>
+          <button class="sb-chip" type="button">🍔 Affamato</button>
+          <button class="sb-chip" type="button">🎓 Orgoglioso</button>
+          <button class="sb-chip" type="button">🐌 Lento ma felice</button>
+        </div>
+      </div>
+      <div class="sb-btn-riga" style="justify-content:flex-start">
+        <button class="sb-btn sb-btn--rosso" type="submit">💌 Invia messaggio</button>
+        <button class="sb-btn sb-btn--fantasma" type="button" style="color:#0b5a83;border-color:#cfe3ee">Annulla</button>
+      </div>
+    </form>
+  </section>
+
+  <!-- Carte, polaroid, momento -->
+  <section class="sb-sezione">
+    <div class="sb-sezione-testa"><span class="sb-sezione-tag">.sb-carta · .sb-polaroid · .sb-messaggio</span>
+      <h2 class="sb-sezione-titolo">Carte e <span class="sb-giallo">ricordi</span></h2></div>
+    <div class="sb-griglia sb-griglia--3">
+      <article class="sb-carta"><h3>📈 Fatto di marketing</h3>
+        <p>“Il cliente non sa sempre quello che vuole, ma sa sempre quello che non vuole.”
+          — Philip Kotler (parafrasato da Rana)</p></article>
+      <article class="sb-carta sb-carta--mare"><h3>🦀 Dal Krusty Krab</h3>
+        <p>Oggi la dottoressa Rozhko mangia gratis. Ordine del signor Krabs, una volta sola nella vita.</p></article>
+      <figure class="sb-polaroid" style="margin:0">
+        <img src="../img/gary.webp" alt="Gary">
+        <figcaption>Gary, testimone ufficiale<small>Ha visto tutto. Non dirà niente.</small></figcaption>
+      </figure>
+    </div>
+    <div class="sb-btn-riga">
+      <button class="sb-btn sb-btn--giallo sb-btn--grande" type="button" id="demo-momento">🎓 Prova il momento celebrativo</button>
+    </div>
+    <p class="demo-nota">Il momento celebrativo (<code>.sb-momento</code>) è per Gran Finale,
+      rivelazioni e vittorie sul proiettore. Per le pagine proiettore aggiungi
+      <code>sb-proiettore</code> al body: testi e pannelli diventano grandi da sala.</p>
+  </section>
+
+  <!-- Decorazioni -->
+  <section class="sb-sezione">
+    <div class="sb-sezione-testa"><span class="sb-sezione-tag">img/decorazioni/*.svg</span>
+      <h2 class="sb-sezione-titolo">Decorazioni <span class="sb-giallo">SVG</span></h2>
+      <p class="sb-sezione-desc">Leggere, scalabili, riusabili come icone o sfondi.</p></div>
+    <div class="demo-deco">
+      <figure><img src="../img/decorazioni/logo-granchio.svg" alt=""><figcaption>logo-granchio.svg</figcaption></figure>
+      <figure><img src="../img/decorazioni/casa-ananas.svg" alt=""><figcaption>casa-ananas.svg</figcaption></figure>
+      <figure><img src="../img/decorazioni/fiore-nuvola.svg" alt="" style="color:#1593c4"><figcaption>fiore-nuvola.svg</figcaption></figure>
+      <figure><img src="../img/decorazioni/medusa.svg" alt=""><figcaption>medusa.svg</figcaption></figure>
+      <figure><img src="../img/decorazioni/corallo.svg" alt=""><figcaption>corallo.svg</figcaption></figure>
+      <figure><img src="../img/decorazioni/alga.svg" alt=""><figcaption>alga.svg</figcaption></figure>
+      <figure><img src="../img/decorazioni/conchiglia.svg" alt=""><figcaption>conchiglia.svg</figcaption></figure>
+      <figure><img src="../img/decorazioni/timone.svg" alt=""><figcaption>timone.svg</figcaption></figure>
+      <figure><img src="../img/decorazioni/tocco-laureato.svg" alt=""><figcaption>tocco-laureato.svg</figcaption></figure>
+      <figure><img src="../img/decorazioni/pergamena.svg" alt=""><figcaption>pergamena.svg</figcaption></figure>
+      <figure><img src="../img/decorazioni/badge-stella.svg" alt=""><figcaption>badge-stella.svg</figcaption></figure>
+      <figure><img src="../img/decorazioni/bolla.svg" alt=""><figcaption>bolla.svg</figcaption></figure>
+      <figure><img src="../img/decorazioni/rana.svg" alt=""><figcaption>rana.svg</figcaption></figure>
+    </div>
+  </section>
+
+  <div class="sb-fondale" aria-hidden="true">
+    <img class="sb-deco-ananas" src="../img/decorazioni/casa-ananas.svg" alt="">
+    <img class="sb-deco-alga" src="../img/decorazioni/alga.svg" alt="">
+    <img class="sb-deco-conchiglia" src="../img/decorazioni/conchiglia.svg" alt="">
+    <img class="sb-deco-alga2" src="../img/decorazioni/alga.svg" alt="">
+    <img class="sb-deco-corallo" src="../img/decorazioni/corallo.svg" alt="">
+  </div>
+</main>
+
+<footer class="sb-footer">
+  <div class="sb-footer-in">
+    <img class="sb-footer-libri" src="../img/decorazioni/pergamena.svg" alt="">
+    <div>
+      <p class="sb-footer-frase">“Tipo… ce l’ho fatta. Tipo.”</p>
+      <div class="sb-footer-firma">— Victoria Rozhko, Dott.ssa in Economia e Marketing Internazionale</div>
+    </div>
+    <button class="sb-btn sb-btn--giallo sb-btn--grande" type="button" data-sb-festeggia>🎉 Festeggia!</button>
+  </div>
+</footer>
+
+<script src="../js/tema-spongebob.js" defer></script>
+<script>
+  // Solo demo di questa pagina vetrina (non fa parte del kit)
+  var valore = document.getElementById('demo-valore'), n = 5;
+  document.getElementById('demo-piu').addEventListener('click', function(){ valore.textContent = ++n; });
+  document.getElementById('demo-meno').addEventListener('click', function(){ if (n > 0) valore.textContent = --n; });
+  document.querySelectorAll('.sb-scelta,.sb-chip').forEach(function(el){
+    el.addEventListener('click', function(){
+      el.parentElement.querySelectorAll('.sb-selezionata').forEach(function(x){ x.classList.remove('sb-selezionata'); });
+      el.classList.add('sb-selezionata');
+    });
+  });
+  document.getElementById('demo-momento').addEventListener('click', function(){
+    var m = document.createElement('div');
+    m.className = 'sb-momento';
+    m.innerHTML = '<div class="sb-momento-emoji">🎓🐸</div>' +
+      '<div class="sb-momento-titolo">Dottoressa Rana!</div>' +
+      '<div class="sb-momento-sotto">Ce l’ha fatta. Tipo.</div>';
+    document.body.appendChild(m);
+    SBTema.festeggia(120);
+    setTimeout(function(){ m.remove(); }, 3400);
+  });
+</script>
+</body>
+</html>

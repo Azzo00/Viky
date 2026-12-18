@@ -1,0 +1,213 @@
+/* ============================================================
+   OVERRIDE DEL TEMA ESISTENTE (opzionale ma consigliato)
+   Rimappa le classi REALI del repo (index.html + games/*.html,
+   ispezionate il 18/12/2026) sul tema Krusty Krab, così Claude
+   può cambiare la grafica SENZA riscrivere l'HTML e senza
+   toccare contenuti, logica JS o Firebase.
+
+   COME USARLO (in ogni pagina, DOPO lo <style> inline esistente,
+   cioè subito prima di </head>):
+     home:    <link rel="stylesheet" href="tema-spongebob/css/tema-spongebob.css">
+              <link rel="stylesheet" href="tema-spongebob/css/override-esistente.css">
+     games/:  stessi link con ../ davanti
+   Aggiungere anche class="sb-body" al <body> (conservando le
+   classi esistenti, es. class="phone sb-body").
+   ============================================================ */
+@import url('https://fonts.googleapis.com/css2?family=Luckiest+Guy&family=Fredoka:wght@400;500;600;700&family=Nunito:ital,wght@0,400;0,600;0,700;0,800;1,600&family=Caveat:wght@600;700&display=swap');
+
+/* Le variabili vecchie vengono ridefinite: tutto ciò che usa
+   var(--gold), var(--cream) ecc. cambia colore da solo. */
+:root{
+  --cream:#fff7df; --paper:#fdf3d8; --paper2:#fdeed0;
+  --brown:#073b5a; --dark:#052c44;
+  --gold:#f2b705; --gold-light:#ffd93b;
+  --red:#e6392f; --green:#2e9e57;
+}
+body{
+  background:
+    radial-gradient(ellipse 90% 46% at 50% -8%, rgba(255,255,255,.55), transparent 60%),
+    linear-gradient(180deg,#38b6dd 0%,#1593c4 26%,#0b6f9e 58%,#084e73 100%) !important;
+  color:#173042 !important;
+  font-family:'Nunito','Segoe UI',system-ui,sans-serif !important;
+}
+body::before{opacity:.5 !important} /* pattern di fondo dei giochi: più leggero */
+
+/* ---------- Ticker ---------- */
+.ticker-wrap{background:#073b5a !important;color:#dff6fd !important;
+  border-bottom:3px solid #ffd93b !important;
+  font-family:'Fredoka',sans-serif !important;font-weight:600;letter-spacing:.4px}
+
+/* ---------- Hero home ---------- */
+.hero{background:transparent !important;border-bottom:none !important}
+.hero-ornament{color:#ffe9b0 !important;font-family:'Fredoka',sans-serif !important;
+  font-weight:700;text-shadow:0 2px 8px rgba(4,38,58,.55)}
+.hero h1{font-family:'Luckiest Guy','Fredoka',sans-serif !important;font-weight:400 !important;
+  color:#ffd93b !important;letter-spacing:.5px;
+  text-shadow:3px 3px 0 #b96f08,-1.5px -1.5px 0 rgba(90,50,0,.55),0 8px 22px rgba(4,38,58,.45)}
+.hero h1 em{color:#ff7fb5 !important;font-style:normal !important;
+  text-shadow:3px 3px 0 #a12c66,-1.5px -1.5px 0 rgba(90,10,50,.5),0 8px 22px rgba(4,38,58,.45)}
+.hero-sub{color:#fff !important;font-family:'Fredoka',sans-serif !important;font-weight:700;
+  text-shadow:0 2px 10px rgba(4,38,58,.6)}
+.hero-frog{color:#dff6fd !important;font-family:'Fredoka',sans-serif !important;font-weight:600}
+.hero-desc{color:#eaf8ff !important;font-size:16px !important}
+.scroll-hint span{color:#dff6fd !important;font-family:'Fredoka',sans-serif !important}
+.scroll-arrow{border-color:#ffd93b !important}
+
+/* ---------- Intestazioni di sezione ---------- */
+.section-tag{color:#ffd93b !important;font-family:'Fredoka',sans-serif !important;font-weight:700}
+.section-title{font-family:'Luckiest Guy','Fredoka',sans-serif !important;font-weight:400 !important;
+  color:#fff !important;text-shadow:2.5px 2.5px 0 rgba(7,59,90,.75),0 8px 20px rgba(4,38,58,.4)}
+.section-desc{color:#eaf8ff !important}
+
+/* ---------- Statistiche ---------- */
+.stats-bar{background:transparent !important;border:none !important}
+.stat-item{background:linear-gradient(180deg,#fffdf4,#fdeed0) !important;
+  border:2.5px solid #e3c98f !important;border-radius:16px !important;
+  box-shadow:0 4px 0 rgba(150,96,31,.3),0 4px 14px rgba(7,59,90,.18)}
+.stat-num{font-family:'Luckiest Guy','Fredoka',sans-serif !important;color:#0b5a83 !important}
+.stat-label{font-family:'Fredoka',sans-serif !important;font-weight:600;color:#3d5a70 !important}
+
+/* ---------- Timeline Carriera di Rana ---------- */
+.tl-item,.tl-body{background:linear-gradient(180deg,#fffdf4,#fdf3d8) !important;
+  border:2.5px solid #e3c98f !important;border-radius:16px !important;
+  box-shadow:0 4px 0 rgba(150,96,31,.28)}
+.tl-year{color:#ef4f9a !important;font-family:'Fredoka',sans-serif !important;font-weight:700}
+.tl-title{font-family:'Fredoka',sans-serif !important;font-weight:700;color:#073b5a !important}
+.tl-tag{background:#dff6fd !important;color:#0b5a83 !important;
+  border:1.5px dashed #1593c4 !important;border-radius:999px !important;
+  font-family:'Fredoka',sans-serif !important;font-weight:600}
+.tl-line{background:repeating-linear-gradient(180deg,#ffd93b 0 14px,#e0a800 14px 28px) !important}
+
+/* ---------- Rivista, foto, messaggi ---------- */
+.magazine{background:#fff !important;border:3px solid #073b5a !important;
+  border-radius:10px !important;box-shadow:0 10px 28px rgba(7,59,90,.22)}
+.masthead{background:#e6392f !important;color:#fff !important;
+  font-family:'Luckiest Guy','Fredoka',sans-serif !important}
+.photo-card{background:#fff !important;border-radius:8px !important;
+  box-shadow:0 10px 28px rgba(7,59,90,.22);transform:rotate(-1.4deg)}
+.photo-card:nth-child(even){transform:rotate(1.6deg)}
+.photo-caption{font-family:'Caveat',cursive !important;font-size:24px !important;color:#073b5a !important}
+.photo-subcaption{color:#3d5a70 !important}
+.photo-placeholder{background:linear-gradient(160deg,#dff6fd,#bdeaff) !important;
+  color:#0b5a83 !important;font-family:'Fredoka',sans-serif !important;font-weight:600}
+.message-card{background:linear-gradient(180deg,#fff,#fff7df) !important;
+  border:2.5px solid #e3c98f !important;border-radius:16px !important;
+  box-shadow:0 4px 14px rgba(7,59,90,.18)}
+.message-text{color:#173042 !important}
+.message-author{font-family:'Caveat',cursive !important;font-size:23px !important;color:#ef4f9a !important}
+.add-msg-btn,.modal-save{background:linear-gradient(180deg,#ff5a4d,#e6392f 55%,#b3231b) !important;
+  color:#fff !important;border:none !important;border-radius:999px !important;
+  font-family:'Fredoka',sans-serif !important;font-weight:700;
+  box-shadow:0 5px 0 #7c1710}
+.carousel-arrow{background:#0b5a83 !important;color:#fff !important;border:3px solid #bdeaff !important;
+  border-radius:50% !important}
+.dot{background:rgba(255,255,255,.55) !important}
+.dot.active,.dot.on{background:#ffd93b !important}
+
+/* ---------- Fatti di marketing ---------- */
+.fact-card{background:linear-gradient(180deg,#fffdf4,#fdf3d8) !important;
+  border:2.5px solid #e3c98f !important;border-radius:18px !important;
+  box-shadow:0 5px 0 rgba(150,96,31,.28)}
+.fact-text{color:#173042 !important}
+.fact-source{color:#ef4f9a !important;font-family:'Fredoka',sans-serif !important;font-weight:600}
+
+/* ---------- Griglia giochi home ---------- */
+.game-btn{background:linear-gradient(180deg,#fffdf4,#fdeed0) !important;
+  border:2.5px solid #e3c98f !important;border-radius:18px !important;
+  box-shadow:0 5px 0 rgba(150,96,31,.3),0 4px 14px rgba(7,59,90,.18) !important;
+  color:#173042 !important;text-decoration:none}
+.game-btn:hover{transform:translateY(-3px) rotate(-.4deg)}
+.gbtitle{font-family:'Fredoka',sans-serif !important;font-weight:700;color:#073b5a !important}
+.gbdesc{color:#3d5a70 !important}
+.gbicon{filter:drop-shadow(0 3px 4px rgba(7,59,90,.3))}
+
+/* ---------- Footer e modale home ---------- */
+.site-footer{background:linear-gradient(180deg,#073b5a,#052c44) !important;
+  border-top:5px solid #a06a32 !important;color:#d6f0fc !important}
+.modal-overlay{background:rgba(4,38,58,.66) !important;backdrop-filter:blur(5px)}
+.modal-box{background:linear-gradient(180deg,#fffdf4,#fdf3d8) !important;
+  border:4px solid #a06a32 !important;border-radius:22px !important;color:#173042 !important}
+.modal-title{font-family:'Luckiest Guy','Fredoka',sans-serif !important;font-weight:400 !important;
+  color:#073b5a !important}
+.modal-cancel{background:#fff !important;color:#0b5a83 !important;
+  border:2.5px solid #cfe3ee !important;border-radius:999px !important;
+  font-family:'Fredoka',sans-serif !important;font-weight:700}
+
+/* ---------- Header giochi ---------- */
+.game-header{background:linear-gradient(180deg,rgba(7,59,90,.97),rgba(11,90,131,.95)) !important;
+  border-bottom:3px solid #a06a32 !important}
+.game-header-title,.htitle{font-family:'Fredoka',sans-serif !important;font-style:normal !important;
+  font-weight:700;color:#ffd93b !important}
+.game-header-num,.hnum{color:#7fd8f2 !important;font-family:'Fredoka',sans-serif !important;
+  font-weight:600;letter-spacing:2.4px}
+.back-btn{font-family:'Fredoka',sans-serif !important;font-weight:700;text-transform:none !important;
+  letter-spacing:.3px !important;color:#ffd93b !important;border:2px solid #ffd93b !important;
+  border-radius:999px !important;font-size:14px !important}
+.back-btn:hover{background:#ffd93b !important;color:#073b5a !important}
+.sfx-toggle{border:2px solid rgba(255,217,59,.6) !important;color:#ffd93b !important;border-radius:12px !important}
+
+/* ---------- Pulsanti giochi ---------- */
+.btn,.big-btn,.start-btn,.result-btn{
+  background:linear-gradient(180deg,#ffe45e,#ffd93b 55%,#f2b705) !important;
+  color:#073b5a !important;border:none !important;border-radius:999px !important;
+  font-family:'Fredoka',sans-serif !important;font-weight:700 !important;
+  box-shadow:0 5px 0 #b98200,0 4px 14px rgba(7,59,90,.18)}
+.btn.danger,.big-btn.danger{background:linear-gradient(180deg,#ff5a4d,#e6392f 55%,#b3231b) !important;
+  color:#fff !important;box-shadow:0 5px 0 #7c1710}
+.small-btn{background:#fff !important;color:#0b5a83 !important;
+  border:2.5px solid #cfe3ee !important;border-radius:999px !important;
+  font-family:'Fredoka',sans-serif !important;font-weight:700}
+.vote-btn{border-radius:18px !important;font-family:'Fredoka',sans-serif !important;font-weight:700}
+.tab,.chip{font-family:'Fredoka',sans-serif !important;font-weight:600;border-radius:999px !important}
+.tab.active,.chip.active,.chip.on{background:#ffd93b !important;color:#7a5200 !important}
+
+/* ---------- Pannelli, setup, risultati ---------- */
+.setup-box,.panel,.result-box,.lot-card,.sentence-card,.rules-box,.score-box{
+  background:linear-gradient(180deg,rgba(223,246,253,.98),rgba(255,247,223,.98)) !important;
+  border:4px solid #a06a32 !important;border-radius:20px !important;
+  box-shadow:0 10px 28px rgba(7,59,90,.22);color:#173042 !important}
+.setup-title,.big-title,.wait-title,.result-title,.lot-name,.rules-title{
+  font-family:'Luckiest Guy','Fredoka',sans-serif !important;font-weight:400 !important;
+  color:#073b5a !important}
+.setup-eyebrow,.eyebrow{color:#ef4f9a !important;font-family:'Fredoka',sans-serif !important;
+  font-weight:700;letter-spacing:2.6px}
+.setup-sub,.wait-sub,.sub,.hint,.lot-desc,.status{color:#3d5a70 !important}
+.title{font-family:'Fredoka',sans-serif !important;font-weight:700;color:#073b5a !important}
+.huge{font-family:'Luckiest Guy','Fredoka',sans-serif !important;color:#0b5a83 !important}
+.score-val,.res-val{font-family:'Luckiest Guy','Fredoka',sans-serif !important;color:#b3231b !important}
+.score-lbl,.res-lbl,.field-label{font-family:'Fredoka',sans-serif !important;font-weight:700;
+  color:#073b5a !important}
+.result-verdict{font-family:'Caveat',cursive !important;color:#ef4f9a !important}
+
+/* ---------- Input ---------- */
+.setup-input,.name-input,input[type="text"],input[type="number"],textarea,select{
+  font-family:'Nunito',sans-serif !important;color:#173042 !important;
+  background:#fff !important;border:2.5px solid #cfe3ee !important;border-radius:14px !important}
+.setup-input:focus,.name-input:focus,input:focus,textarea:focus,select:focus{
+  border-color:#1593c4 !important;box-shadow:0 0 0 4px rgba(127,216,242,.45) !important;outline:none}
+
+/* ---------- Barre (grafici / voti) ---------- */
+.bar-track{background:rgba(11,90,131,.14) !important;border:2px solid rgba(11,90,131,.25) !important;
+  border-radius:99px !important}
+.bar-fill{background:repeating-linear-gradient(45deg,#ffd93b 0 14px,#f2b705 14px 28px) !important;
+  border-radius:99px !important}
+.bar-label,.bar-val{font-family:'Fredoka',sans-serif !important;font-weight:600;color:#173042 !important}
+
+/* ---------- Toast, mascotte, QR, skeleton ---------- */
+.toast{background:#073b5a !important;color:#fff !important;border:2.5px solid #ffd93b !important;
+  border-radius:999px !important;font-family:'Fredoka',sans-serif !important;font-weight:700;
+  text-transform:none !important;letter-spacing:.3px !important}
+.frog-bubble{background:#fff7df !important;color:#073b5a !important;border:2px solid #f2b705 !important;
+  font-family:'Fredoka',sans-serif !important;font-weight:600}
+.qr-card{background:#fff !important;border:3px solid #a06a32 !important;border-radius:14px !important}
+.qr-lbl{font-family:'Fredoka',sans-serif !important;font-weight:700;color:#073b5a !important}
+.skeleton{background:rgba(127,216,242,.35) !important}
+.scroll-progress{background:linear-gradient(90deg,#ffd93b,#ff7fb5,#ffd93b) !important}
+.moment{background:radial-gradient(ellipse at center,rgba(11,90,131,.8),rgba(4,38,58,.95)) !important}
+.moment .m-title{font-family:'Luckiest Guy','Fredoka',sans-serif !important;font-style:normal !important;
+  color:#ffd93b !important}
+.moment .m-sub{font-family:'Fredoka',sans-serif !important;color:#dff6fd !important}
+
+/* Link generici dentro le pagine */
+a{color:#0b5a83}
+.game-header a,.site-footer a,.ticker-wrap a{color:inherit}
