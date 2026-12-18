@@ -204,14 +204,108 @@
     });
   }
 
+
+  var SCENE = {
+    'index.html':'bikini','slot.html':'krusty','grafici.html':'aula','paese.html':'ananas',
+    'asta.html':'krusty','asta-giocatori.html':'krusty','asta-victoria.html':'krusty','asta-proiettore.html':'krusty',
+    'roulette.html':'meduse','avanti.html':'ananas','taboo.html':'aula','taboo-proiettore.html':'aula','taboo-giocatori.html':'aula',
+    'dado.html':'krusty','verdetto.html':'aula','verdetto-giocatori.html':'aula','verdetto-victoria.html':'aula','verdetto-proiettore.html':'aula',
+    'chi-lha-detto.html':'aula','chi-lha-detto-voto.html':'aula','quiz.html':'aula','quiz-buzzer.html':'aula',
+    'sfida.html':'meduse','classifica.html':'palco','foto.html':'ananas','bacheca.html':'ananas',
+    'premi.html':'palco','premi-voto.html':'palco','dedica.html':'meduse','copertina.html':'ananas',
+    'regia.html':'krusty','controllo.html':'aula','invitati.html':'ananas','moderazione.html':'aula',
+    'finale.html':'palco','gioca.html':'ananas','indovina-chi.html':'meduse','indovina-chi-giocatori.html':'meduse','schermo.html':'bikini'
+  };
+  function paginaCorrente(){ return location.pathname.split('/').pop() || 'index.html'; }
+  function impostaScena(){ document.body.dataset.sbScene = SCENE[paginaCorrente()] || 'bikini'; document.body.dataset.sbPageName = paginaCorrente(); }
+  var hostTimer = null;
+  function hostReact(tipo){
+    var host = document.querySelector('.sb-host');
+    if(!host) return;
+    host.classList.remove('sb-host--vittoria','sb-host--errore','sb-host--rivelazione');
+    void host.offsetWidth;
+    host.classList.add('sb-host--' + tipo);
+    clearTimeout(hostTimer);
+    hostTimer = setTimeout(function(){ host.classList.remove('sb-host--' + tipo); }, 1300);
+    if(tipo === 'vittoria') festeggia(36);
+  }
+  function osservaHost(){
+    if(window.Frog && !window.Frog.__sbHostWrap){
+      var cheer = window.Frog.cheer, oops = window.Frog.oops;
+      window.Frog.cheer = function(t){ hostReact('vittoria'); return cheer && cheer.call(window.Frog,t); };
+      window.Frog.oops = function(t){ hostReact('errore'); return oops && oops.call(window.Frog,t); };
+      window.Frog.__sbHostWrap = true;
+    }
+    if(!('MutationObserver' in window)) return;
+    var ultimo = 0;
+    var oss = new MutationObserver(function(mutazioni){
+      if(Date.now() - ultimo < 900) return;
+      for(var i=0;i<mutazioni.length;i++){
+        var el = mutazioni[i].target;
+        if(!el || el.nodeType !== 1) continue;
+        var cls = String(el.className || '');
+        if(/(^|\s)(moment|winner|reveal-box|revealed|jackpot-text|win-glow)(\s|$)/.test(cls)){ ultimo=Date.now(); hostReact(/winner|jackpot|win-glow/.test(cls)?'vittoria':'rivelazione'); break; }
+        if(/(^|\s)(wrong|oops|lose)(\s|$)/.test(cls)){ ultimo=Date.now(); hostReact('errore'); break; }
+        if(/(^|\s)(correct|cheer)(\s|$)/.test(cls)){ ultimo=Date.now(); hostReact('vittoria'); break; }
+      }
+    });
+    oss.observe(document.body,{subtree:true,attributes:true,attributeFilter:['class'],childList:true});
+  }
+  function montaAttesaViva(){
+    if(document.querySelector('.sb-waiting-decor')) return;
+    var base = baseTema();
+    var d = document.createElement('div');
+    d.className = 'sb-waiting-decor'; d.setAttribute('aria-hidden','true');
+    d.innerHTML = '<img class="sb-wait-jelly-a" alt="" src="'+base+'img/decorazioni/medusa.svg">' +
+      '<img class="sb-wait-jelly-b" alt="" src="'+base+'img/decorazioni/medusa.svg">' +
+      '<img class="sb-wait-frog" alt="" src="'+base+'img/decorazioni/rana.svg">';
+    document.body.appendChild(d);
+  }
+  function montaCaricamento(){
+    if(document.querySelector('.sb-loading')) return;
+    var base = baseTema();
+    var o = document.createElement('div');
+    o.className = 'sb-loading'; o.setAttribute('role','status');
+    var bolle = '';
+    for(var i=0;i<18;i++){ var dim=10+Math.random()*34; bolle += '<span style="left:'+(Math.random()*98)+'vw;width:'+dim+'px;height:'+dim+'px;animation-duration:'+(2.6+Math.random()*2.6)+'s;animation-delay:-'+(Math.random()*3)+'s"></span>'; }
+    o.innerHTML = '<div class="sb-loading-bubbles" aria-hidden="true">'+bolle+'</div><div class="sb-loading-box">' +
+      '<img class="sb-loading-frog" alt="" src="'+base+'img/decorazioni/rana.svg">' +
+      '<div class="sb-loading-title">Un attimo a Bikini Bottom</div>' +
+      '<div class="sb-loading-sub">Stiamo gonfiando le bolle e svegliando Gary…</div></div>';
+    document.body.appendChild(o);
+    var mostrato = Date.now(), chiuso = false;
+    function chiudi(){
+      if(chiuso) return; chiuso = true;
+      var attesa = Math.max(0, 520 - (Date.now() - mostrato));
+      setTimeout(function(){ o.classList.add('sb-loading--via'); setTimeout(function(){ o.remove(); }, 500); }, attesa);
+    }
+    if(document.readyState === 'complete') chiudi();
+    else window.addEventListener('load', chiudi, { once:true });
+    setTimeout(function(){
+      if(chiuso || !o.isConnected) return;
+      var sub = o.querySelector('.sb-loading-sub');
+      if(sub) sub.textContent = 'Ci sta mettendo un po’. Controlla la connessione: puoi aspettare, ricaricare o continuare comunque.';
+      var b = document.createElement('button'); b.type='button'; b.textContent='Continua comunque';
+      b.addEventListener('click', chiudi);
+      var r = document.createElement('button'); r.type='button'; r.textContent='Ricarica';
+      r.addEventListener('click', function(){ location.reload(); });
+      o.querySelector('.sb-loading-box').appendChild(b); o.querySelector('.sb-loading-box').appendChild(r);
+    }, 6000);
+    setTimeout(chiudi, 12000);
+  }
+
   function avvia() {
     var impostazione = document.body.getAttribute('data-sb-bolle');
     if (impostazione !== 'no') {
       var n = parseInt(impostazione, 10);
       creaBolle(isNaN(n) ? 18 : n);
     }
+    impostaScena();
+    montaCaricamento();
     attivaReveal();
     montaHost();
+    montaAttesaViva();
+    osservaHost();
     montaMeduse();
     document.querySelectorAll('[data-sb-festeggia]').forEach(function (el) {
       el.addEventListener('click', function () { festeggia(); });
@@ -224,5 +318,5 @@
     avvia();
   }
 
-  window.SBTema = { bolle: creaBolle, festeggia: festeggia, toast: toast };
+  window.SBTema = { bolle: creaBolle, festeggia: festeggia, toast: toast, hostReact: hostReact, scene: SCENE };
 })();

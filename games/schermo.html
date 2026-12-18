@@ -100,7 +100,7 @@ body.ticker-on .sf{bottom:calc(2vh + 58px);}
 </style>
 <link rel="stylesheet" href="../tema-spongebob/css/tema-spongebob.css?v=1">
 <link rel="stylesheet" href="../tema-spongebob/css/override-esistente.css?v=2">
-<link rel="stylesheet" href="../tema-spongebob/css/override-sito.css?v=31">
+<link rel="stylesheet" href="../tema-spongebob/css/override-sito.css?v=32">
 </head>
 <body class="sb-body sb-proiettore" data-no-frog data-screen data-sb-bolle="no">
 <iframe id="frame" src="../" allow="autoplay; fullscreen"></iframe>
@@ -133,10 +133,36 @@ function go(){
    non applichiamo la pagina vecchia salvata in regia/schermo (dietro il gate
    restava l'ultimo gioco): se si riparte, si mostra la home. */
 let schermoPronto = false, paginaInAttesa = null;
+let transizioneT = null, paginaDestinazione = null;
 function mostraPagina(page){
   const frame = document.getElementById('frame');
   const target = new URL(page, location.href).href;
-  if(frame.src !== target) frame.src = target;
+  if(frame.src === target) return;
+  paginaDestinazione = target;
+  const riduci = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const siglaAttiva = !!document.querySelector('.overlay.sg');
+  let t = document.querySelector('.sb-transition');
+  if(!t){
+    t = document.createElement('div'); t.className = 'sb-transition'; t.setAttribute('aria-hidden','true');
+    let bolle = '';
+    for(let i=0;i<26;i++){ const d=12+Math.random()*42; bolle += `<span style="left:${Math.random()*98}vw;width:${d}px;height:${d}px;animation-delay:${Math.random()*.35}s"></span>`; }
+    t.innerHTML = bolle + '<div class="sb-transition-label">Un attimo a Bikini Bottom…</div>';
+    document.body.appendChild(t);
+  }
+  clearTimeout(transizioneT);
+  document.body.classList.add('sb-scene-changing');
+  requestAnimationFrame(() => t.classList.add('show'));
+  const cambia = () => {
+    if(paginaDestinazione) frame.src = paginaDestinazione;
+    const chiudi = () => {
+      t.classList.remove('show');
+      document.body.classList.remove('sb-scene-changing');
+      frame.removeEventListener('load', chiudi);
+    };
+    frame.addEventListener('load', chiudi);
+    setTimeout(chiudi, siglaAttiva ? 500 : 1400);
+  };
+  transizioneT = setTimeout(cambia, riduci ? 60 : (siglaAttiva ? 180 : 520));
 }
 RipartiHome.ready.then(esito => {
   schermoPronto = true;
@@ -393,6 +419,6 @@ function confetti(n){
   }
 }
 </script>
-<script src="../tema-spongebob/js/tema-spongebob.js?v=7" defer></script>
+<script src="../tema-spongebob/js/tema-spongebob.js?v=8" defer></script>
 </body>
 </html>

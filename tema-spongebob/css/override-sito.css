@@ -1934,3 +1934,102 @@ html:not(.rc-on) body.sb-body[data-sb-page="taboo-conduttore"]:has(#setupScreen)
 /* Home: ticker sticky ~46px; ogni ancora atterra sotto ticker con respiro. */
 html:has(.sb-home-hero){scroll-padding-top:64px;}
 .sb-body:has(.sb-home-hero) [id]{scroll-margin-top:64px;}
+
+/* ============================================================
+   TRANSIZIONI, HOST ANIMATI, SCENE, TITOLI, ATTESE, FOTO
+   ============================================================ */
+.sb-bolle{z-index:0!important;pointer-events:none!important;}
+.sb-body .game-header,.sb-body .main,.sb-body .main-body,.sb-body .panel,.sb-body .setup-box{position:relative;z-index:2;}
+.sb-body .play-qr{z-index:250!important;background:repeating-linear-gradient(0deg,transparent 0 22px,rgba(70,42,12,.28) 22px 24px),linear-gradient(180deg,#b57e3e,#8a5a1e)!important;border:4px solid #6f451a!important;box-shadow:0 10px 0 rgba(70,42,12,.45),0 18px 36px rgba(4,38,58,.4)!important;}
+.sb-body .play-qr .q{width:142px;height:142px;display:grid;place-items:center;background:#fff!important;}
+.sb-body .play-qr .q svg,.sb-body .play-qr .q img{width:132px!important;height:132px!important;}
+.sb-body .carousel-arrow,.sb-body .carousel-dots{z-index:260!important;}
+.sb-body .ticker-wrap,.sb-proiettore .ticker{z-index:300!important;background:repeating-linear-gradient(0deg,transparent 0 22px,rgba(70,42,12,.3) 22px 24px),linear-gradient(180deg,#a06a32,#7d4f16)!important;color:#fff3cf!important;border-bottom:4px solid #6f451a!important;}
+.sb-body .modal-overlay{z-index:500!important;}
+.sb-body .modal-box{background:linear-gradient(180deg,#fffdf4,#fff3cf)!important;border:4px solid #a06a32!important;border-radius:20px!important;box-shadow:0 10px 0 rgba(70,42,12,.45)!important;}
+@media(min-width:1000px) and (hover:hover){.sb-body .sb-footer-in{padding-bottom:270px!important;}}
+@media(max-width:999px){.sb-body .play-qr{display:none!important;}}
+
+/* Scene riconoscibili per gioco, velo sempre per contrasto */
+body.sb-body[data-sb-scene]{background-size:cover!important;background-position:center!important;background-repeat:no-repeat!important;background-attachment:fixed!important;}
+body.sb-body[data-sb-scene="krusty"]{background-image:linear-gradient(180deg,rgba(60,35,10,.58),rgba(7,59,90,.82)),url('../img/sfondi/krusty-krab.webp')!important;}
+body.sb-body[data-sb-scene="meduse"]{background-image:linear-gradient(180deg,rgba(7,59,90,.48),rgba(8,78,115,.84)),url('../img/sfondi/campi-meduse.webp')!important;}
+body.sb-body[data-sb-scene="ananas"]{background-image:linear-gradient(180deg,rgba(7,59,90,.42),rgba(8,78,115,.82)),url('../img/sfondi/bikini-bottom.webp')!important;}
+body.sb-body[data-sb-scene="aula"]{background-image:linear-gradient(180deg,rgba(7,59,90,.72),rgba(8,78,115,.9)),url('../img/sfondi/krusty-krab.webp')!important;}
+body.sb-body[data-sb-scene="palco"]{background-image:radial-gradient(ellipse at 50% 0,rgba(255,217,59,.38),transparent 55%),linear-gradient(180deg,rgba(7,59,90,.45),rgba(5,44,68,.88)),url('../img/sfondi/campi-meduse.webp')!important;}
+body.sb-body[data-sb-scene="bikini"]{background-image:linear-gradient(180deg,rgba(7,59,90,.38),rgba(8,78,115,.8)),url('../img/sfondi/bikini-bottom.webp')!important;}
+@media(max-width:680px){body.sb-body[data-sb-scene]{background-attachment:scroll!important;}}
+
+/* Titoli cartoon: insegne legno, lettere cicciotte, ombre coerenti */
+.sb-body :is(h1,h2,.title,.htitle,.game-header-title,.setup-title,.big-title,.wait-title,.result-title,.section-title,.facts-title,.games-header h2,.sg-title,.pz-title,.start h1,.huge,.moment .m-title,.winner){
+  font-family:'Luckiest Guy','Fredoka','Trebuchet MS',sans-serif!important;font-style:normal!important;font-weight:400!important;letter-spacing:.5px!important;
+  color:#ffd93b!important;text-shadow:3px 3px 0 #073b5a,6px 6px 0 rgba(70,42,12,.55),0 10px 24px rgba(4,38,58,.45)!important;}
+.sb-body :is(.section-title,.facts-title,.games-header h2,.setup-title,.big-title,.wait-title,.result-title,.modal-title){
+  display:inline-block;max-width:min(94vw,980px);padding:12px 28px 14px;border:4px solid #6f451a;border-radius:16px;
+  background:repeating-linear-gradient(0deg,transparent 0 24px,rgba(70,42,12,.34) 24px 26px),linear-gradient(180deg,#b57e3e,#96601f 58%,#7d4f16)!important;
+  box-shadow:0 8px 0 rgba(70,42,12,.5),0 16px 32px rgba(4,38,58,.35),inset 0 2px 0 rgba(255,230,180,.55)!important;}
+.sb-body .game-header-title,.sb-body .htitle{text-shadow:2.5px 2.5px 0 #073b5a,5px 5px 0 rgba(70,42,12,.5)!important;}
+.sb-body :is(.panel,.setup-box,.card,.box,.modal-box) :is(.setup-title,.big-title,.wait-title,.result-title,.modal-title){color:#ffd93b!important;}
+@media(max-width:680px){.sb-body :is(.section-title,.facts-title,.games-header h2,.setup-title,.big-title,.wait-title,.result-title,.modal-title){padding:10px 16px 12px;max-width:calc(100vw - 28px);}}
+
+/* Host laureati animati */
+.sb-host{animation:sbHostEntra .75s cubic-bezier(.34,1.56,.64,1) both;will-change:transform;}
+.sb-host-deco{animation:sbHostDeco 3.6s ease-in-out infinite;}
+.sb-host.sb-host--vittoria{animation:sbHostVittoria 1.15s cubic-bezier(.34,1.56,.64,1) both;}
+.sb-host.sb-host--errore{animation:sbHostErrore .65s ease both;}
+.sb-host.sb-host--rivelazione{animation:sbHostRivela .9s cubic-bezier(.34,1.56,.64,1) both;}
+.sb-proiettore .sg-host{animation:sbHostEntraGrande .8s cubic-bezier(.34,1.56,.64,1) both!important;}
+@keyframes sbHostEntra{0%{transform:translate(34px,-50%) scale(.72) rotate(7deg);opacity:0}65%{transform:translate(-5px,-58%) scale(1.06) rotate(-3deg);opacity:1}100%{transform:translate(0,-50%) scale(1) rotate(0);opacity:1}}
+@keyframes sbHostEntraGrande{0%{transform:translateY(54px) scale(.7) rotate(6deg);opacity:0}65%{transform:translateY(-16px) scale(1.06) rotate(-3deg);opacity:1}100%{transform:none;opacity:1}}
+@keyframes sbHostVittoria{0%,100%{transform:translateY(-50%) rotate(0)}30%{transform:translateY(-78%) rotate(-7deg) scale(1.1)}55%{transform:translateY(-42%) rotate(7deg) scale(1.04)}78%{transform:translateY(-66%) rotate(-4deg)}}
+@keyframes sbHostErrore{0%,100%{transform:translate(0,-50%)}20%{transform:translate(-8px,-50%) rotate(-5deg)}45%{transform:translate(8px,-50%) rotate(5deg)}70%{transform:translate(-5px,-50%) rotate(-3deg)}}
+@keyframes sbHostRivela{0%{transform:translateY(-50%) scale(.65) rotate(-10deg)}55%{transform:translateY(-72%) scale(1.18) rotate(5deg)}100%{transform:translateY(-50%) scale(1)}}
+@keyframes sbHostDeco{0%,100%{transform:translateY(-50%) rotate(-4deg)}50%{transform:translateY(-62%) rotate(5deg)}}
+
+/* Attese vive: meduse discrete e rana che salta dietro contenuti */
+.sb-waiting-decor{position:fixed;inset:0;z-index:0;pointer-events:none;overflow:hidden;}
+.sb-waiting-decor img{position:absolute;opacity:.72;filter:drop-shadow(0 8px 16px rgba(4,38,58,.35));}
+.sb-waiting-decor .sb-wait-jelly-a{width:64px;left:3vw;top:22%;animation:sbMedusaSu 9s ease-in-out infinite;}
+.sb-waiting-decor .sb-wait-jelly-b{width:46px;right:4vw;top:38%;animation:sbMedusaSu 11s ease-in-out -4s infinite;}
+.sb-waiting-decor .sb-wait-frog{width:72px;left:3vw;bottom:4vh;animation:sbRanaSalta 1.8s ease-in-out infinite;transform-origin:50% 100%;}
+@keyframes sbRanaSalta{0%,100%{transform:translateY(0) scale(1,1)}35%{transform:translateY(-24px) scale(.96,1.05) rotate(-3deg)}55%{transform:translateY(0) scale(1.06,.92)}70%{transform:translateY(-10px) rotate(3deg)}}
+.sb-body :is(.wait-title,.waiting-title,.empty,.skeleton-card){position:relative;z-index:2;}
+.sb-body .skeleton-card{background:linear-gradient(180deg,#fffdf4,#fff3cf)!important;border:3px solid #a06a32!important;border-radius:16px!important;}
+@media(max-width:680px){.sb-waiting-decor .sb-wait-jelly-a{width:44px;left:8px}.sb-waiting-decor .sb-wait-jelly-b{display:none}.sb-waiting-decor .sb-wait-frog{width:52px;left:10px;bottom:12px;opacity:.9}}
+
+/* Foto e messaggi incorniciati */
+.sb-body .photo-card,.sb-body .message-card,.sb-body .dedica-card,.sb-body .wall .card,.sb-body .album-item{
+  background:#fffdf4!important;border:3px solid #a06a32!important;border-radius:14px!important;
+  box-shadow:0 8px 0 rgba(70,42,12,.35),0 18px 36px rgba(4,38,58,.35)!important;overflow:hidden;}
+.sb-body .photo-card{padding:12px 12px 18px!important;transform:rotate(-1deg);}
+.sb-body .photo-card:nth-child(even){transform:rotate(1deg);}
+.sb-body .photo-placeholder,.sb-body .photo-card img,.sb-body .album-item img{border:3px solid #fff3cf!important;border-radius:8px!important;box-shadow:inset 0 0 0 2px rgba(160,106,50,.35);}
+.sb-body .photo-caption,.sb-body .message-author,.sb-body .dedica-author{color:#073b5a!important;font-size:clamp(19px,2.2vw,28px)!important;line-height:1.25!important;text-shadow:none!important;}
+.sb-body .photo-subcaption,.sb-body .message-text,.sb-body .dedica-text{color:#173042!important;text-shadow:none!important;}
+.sb-body .message-card{padding:22px!important;background:repeating-linear-gradient(0deg,transparent 0 30px,rgba(160,106,50,.12) 30px 32px),linear-gradient(180deg,#fffdf4,#fff3cf)!important;}
+.sb-body .carousel-slide{position:relative;z-index:1;}
+.sb-proiettore .moment .m-title{text-shadow:4px 4px 0 #073b5a,0 12px 32px rgba(4,38,58,.5)!important;}
+
+/* Caricamento elegante */
+.sb-loading{position:fixed;inset:0;z-index:480;display:grid;place-items:center;padding:24px;background:linear-gradient(180deg,rgba(56,182,221,.96),rgba(7,59,90,.98));color:#fff;text-align:center;transition:opacity .45s ease,transform .45s ease;}
+.sb-loading.sb-loading--via{opacity:0;transform:scale(1.03);pointer-events:none;}
+.sb-loading-box{max-width:560px;padding:28px 30px;border:4px solid #6f451a;border-radius:22px;background:repeating-linear-gradient(0deg,transparent 0 26px,rgba(70,42,12,.28) 26px 28px),linear-gradient(180deg,#b57e3e,#8a5a1e);box-shadow:0 10px 0 rgba(70,42,12,.5),0 24px 50px rgba(4,38,58,.45);}
+.sb-loading-frog{width:92px;height:92px;object-fit:contain;animation:sbRanaSalta 1.5s ease-in-out infinite;}
+.sb-loading-title{font-family:'Luckiest Guy','Fredoka',sans-serif;font-size:clamp(30px,6vw,52px);color:#ffd93b;text-shadow:3px 3px 0 #073b5a;line-height:1.05;margin:10px 0;}
+.sb-loading-sub{font-family:'Fredoka',sans-serif;font-weight:600;color:#fff3cf;}
+.sb-loading button{margin-top:16px;padding:12px 22px;border:3px solid #fff3cf;border-radius:999px;background:#e6392f;color:#fff;font-family:'Fredoka',sans-serif;font-weight:800;cursor:pointer;}
+.sb-loading-bubbles span{position:absolute;bottom:-40px;border-radius:50%;border:2px solid rgba(255,255,255,.85);background:radial-gradient(circle at 32% 30%,#fff,rgba(127,216,242,.35));animation:sbLoadingBolla linear infinite;}
+@keyframes sbLoadingBolla{to{transform:translateY(-115vh) translateX(24px);opacity:.15}}
+
+/* Transizione Schermo cambio scena */
+.sb-proiettore[data-screen] #frame{transition:opacity .55s ease,transform .55s ease,filter .55s ease;}
+.sb-proiettore[data-screen].sb-scene-changing #frame{opacity:.18;transform:scale(1.025);filter:blur(2px) saturate(1.2);}
+.sb-transition{position:fixed;inset:0;z-index:58;pointer-events:none;overflow:hidden;background:linear-gradient(180deg,rgba(56,182,221,.22),rgba(7,59,90,.55));opacity:0;transition:opacity .35s ease;}
+.sb-transition.show{opacity:1;}
+.sb-transition span{position:absolute;bottom:-60px;border-radius:50%;border:2px solid rgba(255,255,255,.9);background:radial-gradient(circle at 32% 30%,#fff,rgba(127,216,242,.35));animation:sbLoadingBolla 1.15s ease-in forwards;}
+.sb-transition .sb-transition-label{position:absolute;left:50%;bottom:8vh;transform:translateX(-50%);padding:12px 26px;border:4px solid #6f451a;border-radius:16px;background:linear-gradient(180deg,#b57e3e,#8a5a1e);color:#ffd93b;font-family:'Luckiest Guy','Fredoka',sans-serif;font-size:clamp(24px,3vw,42px);text-shadow:3px 3px 0 #073b5a;white-space:nowrap;}
+@media(prefers-reduced-motion:reduce){
+  .sb-host,.sb-host-deco,.sb-proiettore .sg-host,.sb-waiting-decor img,.sb-loading-frog,.sb-loading-bubbles span,.sb-transition span{animation:none!important;}
+  .sb-proiettore[data-screen] #frame,.sb-loading,.sb-transition{transition:opacity .15s ease!important;}
+  .sb-body .photo-card{transform:none!important;}
+}
