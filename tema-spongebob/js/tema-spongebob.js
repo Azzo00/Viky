@@ -93,6 +93,82 @@
     elementi.forEach(function (el) { oss.observe(el); });
   }
 
+
+  /* Personaggio "padrone di casa" nell'intestazione di legno dei giochi:
+     rotazione SpongeBob/Patrick/Gary laureati + decorazione tematica.
+     Solo decorativo, dentro i bordi, mai sopra titolo o pulsante audio. */
+  var HOST = {
+    'slot.html': ['spongebob-laureato.webp', 'logo-granchio.svg', 'SpongeBob con il tocco da laureato'],
+    'grafici.html': ['gary.webp', 'pergamena.svg', 'Gary'],
+    'paese.html': ['patrick-laureato.webp', 'conchiglia.svg', 'Patrick con il tocco da laureato'],
+    'asta.html': ['spongebob-laureato.webp', 'logo-granchio.svg', 'SpongeBob con il tocco da laureato'],
+    'asta-giocatori.html': ['spongebob-laureato.webp', 'logo-granchio.svg', 'SpongeBob con il tocco da laureato'],
+    'asta-victoria.html': ['patrick-laureato.webp', 'rana.svg', 'Patrick con il tocco da laureato'],
+    'asta-proiettore.html': ['spongebob-laureato.webp', 'logo-granchio.svg', 'SpongeBob con il tocco da laureato'],
+    'roulette.html': ['patrick-laureato.webp', 'medusa.svg', 'Patrick con il tocco da laureato'],
+    'avanti.html': ['spongebob-laureato.webp', 'tocco-laureato.svg', 'SpongeBob con il tocco da laureato'],
+    'taboo.html': ['gary.webp', 'conchiglia.svg', 'Gary'],
+    'taboo-proiettore.html': ['gary.webp', 'conchiglia.svg', 'Gary'],
+    'dado.html': ['patrick-laureato.webp', 'corallo.svg', 'Patrick con il tocco da laureato'],
+    'verdetto.html': ['gary.webp', 'timone.svg', 'Gary'],
+    'verdetto-giocatori.html': ['gary.webp', 'timone.svg', 'Gary'],
+    'verdetto-victoria.html': ['patrick-laureato.webp', 'rana.svg', 'Patrick con il tocco da laureato'],
+    'verdetto-proiettore.html': ['gary.webp', 'timone.svg', 'Gary'],
+    'chi-lha-detto.html': ['spongebob-laureato.webp', 'pergamena.svg', 'SpongeBob con il tocco da laureato'],
+    'chi-lha-detto-voto.html': ['spongebob-laureato.webp', 'pergamena.svg', 'SpongeBob con il tocco da laureato'],
+    'quiz.html': ['patrick-laureato.webp', 'fiore-nuvola.svg', 'Patrick con il tocco da laureato'],
+    'quiz-buzzer.html': ['patrick-laureato.webp', 'fiore-nuvola.svg', 'Patrick con il tocco da laureato'],
+    'sfida.html': ['spongebob-laureato.webp', 'medusa.svg', 'SpongeBob con il tocco da laureato'],
+    'classifica.html': ['gary.webp', 'badge-stella.svg', 'Gary'],
+    'foto.html': ['patrick-laureato.webp', 'casa-ananas.svg', 'Patrick con il tocco da laureato'],
+    'bacheca.html': ['gary.webp', 'conchiglia.svg', 'Gary'],
+    'premi.html': ['spongebob-laureato.webp', 'badge-stella.svg', 'SpongeBob con il tocco da laureato'],
+    'premi-voto.html': ['spongebob-laureato.webp', 'badge-stella.svg', 'SpongeBob con il tocco da laureato'],
+    'dedica.html': ['patrick-laureato.webp', 'corallo.svg', 'Patrick con il tocco da laureato'],
+    'copertina.html': ['spongebob-laureato.webp', 'rana.svg', 'SpongeBob con il tocco da laureato'],
+    'regia.html': ['gary.webp', 'timone.svg', 'Gary'],
+    'controllo.html': ['gary.webp', 'badge-stella.svg', 'Gary'],
+    'invitati.html': ['patrick-laureato.webp', 'pergamena.svg', 'Patrick con il tocco da laureato'],
+    'moderazione.html': ['gary.webp', 'timone.svg', 'Gary']
+  };
+  function baseTema() {
+    var script = document.querySelector('script[src*="tema-spongebob.js"]');
+    if (!script) return '../tema-spongebob/';
+    return script.getAttribute('src').replace(/js\/tema-spongebob\.js.*$/, '');
+  }
+  function montaHost() {
+    var header = document.querySelector('.game-header');
+    if (!header || header.querySelector('.sb-host')) return;
+    var pagina = location.pathname.split('/').pop() || 'index.html';
+    var scelta = HOST[pagina];
+    if (!scelta) return;
+    var base = baseTema();
+    var deco = document.createElement('img');
+    deco.className = 'sb-host-deco';
+    deco.src = base + 'img/decorazioni/' + scelta[1];
+    deco.alt = '';
+    deco.setAttribute('aria-hidden', 'true');
+    var host = document.createElement('img');
+    host.className = 'sb-host';
+    host.src = base + 'img/' + scelta[0];
+    host.alt = scelta[2];
+    header.appendChild(deco);
+    header.appendChild(host);
+  }
+  function montaMeduse() {
+    if (!document.querySelector('.sb-home-hero')) return;
+    if (document.querySelector('.sb-medusa-deco')) return;
+    var base = baseTema();
+    ['a', 'b', 'c'].forEach(function (pos) {
+      var m = document.createElement('img');
+      m.className = 'sb-medusa-deco sb-medusa-deco--' + pos;
+      m.src = base + 'img/decorazioni/medusa.svg';
+      m.alt = '';
+      m.setAttribute('aria-hidden', 'true');
+      document.body.appendChild(m);
+    });
+  }
+
   function avvia() {
     var impostazione = document.body.getAttribute('data-sb-bolle');
     if (impostazione !== 'no') {
@@ -100,6 +176,8 @@
       creaBolle(isNaN(n) ? 18 : n);
     }
     attivaReveal();
+    montaHost();
+    montaMeduse();
     document.querySelectorAll('[data-sb-festeggia]').forEach(function (el) {
       el.addEventListener('click', function () { festeggia(); });
     });

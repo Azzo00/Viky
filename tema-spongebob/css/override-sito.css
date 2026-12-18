@@ -572,3 +572,279 @@ body.sb-body canvas.reel-canvas{z-index:1;}
 @media (prefers-reduced-motion:reduce){
   body.sb-body .bulb,body.sb-body .reel-wrap.win-glow,body.sb-body .reel-wrap.jackpot-glow{animation:none!important;}
 }
+
+/* ============================================================
+   PACCHETTO COMPLETO A TEMA (branch pacchetto-tema-spongebob)
+   Sfondi scena Bikini Bottom / Krusty Krab / Campi di meduse,
+   cartelli di legno, Bangers per badge, personaggi host per
+   gioco, meduse decorative desktop, correzioni telefono
+   (Slot, sezione Giochi, carosello, intestazioni, Gioca).
+   Priorita': home bellissima su proiettore/desktop, pagine di
+   gioco perfette su telefono. Solo grafica.
+   ============================================================ */
+
+/* ---------- Sfondi scena: base pagine di gioco ---------- */
+body.sb-body{
+  background:
+    linear-gradient(180deg,rgba(7,59,90,.84),rgba(10,93,134,.88) 55%,rgba(7,59,90,.92)),
+    url('../img/sfondi/krusty-krab.webp') center 18%/cover no-repeat,
+    #0a5d86!important;}
+/* Home: mare pieno, le scene stanno nelle sezioni */
+body.sb-body:has(.sb-home-hero){
+  background:
+    radial-gradient(ellipse 90% 46% at 50% -8%,rgba(255,255,255,.45),transparent 60%),
+    linear-gradient(180deg,#38b6dd 0%,#1593c4 30%,#0b6f9e 68%,#084e73 100%)!important;
+  background-size:100% 100vh!important;background-repeat:no-repeat!important;
+  background-color:#084e73!important;}
+/* Proiettore: scena a tutto schermo dietro i contenuti */
+body.sb-body.sb-proiettore{
+  background:
+    linear-gradient(180deg,rgba(7,59,90,.52),rgba(7,59,90,.78)),
+    url('../img/sfondi/bikini-bottom.webp') center/cover no-repeat,
+    #073b5a!important;}
+.sb-proiettore .start{
+  background:
+    linear-gradient(180deg,rgba(7,59,90,.38),rgba(7,59,90,.72)),
+    url('../img/sfondi/bikini-bottom.webp') center/cover no-repeat!important;}
+.sb-proiettore .stage{
+  background:
+    linear-gradient(180deg,rgba(7,59,90,.45),rgba(7,59,90,.75)),
+    url('../img/sfondi/campi-meduse.webp') center/cover no-repeat!important;}
+body.sb-body:has(.sb-cover-viky){
+  background:
+    linear-gradient(180deg,rgba(7,59,90,.55),rgba(7,59,90,.82)),
+    url('../img/sfondi/bikini-bottom.webp') center/cover no-repeat,
+    #073b5a!important;}
+
+/* ---------- Home: Bikini Bottom dietro insegna + Viky + menu ---------- */
+.sb-body .sb-home-hero{position:relative;isolation:isolate;
+  background:
+    linear-gradient(180deg,rgba(56,182,221,.16) 0%,rgba(21,147,196,.10) 42%,rgba(11,111,158,.55) 88%,rgba(11,111,158,.92) 100%),
+    url('../img/sfondi/bikini-bottom.webp') center 22%/cover no-repeat!important;
+  border-bottom:5px solid #a06a32!important;padding-bottom:44px!important;}
+/* Timeline su Campi di meduse attenuati */
+.sb-body .section{
+  background:
+    linear-gradient(180deg,rgba(10,93,134,.86),rgba(8,78,115,.90)),
+    url('../img/sfondi/campi-meduse.webp') center/cover no-repeat;
+  border-radius:26px;margin-top:26px;margin-bottom:26px;
+  box-shadow:0 14px 34px rgba(4,38,58,.35);}
+/* Carosello su Campi di meduse con velo crema: testi scuri leggibili */
+.sb-body .carousel-section{
+  background:
+    linear-gradient(180deg,rgba(255,243,207,.93),rgba(247,227,174,.95)),
+    url('../img/sfondi/campi-meduse.webp') center 30%/cover no-repeat!important;}
+/* Fatti: Bikini Bottom scurita */
+.sb-body .facts-strip{
+  background:
+    linear-gradient(180deg,rgba(7,59,90,.84),rgba(8,78,115,.90)),
+    url('../img/sfondi/bikini-bottom.webp') center 62%/cover no-repeat!important;}
+/* Giochi home: interno Krusty Krab, tutta la larghezza sempre */
+.sb-body .games-section{width:100%!important;max-width:none!important;margin:0!important;
+  clip-path:none!important;box-sizing:border-box;
+  background:
+    linear-gradient(180deg,rgba(60,35,10,.66),rgba(7,59,90,.78) 78%),
+    url('../img/sfondi/krusty-krab.webp') center 30%/cover no-repeat!important;}
+.sb-body .games-inner{max-width:980px;margin:0 auto;position:relative;z-index:1;}
+.sb-body .games-grid{grid-template-columns:repeat(4,minmax(0,1fr))!important;}
+.sb-body .game-btn{min-width:0;overflow:hidden;}
+@media(max-width:900px){.sb-body .games-grid{grid-template-columns:repeat(2,minmax(0,1fr))!important;}}
+@media(max-width:680px){
+  .sb-body .games-section{padding:48px 14px 54px!important;}
+  .sb-body .games-grid{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:11px!important;}
+  .sb-body .game-btn.feat{grid-column:span 2!important;}
+  .sb-body .section{border-radius:0;margin-top:0;margin-bottom:0;}
+}
+@media(max-width:420px){
+  .sb-body .games-grid{grid-template-columns:minmax(0,1fr)!important;}
+  .sb-body .game-btn.feat{grid-column:span 1!important;}
+}
+/* Footer su Campi di meduse scuriti */
+.sb-body .sb-footer{
+  background:
+    linear-gradient(180deg,rgba(7,59,90,.80),rgba(5,44,68,.94)),
+    url('../img/sfondi/campi-meduse.webp') center 78%/cover no-repeat!important;
+  border-top:5px solid #a06a32;}
+
+/* ---------- Cartelli di legno per i titoli di sezione ---------- */
+.sb-body .section-header .section-title,
+.sb-body .facts-title,
+.sb-body .games-header h2{
+  display:inline-block;position:relative;
+  background:
+    repeating-linear-gradient(0deg,transparent 0 24px,rgba(70,42,12,.34) 24px 26px),
+    linear-gradient(180deg,#b57e3e,#96601f 58%,#7d4f16)!important;
+  border:4px solid #6f451a;border-radius:16px;
+  padding:14px 34px 16px;margin-top:26px;
+  color:#ffd93b!important;
+  text-shadow:2.5px 2.5px 0 rgba(70,42,12,.8),0 6px 16px rgba(0,0,0,.35)!important;
+  box-shadow:0 10px 24px rgba(4,38,58,.35),inset 0 2px 0 rgba(255,230,180,.5);}
+.sb-body .section-header .section-title::before,
+.sb-body .section-header .section-title::after,
+.sb-body .facts-title::before,.sb-body .facts-title::after,
+.sb-body .games-header h2::before,.sb-body .games-header h2::after{
+  content:"";position:absolute;top:-30px;width:5px;height:30px;border-radius:3px;
+  background:repeating-linear-gradient(45deg,#d9b878 0 5px,#a9824a 5px 10px);}
+.sb-body .section-header .section-title::before,
+.sb-body .facts-title::before,.sb-body .games-header h2::before{left:12%;transform:rotate(6deg);transform-origin:bottom;}
+.sb-body .section-header .section-title::after,
+.sb-body .facts-title::after,.sb-body .games-header h2::after{right:12%;transform:rotate(-6deg);transform-origin:bottom;}
+.sb-body .section-header .section-title em{color:#ff7fb5!important;}
+.sb-body .carousel-section .section-title{color:#ffd93b!important;}
+.sb-body .games-header p{margin-top:16px!important;}
+@media(max-width:560px){
+  .sb-body .section-header .section-title,
+  .sb-body .facts-title,.sb-body .games-header h2{padding:11px 18px 13px;max-width:calc(100vw - 36px);}
+}
+/* Divisori corda tra le sezioni principali */
+.sb-body .carousel-section,.sb-body .facts-strip,.sb-body .games-section{
+  box-shadow:inset 0 10px 0 -4px rgba(217,184,120,.85),inset 0 -10px 0 -4px rgba(217,184,120,.55);}
+
+/* ---------- Bangers: badge, prezzi stellina, etichette corte ---------- */
+.sb-body .sb-badge-stella,.sb-body .sb-badge-stella *,
+.sb-body .game-btn .live,.sb-body .corner-tag,.sb-body .cover-badge,
+.sb-body .live,.sb-body .cat-pill,.sb-body .tl-tag,.sb-body .section-tag{
+  font-family:'Bangers','Fredoka',sans-serif!important;letter-spacing:1.2px!important;}
+.sb-body .sb-badge-stella{font-size:15px!important;}
+.sb-body .sb-badge-stella small{font-size:12.5px!important;}
+.sb-body .sb-badge-stella .sb-badge-grande{font-size:23px!important;line-height:1;}
+.sb-body .game-btn .live{font-size:13px!important;padding:4px 12px!important;}
+@media(max-width:560px){
+  .sb-body .sb-badge-stella{font-size:13.5px!important;}
+  .sb-body .sb-badge-stella .sb-badge-grande{font-size:19px!important;}
+}
+/* Note a mano in Caveat */
+.sb-body .live-note,.sb-body .fact-source,.sb-body .photo-subcaption,
+.sb-body .cover-footer,.sb-body .section-desc{
+  font-family:'Caveat','Comic Sans MS',cursive!important;}
+.sb-body .section-desc{font-size:22px!important;line-height:1.35!important;}
+.sb-body .live-note{font-size:19px!important;}
+.sb-body .fact-source{font-size:17px!important;}
+
+/* ---------- Pulsanti Gioca tipo insegna / Krabby ---------- */
+.sb-body .sb-btn--rosso,.sb-body[data-hub] .big-btn{
+  border:3px solid #fff3cf!important;
+  box-shadow:0 6px 0 #7c1710,0 10px 22px rgba(4,38,58,.35)!important;}
+.sb-body .game-btn::after{content:"";position:absolute;inset:6px;border:2px dashed rgba(160,106,50,.45);
+  border-radius:13px;pointer-events:none;z-index:0;}
+.sb-body .game-btn > *{position:relative;z-index:1;}
+
+/* ---------- Meduse decorative ai bordi (solo desktop/proiettore) ---------- */
+.sb-medusa-deco{position:fixed;z-index:2;pointer-events:none;opacity:.85;
+  filter:drop-shadow(0 8px 16px rgba(4,38,58,.35));display:none;}
+@media(min-width:1000px){
+  .sb-medusa-deco{display:block;animation:sbMedusaSu 9s ease-in-out infinite;}
+  .sb-medusa-deco--a{width:74px;left:22px;top:24%;}
+  .sb-medusa-deco--b{width:54px;right:26px;top:44%;animation-delay:-3s;animation-duration:11s;}
+  .sb-medusa-deco--c{width:44px;left:44px;top:66%;animation-delay:-6s;animation-duration:10s;opacity:.65;}
+}
+@keyframes sbMedusaSu{0%,100%{transform:translateY(0) rotate(-3deg)}50%{transform:translateY(-30px) rotate(4deg)}}
+@media(prefers-reduced-motion:reduce){.sb-medusa-deco{animation:none!important;}}
+
+/* ---------- Intestazione giochi: host dentro i bordi, titolo libero ---------- */
+.sb-body .game-header{position:sticky;overflow:visible;
+  background:
+    repeating-linear-gradient(0deg,transparent 0 26px,rgba(70,42,12,.32) 26px 28px),
+    linear-gradient(180deg,#b57e3e,#96601f 58%,#7d4f16)!important;
+  padding:12px 132px 12px 16px!important;min-height:80px;}
+.sb-body .game-header > *:nth-child(2){flex:1 1 auto;min-width:0;text-align:center;}
+.sb-body .game-header > div:last-child{width:40px!important;flex:0 0 40px;display:flex!important;
+  justify-content:flex-end;align-items:center;position:relative;z-index:3;}
+.sb-host{position:absolute;right:56px;bottom:4px;width:56px;height:68px;object-fit:cover;
+  object-position:center 12%;border-radius:14px;border:3px solid #fff3cf;
+  box-shadow:0 6px 16px rgba(0,0,0,.35);pointer-events:none;z-index:2;background:#dff6fd;}
+.sb-host-deco{position:absolute;right:118px;bottom:10px;width:34px;height:34px;object-fit:contain;
+  pointer-events:none;z-index:2;filter:drop-shadow(0 4px 8px rgba(0,0,0,.35));}
+.sb-body .sfx-toggle{background:rgba(7,59,90,.65)!important;color:#ffd93b!important;
+  border:2.5px solid #ffd93b!important;border-radius:12px!important;width:38px;height:38px;
+  position:relative;z-index:3;}
+.sb-body .game-header-title,.sb-body .htitle{overflow-wrap:break-word;}
+.sb-body .game-header-num,.sb-body .hnum{white-space:normal!important;line-height:1.35;}
+@media(max-width:680px){
+  .sb-body .game-header{padding:10px 104px 10px 10px!important;gap:8px!important;min-height:72px;}
+  .sb-host{right:50px;width:44px;height:56px;bottom:5px;border-width:2.5px;border-radius:11px;}
+  .sb-host-deco{display:none!important;}
+  .sb-body .game-header > div:last-child{width:38px!important;flex-basis:38px;}
+  .sb-body .back-btn{font-size:12.5px!important;padding:7px 10px!important;}
+  .sb-body .game-header-title,.sb-body .htitle{font-size:clamp(16px,4.8vw,20px)!important;}
+  .sb-body .game-header-num,.sb-body .hnum{font-size:9.5px!important;letter-spacing:.8px!important;}
+}
+@media(max-width:400px){
+  .sb-body .game-header{padding-right:96px!important;}
+  .sb-host{width:40px;height:52px;right:48px;}
+}
+
+/* ---------- URL condivisione: pillola leggibile, niente spezzature a meta' ---------- */
+.sb-body .share-url{word-break:normal!important;overflow-wrap:anywhere;hyphens:none;
+  display:inline-block;max-width:100%;}
+@media(max-width:680px){
+  .sb-body .share-row{flex-direction:column;align-items:stretch!important;gap:6px!important;}
+  .sb-body .share-lbl{text-align:center;}
+  .sb-body .share-url{text-align:center;font-size:13.5px!important;padding:8px 10px;
+    border-radius:14px!important;line-height:1.5;}
+  .sb-body .qr-grid{gap:12px!important;}
+  .sb-body .qr-card{width:min(160px,44vw)!important;}
+  .sb-body .qr-card .qr{width:100%!important;height:auto!important;aspect-ratio:1;}
+}
+
+/* ---------- Gioca: cappelli interi, scena che riempie lo schermo ---------- */
+body.sb-body[data-hub]{
+  background:
+    linear-gradient(180deg,rgba(56,182,221,.30),rgba(11,111,158,.62) 72%,rgba(8,78,115,.88)),
+    url('../img/sfondi/bikini-bottom.webp') center 30%/cover no-repeat,
+    #0b6f9e!important;}
+.sb-body[data-hub] .panel{
+  background:
+    linear-gradient(180deg,rgba(223,246,253,.94),rgba(255,247,223,.96) 58%,rgba(255,243,207,.90)),
+    url('../img/sfondi/krusty-krab.webp') center bottom/cover no-repeat!important;}
+.sb-body[data-hub] #nameScreen{min-height:calc(100dvh - 36px);
+  display:flex;flex-direction:column;justify-content:center;}
+.sb-body[data-hub] #nameScreen.hidden{display:none!important;}
+.sb-gioca-hero{align-items:flex-end;}
+.sb-gioca-hero .sb-gioca-viky{height:min(205px,52vw);aspect-ratio:auto;
+  object-fit:cover;object-position:center top;}
+.sb-gioca-hero .sb-gioca-lato{height:min(118px,30vw);aspect-ratio:auto;
+  object-fit:cover;object-position:center top;}
+@media(max-width:480px){
+  .sb-gioca-hero .sb-gioca-viky{height:178px;}
+  .sb-gioca-hero .sb-gioca-lato{height:104px;}
+  .sb-body[data-hub] .panel{margin:10px auto 14px;padding:18px 16px 24px!important;}
+  .sb-body[data-hub] #nameScreen{min-height:calc(100dvh - 24px);}
+}
+
+/* ---------- Carosello telefono: frecce in basso, titoli liberi ---------- */
+@media(max-width:680px){
+  .sb-body .carousel-slide{padding:2px 10px 66px!important;}
+  .sb-body .carousel-arrow{top:auto!important;bottom:12px!important;transform:none!important;
+    width:46px!important;height:46px!important;}
+  .sb-body .carousel-arrow.left{left:12px!important;}
+  .sb-body .carousel-arrow.right{right:12px!important;}
+  .sb-body .carousel-inner{padding:0 12px;}
+}
+@media(min-width:681px){
+  .sb-body .carousel-slide{padding:2px 58px 8px!important;}
+}
+
+/* ---------- Slot: rulli leggibili anche su telefono ---------- */
+body.sb-body:has(.machine) .screen-area{padding:24px 24px 16px;}
+body.sb-body:has(.machine) .reel-wrap{height:150px;}
+body.sb-body:has(.machine) canvas.reel-canvas{inset:0;width:100%!important;height:100%!important;}
+body.sb-body:has(.machine) .reel-wrap::before,
+body.sb-body:has(.machine) .reel-wrap::after{height:30%!important;z-index:5;}
+body.sb-body:has(.machine) .reel-wrap::before{
+  background:linear-gradient(180deg,rgba(8,5,3,.92) 0%,rgba(8,5,3,.45) 55%,transparent 100%)!important;}
+body.sb-body:has(.machine) .reel-wrap::after{
+  background:linear-gradient(0deg,rgba(8,5,3,.92) 0%,rgba(8,5,3,.45) 55%,transparent 100%)!important;}
+/* Linea rossa attraverso la riga centrale dei rulli:
+   padding alto area schermo (24) + meta' rullo (75) */
+body.sb-body:has(.machine) .payline{top:99px!important;margin-top:-1.5px!important;z-index:10;}
+@media(max-width:560px){
+  body.sb-body:has(.machine) .main{padding:18px 10px 36px;}
+  body.sb-body:has(.machine) .screen-area{padding:18px 14px 14px;}
+  body.sb-body:has(.machine) .reels-row{gap:8px;}
+  body.sb-body:has(.machine) .reel-wrap{height:132px;}
+  /* 18 padding + 66 meta' rullo */
+  body.sb-body:has(.machine) .payline{top:84px!important;}
+  body.sb-body:has(.machine) .reel-fallback span{font-size:26px;}
+  body.sb-body:has(.machine) .reel-fallback span.centro{font-size:36px;}
+}

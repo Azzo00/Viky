@@ -301,8 +301,8 @@ canvas.reel-canvas {
 }
 </style>
 <link rel="stylesheet" href="../tema-spongebob/css/tema-spongebob.css?v=1">
-<link rel="stylesheet" href="../tema-spongebob/css/override-esistente.css?v=1">
-<link rel="stylesheet" href="../tema-spongebob/css/override-sito.css?v=8">
+<link rel="stylesheet" href="../tema-spongebob/css/override-esistente.css?v=2">
+<link rel="stylesheet" href="../tema-spongebob/css/override-sito.css?v=9">
 </head>
 <body class="sb-body">
 
@@ -435,15 +435,20 @@ class Reel {
   resize() {
     const w = this.wrap.clientWidth || SYM_W;
     const h = this.wrap.clientHeight || SYM_H * REEL_VISIBLE;
-    this.canvas.width  = w;
-    this.canvas.height = h;
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    this.viewW = w; this.viewH = h; this.dpr = dpr;
+    this.canvas.width  = Math.round(w * dpr);
+    this.canvas.height = Math.round(h * dpr);
+    this.canvas.style.width = '100%';
+    this.canvas.style.height = '100%';
     this.symH = h / REEL_VISIBLE;
     this.draw();
   }
 
   draw() {
     const ctx = this.ctx;
-    const w = this.canvas.width, h = this.canvas.height;
+    const w = this.viewW || this.canvas.width, h = this.viewH || this.canvas.height;
+    ctx.setTransform(this.dpr || 1, 0, 0, this.dpr || 1, 0, 0);
     ctx.clearRect(0,0,w,h);
 
     // background gradient per reel
@@ -775,12 +780,15 @@ function setBet(btn, val){
 window.addEventListener('resize', ()=>{
   reels.forEach(r=>r.resize());
 });
+window.addEventListener('orientationchange', ()=>{
+  setTimeout(()=>reels.forEach(r=>r.resize()), 120);
+});
 window.addEventListener('load', ()=>{
   reels.forEach(r=>r.resize());
 });
 
 init();
 </script>
-<script src="../tema-spongebob/js/tema-spongebob.js?v=1" defer></script>
+<script src="../tema-spongebob/js/tema-spongebob.js?v=2" defer></script>
 </body>
 </html>
