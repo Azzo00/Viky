@@ -1,0 +1,48 @@
+/* Indovina Chi — quadro centrale, sportellini e griglia facce */
+.ic-main{width:min(1240px,100%);margin:0 auto;padding:10px 16px 34px;text-align:center}
+.ic-status{max-width:920px;margin:8px auto 12px;padding:12px 18px;border:3px solid #073b5a;border-radius:18px;background:#fff3cf;color:#073b5a!important;font-size:clamp(17px,2.4vw,25px);font-weight:900;line-height:1.25;box-shadow:0 6px 0 rgba(7,59,90,.35)}
+.ic-players{display:flex;flex-wrap:wrap;justify-content:center;gap:7px;margin:0 auto 10px;max-width:1000px}
+.ic-player{padding:6px 12px;border:2px solid #073b5a;border-radius:999px;background:#e8fbff;color:#073b5a!important;font-weight:900}
+.ic-player.turn{background:#ffd93b;transform:scale(1.06)}
+.ic-quadro{display:flex;justify-content:center;margin:4px auto 14px}
+.ic-frame{position:relative;width:min(430px,72vw);aspect-ratio:4/3;overflow:hidden;border:14px solid #8a5a24;outline:4px solid #5d3a12;border-radius:10px;background:#dff7ff;box-shadow:0 16px 34px rgba(3,35,54,.45),inset 0 0 0 4px #ffd98a}
+.ic-quadro.small .ic-frame{width:min(250px,68vw);border-width:9px}
+.ic-quadro-img{width:100%;height:100%;object-fit:cover;display:block}
+.ic-quadro.covered .ic-quadro-img{filter:blur(18px) brightness(.55);transform:scale(1.08)}
+.ic-quadro-placeholder{height:100%;display:grid;place-content:center;gap:2px;background:radial-gradient(circle at 50% 35%,#fff8d6,#8fe3ff 58%,#147d9c);color:#073b5a!important}
+.ic-quadro-placeholder span{font-family:'Luckiest Guy','Fredoka',sans-serif;font-size:clamp(72px,14vw,132px);line-height:.9;color:#ffd93b!important;-webkit-text-stroke:3px #073b5a;text-shadow:0 6px 0 #073b5a}
+.ic-quadro-placeholder small{font-weight:900;letter-spacing:2px;text-transform:uppercase}
+.ic-veil{position:absolute;inset:0;display:grid;place-content:center;gap:4px;background:repeating-linear-gradient(45deg,rgba(7,59,90,.88) 0 18px,rgba(20,125,156,.9) 18px 36px);color:#fff!important;transition:opacity .55s ease,transform .55s ease}
+.ic-veil span{font-family:'Luckiest Guy','Fredoka',sans-serif;font-size:clamp(64px,12vw,116px);line-height:.9;color:#ffd93b!important;-webkit-text-stroke:3px #073b5a;text-shadow:0 6px 0 rgba(0,0,0,.35)}
+.ic-veil small{font-size:clamp(14px,2.4vw,21px);font-weight:900;letter-spacing:1px}
+.ic-quadro.revealed .ic-veil{opacity:0;transform:translateY(-105%);pointer-events:none}
+.ic-grid{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:10px;max-width:1180px;margin:0 auto}
+.ic-face{position:relative;display:flex;flex-direction:column;align-items:stretch;gap:3px;padding:6px;border:3px solid #073b5a;border-radius:16px;background:#fffdf4;color:#073b5a!important;box-shadow:0 5px 0 rgba(7,59,90,.4);font:inherit;text-align:center;min-width:0}
+button.ic-face{cursor:pointer}
+.ic-photo{position:relative;display:block;aspect-ratio:1;overflow:hidden;border:2px solid #073b5a;border-radius:11px;background:#dff7ff;perspective:500px}
+.ic-photo img{width:100%;height:100%;object-fit:cover;display:block}
+.ic-shutter{position:absolute;inset:0;display:grid;place-items:center;background:repeating-linear-gradient(0deg,#9c6428 0 16px,#7c4d1d 16px 19px);border-top:5px solid #5d3a12;transform-origin:top;transform:rotateX(-92deg);opacity:0;transition:transform .38s cubic-bezier(.34,1.3,.64,1),opacity .2s}
+.ic-shutter span{font-family:'Luckiest Guy','Fredoka',sans-serif;font-size:clamp(42px,7vw,76px);line-height:1;color:#fff!important;-webkit-text-stroke:3px #b3231b;text-shadow:0 4px 0 #5d1610}
+.ic-face.closed .ic-shutter{transform:rotateX(0);opacity:1}
+.ic-face.closed .ic-photo img{filter:grayscale(1) brightness(.55)}
+.ic-face.selected{outline:5px solid #e63946;outline-offset:2px;background:#ffe6e6}
+.ic-name{display:block;font-size:clamp(14px,1.7vw,19px);font-weight:1000;line-height:1.08;overflow-wrap:anywhere}
+.ic-details{display:block;font-size:11px;line-height:1.2;color:#31566b!important;overflow-wrap:anywhere}
+.ic-controls{display:flex;flex-wrap:wrap;justify-content:center;gap:10px;margin:14px auto;max-width:1000px}
+.ic-btn{border:3px solid #073b5a;border-radius:999px;padding:13px 20px;background:#ffd93b;color:#073b5a!important;font:inherit;font-size:17px;font-weight:1000;cursor:pointer;box-shadow:0 6px 0 rgba(7,59,90,.45)}
+.ic-btn.si{background:#35c759;color:#fff!important}.ic-btn.no{background:#e63946;color:#fff!important}
+.ic-btn.alt{background:#e8fbff}.ic-btn.danger{background:#fff;color:#b3231b!important}
+.ic-btn:disabled{opacity:.42;cursor:not-allowed;box-shadow:none}
+.ic-question{width:min(720px,100%);margin:12px auto;padding:14px;border:3px solid #073b5a;border-radius:18px;background:#fffdf4;color:#073b5a!important}
+.ic-question input{width:100%;box-sizing:border-box;padding:15px;border:3px solid #073b5a;border-radius:14px;font:inherit;font-size:19px;text-align:center;color:#073b5a;background:#fff}
+.ic-history{max-width:820px;margin:16px auto 0;text-align:left;padding:14px 18px;border:3px solid #073b5a;border-radius:18px;background:rgba(255,253,244,.96);color:#073b5a!important}
+.ic-history h2{margin:0 0 8px;font-size:20px}.ic-history ol{margin:0;padding-left:24px}.ic-history li{margin:6px 0;font-size:16px;line-height:1.35}
+.ic-answer{font-family:'Luckiest Guy','Fredoka',sans-serif;font-size:clamp(38px,8vw,72px);line-height:1;color:#ffd93b!important;-webkit-text-stroke:2px #073b5a;text-shadow:0 5px 0 #073b5a;margin:8px}
+.ic-hint{max-width:820px;margin:8px auto;color:#eaf9ff!important;font-weight:800;line-height:1.4}
+@media(max-width:900px){.ic-grid{grid-template-columns:repeat(4,minmax(0,1fr))}}
+@media(max-width:560px){
+  .ic-main{padding:8px 8px 28px}.ic-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}
+  .ic-details{display:none}.ic-name{font-size:14px}.ic-frame{width:min(330px,84vw)}
+  .ic-controls .ic-btn{flex:1 1 42%;padding:13px 8px}
+}
+@media(prefers-reduced-motion:reduce){.ic-shutter,.ic-veil{transition:none}}

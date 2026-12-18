@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<link rel="icon" type="image/svg+xml" href="../tema-spongebob/img/decorazioni/rana.svg">
+<meta name="theme-color" content="#073b5a">
+<title>🖼️ Indovina Chi — Gioca</title>
+<link rel="stylesheet" href="shared/style.css?v=2612c">
+<link rel="stylesheet" href="shared/indovina-chi.css?v=1">
+<style>*{margin:0;padding:0;box-sizing:border-box}body{min-height:100vh}.hcenter{flex:1;text-align:center}.hnum{font-size:10px;letter-spacing:3px;text-transform:uppercase}.htitle{font-size:22px}.name-input{width:min(360px,100%);font-size:20px;padding:14px;margin:18px auto 12px;display:block;border-radius:14px;border:3px solid #073b5a;background:#fffdf4;color:#073b5a;text-align:center}</style>
+<link rel="stylesheet" href="../tema-spongebob/css/tema-spongebob.css?v=1">
+<link rel="stylesheet" href="../tema-spongebob/css/override-esistente.css?v=2">
+<link rel="stylesheet" href="../tema-spongebob/css/override-sito.css?v=20">
+</head>
+<body class="sb-body phone">
+<header class="game-header">
+  <a class="back-btn" href="gioca.html">← Torna</a>
+  <div class="hcenter"><div class="hnum">Gioca dal telefono</div><div class="htitle">Indovina Chi</div></div>
+  <div style="width:80px"></div>
+</header>
+<main class="ic-main">
+  <div class="hidden" id="nameScreen">
+    <div class="ic-status">Come ti chiami?</div>
+    <input class="name-input" id="nameInput" maxlength="24" placeholder="Il tuo nome" autocomplete="off">
+    <button class="ic-btn" onclick="saveName()">Entra nel gioco →</button>
+  </div>
+  <div class="hidden" id="gameScreen">
+    <div class="ic-status" id="status">Carico la partita…</div>
+    <div id="quadro"></div>
+    <section class="ic-question hidden" id="questionBox">
+      <label for="questionInput"><b>La tua domanda (risposta Sì o No)</b></label>
+      <input id="questionInput" maxlength="140" placeholder="Es. Porta gli occhiali?" autocomplete="off">
+      <div class="ic-controls"><button class="ic-btn" onclick="askGame()">❓ Fai la domanda</button></div>
+    </section>
+    <p class="ic-hint">Tocca una faccia per chiudere lo sportellino con la X. Toccala di nuovo per riaprirla. La tua griglia la vedi solo tu.</p>
+    <div class="ic-grid" id="grid"></div>
+    <div class="ic-controls">
+      <button class="ic-btn alt" onclick="reopenAll()">↺ Riapri tutte</button>
+      <button class="ic-btn" id="guessBtn" onclick="guessGame()">🎯 È lui/lei!</button>
+    </div>
+    <p class="ic-hint" id="guessHint">Per indovinare: tocca prima la faccia rimasta o quella che pensi sia giusta, poi premi “È lui/lei!”.</p>
+    <section class="ic-history"><h2>Domande e risposte</h2><ol id="history"></ol></section>
+  </div>
+</main>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
+<script src="shared/firebase.js?v=2612c"></script>
+<script src="shared/common.js?v=2612d"></script>
+<script src="indovina-chi-foto/config.js?v=1"></script>
+<script src="shared/indovina-chi.js?v=1"></script>
+<script>
+const IC = IndovinaChi, myId = Player.id();
+let state = IC.initialState(1), selectedId = '', lastRound = 0;
+let closed = new Set(JSON.parse(localStorage.getItem('indovinaChiScarti') || '[]'));
+Phone.keepAwake();
+function saveClosed(){ localStorage.setItem('indovinaChiScarti', JSON.stringify([...closed])); }
+function showGame(){
+  document.getElementById('nameScreen').classList.add('hidden');
+  document.getElementById('gameScreen').classList.remove('hidden');
+}
+function saveName(){
+  if(!Player.setName(document.getElementById('nameInput').value)) return;
+  Sfx.play('pop'); start();
+}
+document.getElementById('nameInput').addEventListener('keydown', e => { if(e.key === 'Enter') saveName(); });
+function update(fn){
+  if(!db) return;
+  db.ref('indovinaChi/state').transaction(current => {
+    const next = fn(current || IC.initialState(1));
+    return next || current;
+  });
+}
+function askGame(){
+  const input = document.getElementById('questionInput');
+  const text = input.value.trim();
+  if(!text){ input.focus(); return; }
+  update(s => IC.ask(s, { id: myId, name: Player.name() }, text));
+  input.value = ''; Phone.buzz(40);
+}
+document.getElementById('questionInput').addEventListener('keydown', e => { if(e.key === 'Enter') askGame(); });
+function toggleFace(id){
+  if(closed.has(id)) closed.delete(id); else closed.add(id);
+  selectedId = id; saveClosed(); Phone.buzz(20); render();
+}
+function reopenAll(){ closed.clear(); selectedId = ''; saveClosed(); render(); }
+function guessGame(){
+  const open = IC.config.persone.filter(p => !closed.has(p.id));
+  const person = IC.config.persone.find(p => p.id === selectedId && !closed.has(p.id)) || (open.length === 1 ? open[0] : null);
+  if(!person){ alert('Tocca prima la faccia che vuoi indovinare, oppure chiudi tutte le altre caselline.'); return; }
+  if(!confirm('Vuoi dire che nel quadro c’è ' + person.soprannome + '?')) return;
+  update(s => IC.guess(s, { id: myId, name: Player.name() }, person));
+}
+function render(){
+  if(state.round !== lastRound){
+    if(lastRound) { closed.clear(); selectedId = ''; saveClosed(); }
+    lastRound = state.round;
+  }
+  document.getElementById('status').textContent = IC.phaseText(state, myId);
+  document.getElementById('quadro').innerHTML = IC.quadroHtml(!!state.revealed, true);
+  document.getElementById('questionBox').classList.toggle('hidden', !(state.phase === 'domanda' && state.turnId === myId));
+  document.getElementById('grid').innerHTML = IC.config.persone.map(p =>
+    IC.faceCard(p, { closed: closed.has(p.id), selected: selectedId === p.id, interactive: true })).join('');
+  document.querySelectorAll('[data-person]').forEach(b => b.addEventListener('click', () => toggleFace(b.dataset.person)));
+  document.getElementById('guessBtn').disabled = !['domanda', 'esito'].includes(state.phase);
+  const hist = state.history || [];
+  document.getElementById('history').innerHTML = hist.length
+    ? hist.map(h => `<li><b>${esc(h.byName)}:</b> ${esc(h.text)} <b>${h.answer === 'si' ? 'SÌ ✅' : 'NO ❌'}</b></li>`).join('')
+    : '<li>Ancora nessuna domanda.</li>';
+}
+function start(){
+  showGame();
+  if(!db){ document.getElementById('status').textContent = 'Connessione non disponibile: ricarica la pagina.'; render(); return; }
+  const ref = db.ref('indovinaChi/giocatori/' + myId);
+  ref.onDisconnect().remove();
+  ref.set({ name: Player.name(), t: Date.now() });
+  db.ref('indovinaChi/state').on('value', s => { state = s.val() || IC.initialState(1); render(); });
+  render();
+}
+Player.name() ? start() : document.getElementById('nameScreen').classList.remove('hidden');
+</script>
+<script src="../tema-spongebob/js/tema-spongebob.js?v=7" defer></script>
+</body>
+</html>

@@ -116,6 +116,7 @@ body{background:var(--dark);color:var(--cream);font-family:'Courier Prime',monos
     <button onclick="openGame('chi')"><span>💬</span>Chi l'ha detto?</button>
     <button onclick="openGame('premi')"><span>🏅</span>Premi</button>
     <button onclick="openGame('taboo')"><span>🃏</span>Taboo</button>
+    <button onclick="openGame('indovina')"><span>🖼️</span>Indovina Chi</button>
   </div>
   <div class="list-title">Il tuo nome</div>
   <button class="big-btn alt" onclick="changeName()">✎ Cambia nome</button>
@@ -139,6 +140,7 @@ const GAMES = {
   premi:    'premi-voto.html',
   dedica:   'dedica.html',
   taboo:    'taboo-giocatori.html',
+  indovina: 'indovina-chi-giocatori.html',
 };
 const myId = Player.id();
 let regiaGame = 'lobby';     // cosa chiede la regia
@@ -322,6 +324,6 @@ if(!db){
 renderNameScreen();
 if(Player.name()) start(); else show('nameScreen');
 </script>
-<script src="../tema-spongebob/js/tema-spongebob.js?v=6" defer></script>
+<script src="../tema-spongebob/js/tema-spongebob.js?v=7" defer></script>
 </body>
 </html>

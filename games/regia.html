@@ -225,6 +225,7 @@ const SCREENS = [
   { page:'verdetto-proiettore.html',  icon:'⚖️', label:'Verdetto (proiettore)', phone:'verdetto' },
   { page:'quiz.html',                 icon:'🔔', label:'Quiz a Squadre', phone:'quiz' },
   { page:'taboo-proiettore.html',     icon:'🃏', label:'Taboo (proiettore)', phone:'taboo' },
+  { page:'indovina-chi.html',         icon:'🖼️', label:'Indovina Chi', phone:'indovina' },
   { page:'chi-lha-detto.html',        icon:'💬', label:"Chi l'ha detto?", phone:'chi' },
   { page:'sfida.html',                icon:'🃏', label:'Pesca la Sfida' },
   { page:'slot.html',                 icon:'🎰', label:'Slot Machine' },
@@ -250,7 +251,7 @@ db.ref('regia/schermo').on('value', snap => {
 
 let lastPlayers = {};
 Rana.watch(() => db.ref('regia/giocatori').once('value').then(s => { const v = s.val(); if(v) document.getElementById('players').innerHTML = Object.values(v).map(p => p.name).filter(Boolean).sort((a,b) => a.localeCompare(b)).map(n => `<span class="p">${Rana.chip(n, 22)} ${esc(n)}</span>`).join(''); }));
-const PHONE_LABEL = { asta:'🏦 Asta', verdetto:'⚖️ Verdetto', quiz:'🔔 Quiz', chi:"💬 Chi l'ha detto?", foto:'📷 Manda foto', premi:'🏅 Premi', dedica:'💌 Dedica', taboo:'🃏 Taboo', lobby:'🐸 Attesa' };
+const PHONE_LABEL = { asta:'🏦 Asta', verdetto:'⚖️ Verdetto', quiz:'🔔 Quiz', chi:"💬 Chi l'ha detto?", foto:'📷 Manda foto', premi:'🏅 Premi', dedica:'💌 Dedica', taboo:'🃏 Taboo', indovina:'🖼️ Indovina Chi', lobby:'🐸 Attesa' };
 db.ref('regia/giocatori').on('value', s => {
   lastPlayers = s.val() || {};
   const list = Object.values(lastPlayers).map(p => p.name).filter(Boolean).sort((a,b) => a.localeCompare(b));
@@ -311,6 +312,7 @@ const SIGLE = {
   'verdetto-proiettore.html': { icon:'⚖️', title:'Il Verdetto', rules:['Victoria racconta una cosa su di sé','Votate: vero o falso?','Chi sbaglia beve'] },
   'asta-proiettore.html':     { icon:'🏦', title:'Asta Alcolica', rules:['In palio una prova da fare','Offrite dal telefono','Chi vince fa la prova… o beve'] },
   'taboo-proiettore.html':    { icon:'🃏', title:'Taboo', rules:['Fai indovinare la parola','Senza dire le parole vietate','Taboo = 2 shot'] },
+  'indovina-chi.html':        { icon:'🖼️', title:'Indovina Chi', rules:['Guardate il quadro coperto','Una domanda a testa: solo Sì o No','Chiudete le facce scartate dal telefono'] },
   'roulette.html':            { icon:'🎲', title:'Roulette degli Shot', rules:['Un bicchierino a testa','Alcuni sono quelli veri','Gira e speri'] },
   'dado.html':                { icon:'🎲', title:'Dado delle Conseguenze', rules:['Tira il dado','Sei facce, sei destini','Niente scuse'] },
   'sfida.html':               { icon:'🃏', title:'Pesca la Sfida', rules:['Pesca una carta','Prova, verità o regola','Chi si rifiuta beve'] },
@@ -340,6 +342,8 @@ const DEFAULT_STEPS = [
     copione:'Presenta la prova all\'asta, i giocatori offrono dal telefono.\nVictoria giudica se la prova è riuscita.' },
   { icon:'🃏', title:'Taboo', page:'taboo-proiettore.html', phone:'taboo', dur:20, sigla:true,
     copione:'Gli invitati entrano nel Taboo dal telefono. Dalla pagina Taboo scegli chi descrive: solo il suo telefono vede la parola.\nIndovinata = +1 e la parola compare sul proiettore. Taboo = 2 shot, tempo scaduto = 1 shot.' },
+  { icon:'🖼️', title:'Indovina Chi', page:'indovina-chi.html', phone:'indovina', dur:20, sigla:true,
+    copione:'Il quadro resta coperto sul proiettore. A turno ogni giocatore fa 1 domanda dal telefono e tu rispondi Sì o No dalla Regia.\nOgnuno chiude sul proprio telefono le facce scartate. Chi pensa di sapere chi è preme “È lui/lei!”; conferma tu se è giusto e rivela il quadro.' },
   { icon:'🎲', title:'Giochi liberi', page:'roulette.html', phone:'lobby', dur:25, sigla:true,
     copione:'Spazio flessibile: Roulette, Dado, Sfida o Slot dalla griglia qui sotto.\nAllunga o accorcia in base all\'atmosfera.' },
   { icon:'🏅', title:'Rivelazione dei Premi', page:'premi.html', phone:'premi', dur:15, premi:'reveal',
@@ -359,6 +363,17 @@ db.ref('regia/scaletta').on('value', s => {
   if(!sc || !Array.isArray(sc.steps)) { sc = { steps: DEFAULT_STEPS, cur: -1, startedAt: 0, v: 2 }; db.ref('regia/scaletta').set(sc); return; }
   /* Scalette salvate prima del red carpet: lo accende nel momento degli arrivi */
   if(!sc.v){ const i = sc.steps.findIndex(x => x.page === '../'); const upd = { v: 2 }; if(i >= 0) upd[`steps/${i}/redcarpet`] = true; db.ref('regia/scaletta').update(upd); return; }
+  /* Scalette salvate prima di Indovina Chi: aggiungi il suo momento prima dei giochi liberi */
+  if((sc.v || 0) < 3){
+    const steps = sc.steps.slice();
+    if(!steps.some(x => x.page === 'indovina-chi.html')){
+      const def = DEFAULT_STEPS.find(x => x.page === 'indovina-chi.html');
+      const i = steps.findIndex(x => x.title === 'Giochi liberi');
+      if(def) steps.splice(i >= 0 ? i : steps.length, 0, def);
+    }
+    db.ref('regia/scaletta').update({ steps, v: 3 });
+    return;
+  }
   renderSc();
 });
 db.ref('premi/state/phase').on('value', s => { premiPhase = s.val() || 'idle'; renderSc(); });
@@ -623,6 +638,6 @@ setInterval(() => renderSc(false), 1000);
 
 document.getElementById('bannerText').addEventListener('keydown', e => { if(e.key === 'Enter') sendBanner(); });
 </script>
-<script src="../tema-spongebob/js/tema-spongebob.js?v=6" defer></script>
+<script src="../tema-spongebob/js/tema-spongebob.js?v=7" defer></script>
 </body>
 </html>

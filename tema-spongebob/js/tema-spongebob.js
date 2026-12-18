@@ -162,6 +162,8 @@
     'moderazione.html': ['personaggi/squiddi-laureato.webp', 'timone.svg', 'Squiddi con il tocco da laureato'],
     'finale.html': ['personaggi/krabs-laureato.webp?v=2', 'badge-stella.svg', 'Mr. Krabs con il tocco da laureato'],
     'gioca.html': ['spongebob-laureato.webp', 'casa-ananas.svg', 'SpongeBob con il tocco da laureato'],
+    'indovina-chi.html': ['personaggi/sandy-laureata.webp', 'fiore-nuvola.svg', 'Sandy con il tocco da laureata'],
+    'indovina-chi-giocatori.html': ['personaggi/sandy-laureata.webp', 'fiore-nuvola.svg', 'Sandy con il tocco da laureata'],
     'schermo.html': ['personaggi/squiddi-laureato.webp', 'medusa.svg', 'Squiddi con il tocco da laureato']
   };
   function baseTema() {
