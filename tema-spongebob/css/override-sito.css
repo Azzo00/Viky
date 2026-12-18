@@ -3033,3 +3033,11 @@ body.sb-slot.slot-render-ready .spin-btn{
   white-space:nowrap!important;line-height:1!important;text-align:center!important;
   font-size:3.35cqw!important;letter-spacing:.02em!important;}
 body.sb-slot.slot-render-ready .slot-render-bg{filter:saturate(1.03) contrast(1.02)!important;}
+
+/* SLOT FRONTALE: matting pulito, niente bianco negli angoli */
+body.sb-slot.slot-render-ready .machine,
+body.sb-slot.slot-render-ready .slot-render-bg{
+  background:transparent!important;border:0!important;outline:0!important;
+  box-shadow:none!important;}
+body.sb-slot.slot-render-ready .slot-render-bg{
+  filter:saturate(1.03) contrast(1.02)!important;}
