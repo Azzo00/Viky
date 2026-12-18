@@ -1889,3 +1889,48 @@ html:not(.rc-on) body.sb-body[data-sb-page="taboo-conduttore"]:has(#setupScreen)
 @media(prefers-reduced-motion:reduce){
   .sb-body:has(#dice) .dice-scene.rolling::after{animation-duration:.3s;}
 }
+
+
+/* ---------- Fix classifica proiettore + ancore home ---------- */
+/* ?big / Vista proiettore: solo classifica, nessun comando conduttore. */
+.sb-body.big .back-btn,
+.sb-body.big .tabs,
+.sb-body.big .side,
+.sb-body.big .ctrls,
+.sb-body.big .sfx-toggle{display:none!important;}
+.sb-body.big{height:100dvh;overflow:hidden;padding-bottom:0!important;}
+.sb-body.big::after{display:none!important;}
+.sb-body.big .game-header{height:88px;min-height:88px;padding:10px 196px 10px 24px!important;}
+.sb-body.big .htitle{font-size:clamp(32px,3.6vw,46px)!important;line-height:1.05;}
+.sb-body.big .hnum{font-size:13px!important;letter-spacing:3px!important;}
+.sb-body.big .main{
+  grid-template-columns:1fr!important;max-width:1240px!important;
+  height:calc(100dvh - 88px);min-height:0;padding:16px 24px 18px!important;}
+.sb-body.big .main > section{display:flex;flex-direction:column;min-height:0;height:100%;}
+.sb-body.big #board{
+  flex:1 1 auto;min-height:0;overflow-y:auto!important;overflow-x:hidden;
+  scrollbar-width:thin;padding-top:0!important;}
+.sb-body.big #board::before{position:sticky;top:0;z-index:3;height:54px;margin-bottom:12px;font-size:28px;}
+.sb-body.big #board .row{
+  grid-template-columns:64px minmax(0,1fr) auto auto!important;
+  gap:18px;padding:13px 20px!important;margin-bottom:8px;}
+.sb-body.big #board .pos{font-size:38px!important;}
+.sb-body.big #board .name{font-size:clamp(30px,3.4vw,42px)!important;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.sb-body.big #board .val{font-size:clamp(27px,3vw,36px)!important;min-width:112px;}
+.sb-body.big .tie-banner{font-size:19px!important;padding:12px 18px!important;}
+@media(max-width:680px){
+  .sb-body.big .game-header{height:72px;min-height:72px;padding:8px 104px 8px 12px!important;}
+  .sb-body.big .htitle{font-size:clamp(24px,7vw,32px)!important;}
+  .sb-body.big .hnum{font-size:10px!important;letter-spacing:1.5px!important;}
+  .sb-body.big .main{height:calc(100dvh - 72px);padding:10px 10px 12px!important;}
+  .sb-body.big #board{padding-top:0!important;}
+  .sb-body.big #board::before{height:42px;margin-bottom:8px;font-size:21px;}
+  .sb-body.big #board .row{grid-template-columns:40px minmax(0,1fr) auto auto!important;gap:8px;padding:10px 10px!important;}
+  .sb-body.big #board .pos{font-size:26px!important;}
+  .sb-body.big #board .name{font-size:24px!important;}
+  .sb-body.big #board .val{font-size:21px!important;min-width:66px;}
+  .sb-body.big .tie-banner{font-size:15px!important;}
+}
+/* Home: ticker sticky ~46px; ogni ancora atterra sotto ticker con respiro. */
+html:has(.sb-home-hero){scroll-padding-top:64px;}
+.sb-body:has(.sb-home-hero) [id]{scroll-margin-top:64px;}
