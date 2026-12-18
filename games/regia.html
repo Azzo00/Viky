@@ -103,7 +103,7 @@ body{background:var(--dark);color:var(--cream);font-family:'Courier Prime',monos
 </style>
 <link rel="stylesheet" href="../tema-spongebob/css/tema-spongebob.css?v=1">
 <link rel="stylesheet" href="../tema-spongebob/css/override-esistente.css?v=2">
-<link rel="stylesheet" href="../tema-spongebob/css/override-sito.css?v=23">
+<link rel="stylesheet" href="../tema-spongebob/css/override-sito.css?v=24">
 <script src="shared/accesso.js?v=1"></script>
 </head>
 <body class="sb-body phone" data-sb-bolle="6">
@@ -271,8 +271,16 @@ function show(i){
   /* Apertura iniziale anche aprendo il gioco a mano dalla griglia (non solo dalla scaletta):
      stessa sigla titolo + 3 regole. Se è già la pagina sullo schermo non si ripete,
      così una partita in corso non viene coperta. */
-  const sig = cambiata && typeof SIGLE !== 'undefined' && SIGLE[SCREENS[i].page.split('?')[0]];
-  if(sig) setTimeout(() => fx('sigla', '', sig), 900);
+  const sig = typeof SIGLE !== 'undefined' && SIGLE[SCREENS[i].page.split('?')[0]];
+  if(sig && cambiata) setTimeout(() => fx('sigla', '', sig), 900);
+  /* Taboo già sullo schermo da una sessione precedente: il riclick non cambiava pagina
+     e la sigla non partiva mai. Se non c'è una partita in corso la rimandiamo;
+     se la partita è in corso non copriamo il gioco. */
+  else if(sig && SCREENS[i].page === 'taboo-proiettore.html'){
+    db.ref('taboo/state/phase').once('value')
+      .then(s => { if(s.val() !== 'game') setTimeout(() => fx('sigla', '', sig), 300); })
+      .catch(() => {});
+  }
   /* I telefoni (gioca.html) passano al controller del gioco proiettato; home e finale = attesa */
   if(SCREENS[i].phone) Hub.setGame(SCREENS[i].phone);
   else if(SCREENS[i].home || SCREENS[i].page === 'finale.html') Hub.setGame('lobby');

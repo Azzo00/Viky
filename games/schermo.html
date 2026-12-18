@@ -98,7 +98,7 @@ body.ticker-on .sf{bottom:calc(2vh + 58px);}
 </style>
 <link rel="stylesheet" href="../tema-spongebob/css/tema-spongebob.css?v=1">
 <link rel="stylesheet" href="../tema-spongebob/css/override-esistente.css?v=2">
-<link rel="stylesheet" href="../tema-spongebob/css/override-sito.css?v=23">
+<link rel="stylesheet" href="../tema-spongebob/css/override-sito.css?v=24">
 </head>
 <body class="sb-body sb-proiettore" data-no-frog data-screen data-sb-bolle="no">
 <iframe id="frame" src="bacheca.html" allow="autoplay; fullscreen"></iframe>
@@ -134,11 +134,18 @@ db.ref('regia/schermo').on('value', s => {
   if(frame.src !== target) frame.src = target;
 });
 
-let fxReady = false;
+let fxReady = false, lastFxT = 0;
 db.ref('regia/fx').on('value', s => {
   const fx = s.val();
-  if(!fxReady){ fxReady = true; return; }   // il primo valore è un effetto vecchio: ignorato
   if(!fx) return;
+  if(fx.t && fx.t === lastFxT) return;   // stesso effetto già mostrato
+  /* Il primo valore di solito è un effetto vecchio e va ignorato, ma una sigla
+     appena mandata dalla Regia (Schermo aperto/ricaricato subito dopo) non va persa. */
+  if(!fxReady){
+    fxReady = true;
+    if(!(fx.type === 'sigla' && fx.t && Date.now() - fx.t < 8000)) return;
+  }
+  lastFxT = fx.t || Date.now();
   if(fx.type === 'confetti'){ confetti(140); Sfx.play('jackpot'); }
   if(fx.type === 'gong') Sfx.play('gong');
   if(fx.type === 'hammer') Sfx.play('hammer');
