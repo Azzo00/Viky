@@ -59,15 +59,16 @@ body{background:radial-gradient(ellipse at center,#24180e 0%,#070503 75%);color:
 </style>
 <link rel="stylesheet" href="../tema-spongebob/css/tema-spongebob.css?v=1">
 <link rel="stylesheet" href="../tema-spongebob/css/override-esistente.css?v=2">
-<link rel="stylesheet" href="../tema-spongebob/css/override-sito.css?v=16">
+<link rel="stylesheet" href="../tema-spongebob/css/override-sito.css?v=17">
 </head>
 <body class="sb-body sb-proiettore" data-no-frog>
 <div class="bgfill" id="bgfill"></div>
 <div class="stage" id="stage"></div>
 <div class="controls">
-  <button onclick="prev()">◀</button>
-  <button onclick="togglePause()" id="pauseBtn">Pausa</button>
-  <button onclick="next()">▶</button>
+  <button id="prevBtn" onclick="prev()" aria-label="Scena precedente" disabled>◀</button>
+  <button onclick="togglePause()" id="pauseBtn" disabled>Pausa</button>
+  <span id="sceneCount" aria-live="polite"></span>
+  <button id="nextBtn" onclick="next()" aria-label="Scena successiva" disabled>▶</button>
 </div>
 <div class="start" id="start">
   <div class="huge">🎓 Gran Finale</div>
@@ -101,7 +102,7 @@ const loadData = Promise.all([
 
 function build(){
   scenes = [];
-  scenes.push({ ms: 6000, sfx: 'gong', html: `<div class="eyebrow">✦ Laurea Triennale — Unimore ✦</div><div class="huge">La serata<br>di Rana</div><div class="sub">i verdetti finali</div>` });
+  scenes.push({ ms: 6000, sfx: 'gong', title: 'La serata di Rana', html: `<div class="eyebrow">✦ Laurea Triennale — Unimore ✦</div><div class="huge">La serata<br>di Rana</div><div class="sub">i verdetti finali</div>` });
 
   const byShots = [...people].sort((a,b) => (b.shots||0) - (a.shots||0));
   const byPoints = [...people].sort((a,b) => (b.points||0) - (a.points||0));
@@ -158,9 +159,11 @@ function build(){
       return `<div class="pp ${k === 0 ? 'first' : ''}" style="animation-delay:${.4 + j * .35}s">${Rana.chip(p.name)}<div class="nm">${esc(p.name)}</div><div class="st" style="height:${h[k]}">${k + 1}</div></div>`; }).join('')}</div>` });
   }
 
-  if(byShots.length){
-    const rows = byShots.slice(0, 10).map((p,i) => `<div class="row" style="animation-delay:${i*.25}s"><span class="n">${i===0?'🏆 ':(i+1)+'. '}${Rana.chip(p.name)}${esc(p.name)}</span><span class="v">🥂 ${p.shots||0} · ⭐ ${p.points||0}</span></div>`).join('');
-    scenes.push({ ms: 9000, sfx: 'win', html: `<div class="eyebrow">Classifica della serata</div><div class="board">${rows}</div>` });
+  {
+    const rows = byShots.length
+      ? byShots.slice(0, 10).map((p,i) => `<div class="row ${i===0?'first':''}" style="animation-delay:${i*.25}s"><span class="n">${i===0?'🏆 ':(i+1)+'. '}${Rana.chip(p.name)}${esc(p.name)}</span><span class="v">🥂 ${p.shots||0} · ⭐ ${p.points||0}</span></div>`).join('')
+      : `<div class="row first"><span class="n">🐸 Nessuno ha ancora giocato</span><span class="v">🥂 0 · ⭐ 0</span></div>`;
+    scenes.push({ ms: 9000, sfx: 'win', title: 'Classifica della serata', html: `<div class="scene-classifica"><div class="classifica-sign">Classifica della serata</div><div class="board">${rows}</div></div>` });
   }
 
   if(photos.length){
@@ -168,37 +171,68 @@ function build(){
     photos.slice(-40).forEach(p => scenes.push({ ms: 4500, html: `<img class="photo" style="--r:${(Math.random()*6-3).toFixed(1)}deg" src="${esc(p.src)}" alt="">${p.cap && p.cap !== 'Anonimo' ? `<div class="caption">📷 ${esc(p.cap)}</div>` : ''}` }));
   }
 
-  scenes.push({ ms: 0, sfx: 'jackpot', confetti: 200, html: `<div class="eyebrow">✦ Congratulazioni ✦</div><div class="huge">Dottoressa<br>Rozhko</div><div class="sub">"Tipo… ce l'ho fatta. Tipo." 🐸</div>` });
+  scenes.push({ ms: 0, sfx: 'jackpot', confetti: 200, title: 'Congratulazioni', html: `<div class="eyebrow">✦ Congratulazioni ✦</div><div class="huge">Dottoressa<br>Rozhko</div><div class="sub">"Tipo… ce l'ho fatta. Tipo." 🐸</div>` });
 }
 
+let ready = false, started = false;
+function schedule(){
+  clearTimeout(timer);
+  const s = scenes[idx];
+  if(ready && s && s.ms && !paused && idx < scenes.length - 1)
+    timer = setTimeout(() => showScene(idx + 1), s.ms);
+}
+function updateControls(){
+  const prevBtn = document.getElementById('prevBtn');
+  const nextBtn = document.getElementById('nextBtn');
+  const pauseBtn = document.getElementById('pauseBtn');
+  const count = document.getElementById('sceneCount');
+  if(prevBtn) prevBtn.disabled = !ready || idx <= 0;
+  if(nextBtn) nextBtn.disabled = !ready || idx >= scenes.length - 1;
+  if(pauseBtn){
+    pauseBtn.disabled = !ready;
+    pauseBtn.textContent = paused ? 'Riprendi' : 'Pausa';
+  }
+  if(count) count.textContent = ready ? `${idx + 1} / ${scenes.length}` : '';
+}
 function showScene(i){
+  if(!ready || !scenes.length) return;
   idx = Math.max(0, Math.min(i, scenes.length - 1));
   const s = scenes[idx];
   document.getElementById('stage').innerHTML = `<div class="scene">${s.html}</div>`;
+  document.getElementById('stage').setAttribute('aria-label', s.title || `Scena ${idx + 1} di ${scenes.length}`);
   const bg = document.getElementById('bgfill');
   if(s.bg){ bg.style.backgroundColor = s.bg; bg.classList.add('on'); } else bg.classList.remove('on');
   document.querySelectorAll('#stage [data-count]').forEach(el => setTimeout(() => Fx.count(el, +el.dataset.count, 1400), 300));
   if(s.sfx) Sfx.play(s.sfx);
   if(s.confetti) confetti(s.confetti);
-  clearTimeout(timer);
-  if(s.ms && !paused) timer = setTimeout(() => showScene(idx + 1), s.ms);
+  updateControls();
+  schedule();
 }
-function next(){ showScene(idx + 1); }
-function prev(){ showScene(idx - 1); }
+function next(){ if(ready && idx < scenes.length - 1) showScene(idx + 1); }
+function prev(){ if(ready && idx > 0) showScene(idx - 1); }
 function togglePause(){
+  if(!ready) return;
   paused = !paused;
-  document.getElementById('pauseBtn').textContent = paused ? 'Riprendi' : 'Pausa';
-  paused ? clearTimeout(timer) : showScene(idx);
+  updateControls();
+  schedule();
 }
 document.addEventListener('keydown', e => {
+  if(!started && (e.key === 'Enter' || e.key === ' ')){ e.preventDefault(); begin(); return; }
+  if(!ready) return;
   if(e.key === 'ArrowRight' || e.key === ' ') { e.preventDefault(); next(); }
   if(e.key === 'ArrowLeft') prev();
 });
 
 async function begin(){
-  document.getElementById('start').style.display = 'none';
+  if(started) return;
+  started = true;
+  const start = document.getElementById('start');
+  const btn = start.querySelector('button');
+  if(btn){ btn.disabled = true; btn.textContent = 'Caricamento…'; }
   await loadData;
   build();
+  ready = true;
+  start.style.display = 'none';
   showScene(0);
 }
 /* Dentro lo Schermo l'audio è già sbloccato: si parte senza clic */

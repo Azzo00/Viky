@@ -1313,3 +1313,115 @@ body.sb-body:has(.machine) .payline{top:101px!important;}
    altrimenti sfondo a meta' schermo e scene non centrate.
    Premi, Asta e Verdetto proiettore restano relative. */
 .sb-proiettore #bgfill ~ .stage{position:fixed;inset:0;}
+
+/* ---------- Fix check finale: classifica raggiungibile e bella ---------- */
+.sb-proiettore .controls{
+  right:18px!important;bottom:16px!important;z-index:60!important;opacity:1!important;
+  align-items:center;padding:8px;border-radius:999px;
+  background:rgba(5,44,68,.88);border:2px solid rgba(255,243,207,.75);
+  box-shadow:0 12px 30px rgba(4,38,58,.45);}
+.sb-proiettore .controls button{
+  min-width:48px;min-height:44px;border-radius:999px!important;
+  background:#fff3cf!important;color:#073b5a!important;border:2px solid #a06a32!important;
+  font-family:'Fredoka','Nunito',sans-serif!important;font-size:15px!important;
+  font-weight:700!important;letter-spacing:.4px!important;cursor:pointer;}
+.sb-proiettore .controls button:disabled{opacity:.38;cursor:default;}
+.sb-proiettore .controls #sceneCount{
+  color:#fff3cf;font-family:'Fredoka','Nunito',sans-serif;font-weight:700;
+  font-size:14px;min-width:52px;text-align:center;}
+.sb-proiettore .stage{padding:4vh 6vw 11vh!important;}
+.sb-proiettore .scene-classifica{
+  width:min(940px,92vw);display:flex;flex-direction:column;align-items:center;}
+.sb-proiettore .classifica-sign{
+  position:relative;z-index:2;margin-bottom:-18px;padding:18px 42px 22px;
+  background:
+    repeating-linear-gradient(0deg,transparent 0 24px,rgba(70,42,12,.34) 24px 26px),
+    linear-gradient(180deg,#b57e3e,#8a5a1e);
+  border:4px solid #6f451a;border-radius:18px;color:#ffd93b;
+  font-family:'Luckiest Guy','Fredoka',sans-serif;
+  font-size:clamp(34px,5.2vw,64px);line-height:1;letter-spacing:.5px;
+  text-shadow:3px 3px 0 rgba(70,42,12,.85);
+  box-shadow:0 16px 36px rgba(4,38,58,.45),inset 0 2px 0 rgba(255,230,180,.55);}
+.sb-proiettore .scene-classifica .board{
+  width:100%!important;margin-top:0!important;padding:42px 34px 24px!important;
+  max-height:62vh;overflow:hidden;}
+.sb-proiettore .scene-classifica .row{
+  font-size:clamp(21px,2.5vw,34px)!important;padding:1vh 14px!important;
+  border-radius:14px;}
+.sb-proiettore .scene-classifica .row.first{
+  background:linear-gradient(90deg,#fff0b3,#ffe98a 70%,#ffd93b)!important;
+  border:3px solid #f2b705!important;box-shadow:0 10px 24px rgba(180,130,0,.32);
+  font-weight:700;}
+@media(min-width:1000px){
+  .sb-proiettore .stage::before,.sb-proiettore .stage::after{
+    bottom:10vh!important;width:clamp(150px,14vw,220px)!important;}
+  .sb-proiettore .stage::before{left:3vw!important;}
+  .sb-proiettore .stage::after{right:3vw!important;}
+}
+@media(max-width:680px){
+  .sb-proiettore .stage{padding:3vh 4vw 13vh!important;}
+  .sb-proiettore .classifica-sign{padding:14px 22px 18px;font-size:clamp(28px,9vw,42px);}
+  .sb-proiettore .scene-classifica .board{padding:36px 16px 16px!important;max-height:64vh;}
+  .sb-proiettore .scene-classifica .row{font-size:19px!important;}
+  .sb-proiettore .controls{right:10px!important;bottom:10px!important;}
+}
+
+/* ---------- Quiz: setup leggibile in ogni stato ---------- */
+.sb-body .count-btn{
+  background:#fff7df!important;color:#073b5a!important;
+  border:2.5px solid #a06a32!important;border-radius:14px!important;
+  font-family:'Fredoka','Nunito',sans-serif!important;font-size:16px!important;
+  font-weight:700!important;letter-spacing:.3px!important;opacity:1!important;}
+.sb-body .count-btn.on{
+  background:#ffd93b!important;color:#073b5a!important;
+  border-color:#b3231b!important;box-shadow:0 5px 0 rgba(111,69,26,.45);}
+.sb-body .team-input{
+  background:#fffdf4!important;color:#073b5a!important;
+  border:2.5px solid #a06a32!important;border-radius:14px!important;
+  font-family:'Fredoka','Nunito',sans-serif!important;font-size:17px!important;
+  font-weight:700!important;opacity:1!important;}
+.sb-body .team-input::placeholder{color:#5b7183!important;opacity:1!important;}
+.sb-body .team-input:focus{
+  outline:3px solid rgba(255,217,59,.85)!important;outline-offset:2px;
+  border-color:#b3231b!important;}
+
+/* ---------- Slot telefono: simboli grandi, macchina compatta ---------- */
+body.sb-body:has(.machine) .reel-fallback span{font-size:38px!important;}
+body.sb-body:has(.machine) .reel-fallback span.centro{font-size:54px!important;}
+@media(max-width:680px){
+  body.sb-body:has(.machine) .main{padding:12px 8px 28px!important;justify-content:flex-start!important;}
+  body.sb-body:has(.machine) .machine{max-width:100%!important;}
+  body.sb-body:has(.machine) .marquee{padding:10px 12px 8px!important;}
+  body.sb-body:has(.machine) .screen-area{padding:14px 10px 10px!important;}
+  body.sb-body:has(.machine) .reels-row{gap:7px!important;}
+  body.sb-body:has(.machine) .reel-wrap{height:168px!important;border-radius:12px!important;}
+  body.sb-body:has(.machine) .reel-wrap::before,
+  body.sb-body:has(.machine) .reel-wrap::after{height:18%!important;}
+  body.sb-body:has(.machine) .payline{top:100px!important;}
+  body.sb-body:has(.machine) .result-panel{min-height:42px!important;margin-top:8px!important;}
+  body.sb-body:has(.machine) .credit-panel{padding:8px 10px!important;}
+  body.sb-body:has(.machine) .btn-area{padding:14px 14px 20px!important;gap:10px!important;}
+  body.sb-body:has(.machine) .reel-fallback span{font-size:34px!important;}
+  body.sb-body:has(.machine) .reel-fallback span.centro{font-size:48px!important;}
+}
+
+/* ---------- Home: sottotitolo libero, personaggi in card coerenti ---------- */
+.sb-home-hero .sb-insegna-sub{
+  position:relative!important;z-index:6!important;
+  max-width:min(680px,calc(100% - 190px))!important;}
+.sb-home-hero .sb-insegna-personaggio--dx{right:-30px!important;bottom:-40px!important;}
+.sb-home-hero .sb-insegna-personaggio--sx{left:-24px!important;bottom:-36px!important;}
+@media(max-width:680px){
+  .sb-home-hero .sb-insegna-sub{max-width:calc(100% - 112px)!important;}
+  .sb-home-hero .sb-insegna-personaggio--dx{right:-14px!important;}
+  .sb-home-hero .sb-insegna-personaggio--sx{left:-10px!important;}
+}
+.sb-body .sb-fascia-personaggi img{
+  background:linear-gradient(180deg,#fffdf4,#dff6fd)!important;
+  border:3px solid #fff3cf!important;border-radius:18px!important;
+  padding:8px!important;box-sizing:border-box!important;
+  box-shadow:0 12px 26px rgba(4,38,58,.35)!important;}
+
+/* Icona telefono affidabile nei titoli condivisione */
+.sb-body .sb-phone-icon{
+  display:inline-block;vertical-align:-4px;margin-right:6px;color:#b3231b;}
