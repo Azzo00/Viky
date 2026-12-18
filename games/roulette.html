@@ -80,7 +80,7 @@ canvas{display:block;border-radius:50%;}
 </style>
 <link rel="stylesheet" href="../tema-spongebob/css/tema-spongebob.css?v=1">
 <link rel="stylesheet" href="../tema-spongebob/css/override-esistente.css?v=2">
-<link rel="stylesheet" href="../tema-spongebob/css/override-sito.css?v=52">
+<link rel="stylesheet" href="../tema-spongebob/css/override-sito.css?v=54">
 </head>
 <body class="sb-body sb-roulette" data-sb-scene="meduse">
 
@@ -126,8 +126,10 @@ canvas{display:block;border-radius:50%;}
   <div class="players-row" id="playersRow"></div>
 
   <!-- CANVAS -->
-  <div class="wheel-wrap" id="wheelWrap">
-    <canvas id="c"></canvas>
+  <div class="wheel-stage" id="wheelStage">
+    <img class="wheel-render-base" src="../tema-spongebob/img/roulette-base-render.webp" alt="" aria-hidden="true" draggable="false">
+    <div class="wheel-wrap" id="wheelWrap"><canvas id="c"></canvas></div>
+    <img class="wheel-render-pointer" src="../tema-spongebob/img/roulette-indicatore-render.webp" alt="" aria-hidden="true" draggable="false">
   </div>
 
   <div class="result-area">
@@ -166,6 +168,13 @@ let raf          = null;
 
 // canvas / geometry (set on init)
 let CX, CY, R_OUTER, R_WHEEL, R_SLOT, R_BALL;
+const wheelRenderImg=new Image();
+let wheelRenderReady=false, wheelRenderFailed=false;
+wheelRenderImg.onload=()=>{wheelRenderReady=true;document.body.classList.add('roulette-render-ready');if(CX!==undefined)drawFrame(-1);};
+wheelRenderImg.onerror=()=>{wheelRenderFailed=true;document.body.classList.add('roulette-render-fallback');if(CX!==undefined)drawFrame(-1);};
+wheelRenderImg.src='../tema-spongebob/img/roulette-ruota-render.webp';
+function useWheelRender(){return wheelRenderReady && !wheelRenderFailed && numSlots===8;}
+function ballTrackRadius(){return useWheelRender()?R_OUTER*0.91:R_OUTER-10;}
 
 /* ══════════════════════════════
    SETUP
@@ -187,18 +196,23 @@ function startGame(){
 
 function initCanvas(){
   const wrap=document.getElementById('wheelWrap');
-  const size=Math.min(window.innerWidth-48,420);
+  const stage=document.getElementById('wheelStage');
+  const desktop=window.innerWidth>=900;
+  const size=Math.max(300,Math.min(window.innerWidth-(desktop?560:24),desktop?window.innerHeight-205:520,560));
+  const stageH=Math.round(size*1.12);
   const canvas=document.getElementById('c');
-  canvas.width=canvas.height=size;
-  wrap.style.width=wrap.style.height=size+'px';
+  canvas.width=size;canvas.height=stageH;
+  canvas.style.width=size+'px';canvas.style.height=stageH+'px';
+  wrap.style.width=size+'px';wrap.style.height=stageH+'px';
+  stage.style.width=size+'px';stage.style.height=stageH+'px';
 
-  CX=CY=size/2;
-  R_OUTER = size/2 - 4;          // ball track outer edge
-  R_WHEEL = R_OUTER - 28;        // wheel face starts here
-  R_SLOT  = R_WHEEL - 18;        // center of number slots (pockets)
-  R_BALL  = 7;
+  CX=size/2;CY=size*0.52;
+  R_OUTER = size*0.47;
+  R_WHEEL = R_OUTER*0.86;
+  R_SLOT  = R_OUTER*0.68;
+  R_BALL  = Math.max(9,size*0.023);
 
-  ballRadius = R_OUTER - 10;     // ball starts on outer track
+  ballRadius = ballTrackRadius();
   drawFrame();
 }
 
@@ -217,7 +231,7 @@ function newRound(){
   clearResult();
   document.getElementById('spinBtn').disabled=false;
   document.getElementById('nextBtn').style.display='none';
-  ballRadius=R_OUTER-10;
+  ballRadius=ballTrackRadius();
   ballAngle=Math.random()*Math.PI*2;
   drawFrame();
 }
@@ -230,45 +244,57 @@ function drawFrame(landedSlot=-1){
   if(!canvas || CX===undefined) return; // canvas non ancora inizializzato (prima di startGame)
   const ctx=canvas.getContext('2d');
   const size=canvas.width;
-  ctx.clearRect(0,0,size,size);
+  ctx.clearRect(0,0,canvas.width,canvas.height);
 
-  drawTable(ctx, size);
-  drawWheel(ctx, landedSlot);
+  if(useWheelRender()){
+    drawRenderWheel(ctx, landedSlot);
+  }else{
+    drawTable(ctx, size);
+    drawWheel(ctx, landedSlot);
+  }
   drawBall(ctx, landedSlot);
 }
 
-function drawTable(ctx,size){
-  // dark outer ring
-  ctx.beginPath();
-  ctx.arc(CX,CY,R_OUTER+4,0,Math.PI*2);
-  const outerGrad=ctx.createRadialGradient(CX,CY,R_OUTER-4,CX,CY,R_OUTER+4);
-  outerGrad.addColorStop(0,'#1a1000');
-  outerGrad.addColorStop(1,'#0a0800');
-  ctx.fillStyle=outerGrad;
-  ctx.fill();
-
-  // gold outer border
-  ctx.beginPath();
-  ctx.arc(CX,CY,R_OUTER+4,0,Math.PI*2);
-  ctx.strokeStyle='rgba(201,151,58,0.9)';
-  ctx.lineWidth=3;
-  ctx.stroke();
-
-  // ball track ring (lighter)
-  ctx.beginPath();
-  ctx.arc(CX,CY,R_OUTER,0,Math.PI*2);
-  ctx.strokeStyle='rgba(201,151,58,0.35)';
-  ctx.lineWidth=18;
-  ctx.stroke();
-
-  // inner border of track
-  ctx.beginPath();
-  ctx.arc(CX,CY,R_WHEEL+2,0,Math.PI*2);
-  ctx.strokeStyle='rgba(201,151,58,0.7)';
-  ctx.lineWidth=2;
-  ctx.stroke();
+function drawRenderWheel(ctx, landedSlot){
+  ctx.save();
+  ctx.beginPath();ctx.ellipse(CX,CY+R_OUTER*1.02,R_OUTER*.78,R_OUTER*.10,0,0,Math.PI*2);
+  ctx.fillStyle='rgba(2,35,52,.34)';ctx.fill();
+  ctx.translate(CX,CY);
+  // Il render ha lo spicchio 1 in alto: allinea il suo centro allo slot logico 0.
+  ctx.rotate(wheelAngle+Math.PI/2+Math.PI/numSlots);
+  ctx.drawImage(wheelRenderImg,-R_OUTER,-R_OUTER,R_OUTER*2,R_OUTER*2);
+  ctx.restore();
+  if(landedSlot>=0){
+    const slice=(Math.PI*2)/numSlots;
+    const start=wheelAngle+landedSlot*slice;
+    ctx.save();
+    ctx.beginPath();ctx.arc(CX,CY,R_WHEEL*.82,start,start+slice);
+    ctx.lineWidth=R_OUTER*.20;ctx.strokeStyle='rgba(255,246,191,.42)';ctx.stroke();
+    ctx.beginPath();ctx.arc(CX,CY,R_WHEEL*.82,start,start+slice);
+    ctx.lineWidth=4;ctx.strokeStyle='rgba(255,255,255,.9)';ctx.stroke();
+    ctx.restore();
+  }
 }
-
+function drawTable(ctx,size){
+  // Ombra e scocca legno/dorata con profondità.
+  ctx.save();
+  ctx.beginPath();ctx.ellipse(CX,CY+R_OUTER*.96,R_OUTER*.82,R_OUTER*.13,0,0,Math.PI*2);
+  ctx.fillStyle='rgba(2,35,52,.38)';ctx.fill();
+  let wood=ctx.createRadialGradient(CX-R_OUTER*.35,CY-R_OUTER*.42,R_OUTER*.1,CX,CY,R_OUTER*1.08);
+  wood.addColorStop(0,'#d99a4e');wood.addColorStop(.48,'#9a5a24');wood.addColorStop(.78,'#673711');wood.addColorStop(1,'#3d210d');
+  ctx.beginPath();ctx.arc(CX,CY,R_OUTER+5,0,Math.PI*2);ctx.fillStyle=wood;ctx.fill();
+  ctx.lineWidth=Math.max(5,size*.012);ctx.strokeStyle='#f6c453';ctx.stroke();
+  ctx.beginPath();ctx.arc(CX,CY,R_OUTER-3,0,Math.PI*2);ctx.lineWidth=Math.max(10,size*.026);ctx.strokeStyle='rgba(255,224,130,.88)';ctx.stroke();
+  // pista pallina turchese profonda
+  ctx.beginPath();ctx.arc(CX,CY,(R_OUTER+R_WHEEL)/2,0,Math.PI*2);
+  ctx.lineWidth=R_OUTER-R_WHEEL;ctx.strokeStyle='#087f9c';ctx.stroke();
+  ctx.beginPath();ctx.arc(CX,CY,R_WHEEL+3,0,Math.PI*2);ctx.lineWidth=5;ctx.strokeStyle='#ffe08a';ctx.stroke();
+  // borchie dorate
+  for(let i=0;i<24;i++){const a=i/24*Math.PI*2;const x=CX+Math.cos(a)*(R_OUTER-2),y=CY+Math.sin(a)*(R_OUTER-2);
+    const g=ctx.createRadialGradient(x-2,y-2,1,x,y,6);g.addColorStop(0,'#fff6bf');g.addColorStop(.55,'#f2b83b');g.addColorStop(1,'#8a5410');
+    ctx.beginPath();ctx.arc(x,y,Math.max(4,size*.010),0,Math.PI*2);ctx.fillStyle=g;ctx.fill();}
+  ctx.restore();
+}
 function drawWheel(ctx, landedSlot){
   const sliceAngle=(Math.PI*2)/numSlots;
 
@@ -284,18 +310,11 @@ function drawWheel(ctx, landedSlot){
     ctx.arc(CX,CY,R_WHEEL,start,end);
     ctx.closePath();
 
-    let fill;
-    if(isLanded){
-      // bright highlight for landed slot
-      const g=ctx.createRadialGradient(CX,CY,0,CX,CY,R_WHEEL);
-      g.addColorStop(0,isPoison?'#7a1010':'#c9973a');
-      g.addColorStop(1,isPoison?'#3d0505':'#7a5a10');
-      fill=g;
-    } else if(isPoison){
-      fill= i%2===0 ? '#3d0808' : '#300606';
-    } else {
-      fill= i%2===0 ? '#0f1a10' : '#0a1209';
-    }
+    const palette=['#fff0c2','#19b8c7','#ffd23f','#ff7a66'];
+    const base=isPoison?'#d92f2f':palette[i%palette.length];
+    const g=ctx.createRadialGradient(CX,CY,R_WHEEL*.08,CX,CY,R_WHEEL);
+    g.addColorStop(0,'#ffffff');g.addColorStop(.28,base);g.addColorStop(1,isPoison?'#8f1111':base);
+    let fill=g;
 
     ctx.fillStyle=fill;
     ctx.fill();
@@ -305,8 +324,8 @@ function drawWheel(ctx, landedSlot){
     ctx.moveTo(CX,CY);
     ctx.arc(CX,CY,R_WHEEL,start,end);
     ctx.closePath();
-    ctx.strokeStyle='rgba(201,151,58,0.3)';
-    ctx.lineWidth=1;
+    ctx.strokeStyle='#fff3cf';
+    ctx.lineWidth=Math.max(3,R_WHEEL*.012);
     ctx.stroke();
 
     // pocket / number circle
@@ -315,49 +334,44 @@ function drawWheel(ctx, landedSlot){
     const py=CY+Math.sin(midA)*R_SLOT;
 
     ctx.beginPath();
-    ctx.arc(px,py,11,0,Math.PI*2);
-    ctx.fillStyle=isLanded
-      ? (isPoison ? '#ff4444' : '#e8c97a')
-      : (isPoison ? '#6b1010' : '#1a2e1a');
+    ctx.arc(px,py,Math.max(17,R_WHEEL*.075),0,Math.PI*2);
+ctx.fillStyle=isLanded?'#ffffff':(isPoison?'#7c0d0d':'#073b5a');
     ctx.fill();
-    ctx.strokeStyle=isLanded ? 'rgba(255,255,255,0.6)' : 'rgba(201,151,58,0.4)';
-    ctx.lineWidth=1.5;
+    ctx.strokeStyle='#ffe08a';ctx.lineWidth=3;
     ctx.stroke();
 
     // number
     ctx.save();
     ctx.translate(px,py);
-    ctx.font=`bold 10px 'Fredoka','Nunito',sans-serif`;
+    ctx.font=`900 ${Math.max(17,R_WHEEL*.075)}px 'Fredoka','Nunito',sans-serif`;
     ctx.textAlign='center';
     ctx.textBaseline='middle';
-    ctx.fillStyle=isLanded
-      ? (isPoison ? '#fff' : '#3d2b1f')
-      : (isPoison ? '#ff8888' : '#4a7a4a');
+ctx.fillStyle=isLanded?'#b3231b':'#ffffff';
     ctx.fillText(String(i+1),0,0);
     ctx.restore();
 
     // emoji on slice body
-    const eR=R_WHEEL*0.55;
+    const eR=R_WHEEL*0.58;
     const ex=CX+Math.cos(midA)*eR;
     const ey=CY+Math.sin(midA)*eR;
     ctx.save();
     ctx.translate(ex,ey);
     ctx.rotate(midA+Math.PI/2);
-    ctx.font='14px serif';
+    ctx.font=`${Math.max(34,R_WHEEL*.16)}px serif`;
     ctx.textAlign='center';
     ctx.textBaseline='middle';
-    ctx.globalAlpha=isLanded?1:0.65;
+    ctx.globalAlpha=1;ctx.shadowColor='rgba(4,38,58,.35)';ctx.shadowBlur=5;ctx.shadowOffsetY=3;
     ctx.fillText(isPoison?'🍺':'🥂',0,0);
     ctx.restore();
   }
 
   // center hub
-  const hubGrad=ctx.createRadialGradient(CX-6,CY-6,3,CX,CY,22);
+  const hubGrad=ctx.createRadialGradient(CX-10,CY-12,3,CX,CY,Math.max(38,R_WHEEL*.17));
   hubGrad.addColorStop(0,'#E8C97A');
   hubGrad.addColorStop(0.5,'#C9973A');
   hubGrad.addColorStop(1,'#6b4c10');
   ctx.beginPath();
-  ctx.arc(CX,CY,20,0,Math.PI*2);
+  ctx.arc(CX,CY,Math.max(34,R_WHEEL*.15),0,Math.PI*2);
   ctx.fillStyle=hubGrad;
   ctx.fill();
   ctx.strokeStyle='rgba(0,0,0,0.5)';
@@ -366,14 +380,14 @@ function drawWheel(ctx, landedSlot){
 
   // hub shine
   ctx.beginPath();
-  ctx.arc(CX-5,CY-5,6,0,Math.PI*2);
+  ctx.arc(CX-11,CY-12,Math.max(9,R_WHEEL*.04),0,Math.PI*2);
   ctx.fillStyle='rgba(255,255,255,0.18)';
   ctx.fill();
 }
 
 function drawBall(ctx, landedSlot){
   // don't draw ball if spin hasn't started yet and no landed slot
-  if(landedSlot<0 && !spinning && ballRadius===R_OUTER-10 && !spinStarted) return;
+  if(landedSlot<0 && !spinning && ballRadius===ballTrackRadius() && !spinStarted) return;
 
   const bx=CX+Math.cos(ballAngle)*ballRadius;
   const by=CY+Math.sin(ballAngle)*ballRadius;
@@ -422,7 +436,10 @@ function spin(){
   // 2. Wheel final angle (CW)
   const wheelSpins = 2 + Math.random()*1.5;
   const wheelStart = wheelAngle;
-  const wheelFinal = wheelStart + Math.PI*2 * wheelSpins;
+  // Lo slot vincente si ferma in alto, sotto l'indicatore del render.
+  const targetWheelAngle = -Math.PI/2 - wantSlot*sliceAngle - sliceAngle/2;
+  const wheelDelta = ((targetWheelAngle-wheelStart)%(Math.PI*2)+Math.PI*2)%(Math.PI*2);
+  const wheelFinal = wheelStart + Math.PI*2*Math.ceil(wheelSpins) + wheelDelta;
 
   // 3. Center of wantSlot in world-space at wheelFinal
   //    drawWheel paints slot i from: wheelAngle + i*sliceAngle
@@ -435,7 +452,7 @@ function spin(){
   const ballStart = ballAngle;
   const ballFinal = slotWorldCenter - Math.PI*2 * ballFullRotations;
 
-  const rStart = R_OUTER - 10;
+  const rStart = ballTrackRadius();
   const rEnd   = R_SLOT;
   const duration = 4500 + Math.random()*800;
   const t0 = performance.now();
@@ -580,6 +597,7 @@ function showToast(msg){
   requestAnimationFrame(idleRotate);
 })();
 /* ridisegna con Fredoka appena il font del tema è pronto */
+window.addEventListener('resize',()=>{if(!spinning&&document.getElementById('gameScreen').style.display==='flex')initCanvas();});
 if(document.fonts&&document.fonts.load){
   document.fonts.load("700 10px Fredoka").then(()=>{if(!spinning)drawFrame(-1);}).catch(()=>{});
 }
