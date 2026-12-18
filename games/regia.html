@@ -116,6 +116,9 @@ body{background:var(--dark);color:var(--cream);font-family:'Courier Prime',monos
 .reset-cancel{border:2px solid #a06a32;background:#fff;color:#073b5a;}
 .reset-confirm{border:2px solid #8f1d1d;background:#c0392b;color:#fff;}
 .reset-confirm:disabled,.reset-cancel:disabled{opacity:.45;cursor:default;}
+.reset-points{display:flex;gap:12px;align-items:flex-start;margin-top:18px;padding:14px;border:2px dashed #c9973a;border-radius:14px;background:#fff8dc;cursor:pointer;font-size:15px;line-height:1.45;}
+.reset-points input{width:24px;height:24px;flex:0 0 auto;margin-top:1px;accent-color:#c0392b;cursor:pointer;}
+.reset-points small{display:block;margin-top:3px;color:rgba(7,59,90,.72);font-size:13px;}
 .reset-results{margin-top:14px;font-size:14px;line-height:1.6;}
 .reset-results .ok{color:#17663a;font-weight:700;}
 .reset-results .err{color:#b3231b;font-weight:700;}
@@ -123,7 +126,7 @@ body{background:var(--dark);color:var(--cream);font-family:'Courier Prime',monos
 </style>
 <link rel="stylesheet" href="../tema-spongebob/css/tema-spongebob.css?v=1">
 <link rel="stylesheet" href="../tema-spongebob/css/override-esistente.css?v=2">
-<link rel="stylesheet" href="../tema-spongebob/css/override-sito.css?v=28">
+<link rel="stylesheet" href="../tema-spongebob/css/override-sito.css?v=29">
 <script src="shared/accesso.js?v=1"></script>
 </head>
 <body class="sb-body phone" data-sb-bolle="6">
@@ -229,7 +232,7 @@ body{background:var(--dark);color:var(--cream);font-family:'Courier Prime',monos
 
   <div class="section-title">🧹 Prima della festa</div>
   <div class="reset-box">
-    <p>Chiude partite e prove rimaste aperte e rimette proiettore, telefoni e scaletta all'inizio (la scaletta riparte dal primo momento, i momenti restano). Foto, messaggi, classifica punti/shot e nomi dei Premi restano.</p>
+    <p>Chiude partite e prove rimaste aperte e rimette proiettore, telefoni e scaletta all'inizio (la scaletta riparte dal primo momento, i momenti restano). Foto, messaggi e nomi dei Premi restano. Nella conferma puoi spuntare la casella per azzerare anche punti e shot.</p>
     <button class="reset-open" id="resetOpen" type="button" onclick="openResetSessions()">🧹 Azzera sessioni giochi</button>
     <p style="margin-top:14px">Separato dalle sessioni: dopo la prova generale e prima degli invitati azzera solo punti, shot e storico della classifica. Nomi, sessioni e contenuti restano. Assegnazioni 3/2/1 e correzioni stanno in <a href="classifica.html">Classifica</a>.</p>
     <button class="reset-open" id="resetPuntiOpen" type="button" onclick="confirmResetPuntiShot()">⭐ Azzera punti e shot</button>
@@ -245,6 +248,10 @@ body{background:var(--dark);color:var(--cream);font-family:'Courier Prime',monos
     <ul id="resetList"></ul>
     <h3>Non viene toccato</h3>
     <ul id="resetPreserved"></ul>
+    <label class="reset-points" for="resetPointsToo">
+      <input id="resetPointsToo" type="checkbox" onchange="syncResetPointsOption()">
+      <span><strong>⭐ Azzera anche punti e shot</strong><small>Se spunti la casella, insieme alle sessioni vengono azzerati punti, shot, storico e assegnazioni della classifica. I nomi restano.</small></span>
+    </label>
     <div class="reset-actions">
       <button class="reset-cancel" id="resetCancel" type="button" onclick="closeResetSessions()">Annulla</button>
       <button class="reset-confirm" id="resetConfirm" type="button" onclick="confirmResetSessions()">Sì, azzera le sessioni</button>
@@ -747,10 +754,19 @@ setInterval(() => renderSc(false), 1000);
    Pulsante protetto dalla password conduttore della Regia, in fondo alla pagina
    e con conferma esplicita: chiude prove/partite, preserva contenuti e classifica. */
 let resetRunning = false;
+function syncResetPointsOption(){
+  const anchePunti = document.getElementById('resetPointsToo').checked;
+  const resetLabels = AzzeraSessioni.RESET_LABELS.slice();
+  const preservedLabels = AzzeraSessioni.PRESERVED_LABELS.filter(x => !anchePunti || !x.startsWith('Classifica della serata'));
+  if(anchePunti) resetLabels.push('Classifica della serata: punti, shot, storico e assegnazioni azzerati (i nomi restano)');
+  document.getElementById('resetList').innerHTML = resetLabels.map(x => `<li>${esc(x)}</li>`).join('');
+  document.getElementById('resetPreserved').innerHTML = preservedLabels.map(x => `<li>${esc(x)}</li>`).join('');
+  document.getElementById('resetConfirm').textContent = anchePunti ? 'Sì, azzera sessioni, punti e shot' : 'Sì, azzera le sessioni';
+}
 function openResetSessions(){
   if(resetRunning) return;
-  document.getElementById('resetList').innerHTML = AzzeraSessioni.RESET_LABELS.map(x => `<li>${esc(x)}</li>`).join('');
-  document.getElementById('resetPreserved').innerHTML = AzzeraSessioni.PRESERVED_LABELS.map(x => `<li>${esc(x)}</li>`).join('');
+  document.getElementById('resetPointsToo').checked = false;
+  syncResetPointsOption();
   document.getElementById('resetModal').classList.remove('hidden');
   document.getElementById('resetCancel').focus();
 }
@@ -765,25 +781,43 @@ async function confirmResetSessions(){
   const open = document.getElementById('resetOpen');
   const cancel = document.getElementById('resetCancel');
   const confirmBtn = document.getElementById('resetConfirm');
+  const pointsToo = document.getElementById('resetPointsToo');
+  const anchePunti = pointsToo.checked;
   const out = document.getElementById('resetResults');
-  open.disabled = cancel.disabled = confirmBtn.disabled = true;
+  open.disabled = cancel.disabled = confirmBtn.disabled = pointsToo.disabled = true;
   confirmBtn.textContent = 'Azzeramento in corso…';
-  out.innerHTML = 'Sto azzerando le sessioni…';
+  out.innerHTML = anchePunti ? 'Sto azzerando sessioni, punti e shot…' : 'Sto azzerando le sessioni…';
   try{
     const esito = await AzzeraSessioni.run(db);
+    let puntiEsito = null;
+    if(anchePunti){
+      try{
+        const r = await PuntiShot.resetPuntiShot(db);
+        puntiEsito = { ok: true, label: 'Punti e shot', persone: r.persone };
+      }catch(e){
+        puntiEsito = { ok: false, label: 'Punti e shot', error: e.code || e.message || e };
+      }
+    }
     document.getElementById('resetModal').classList.add('hidden');
     segnaPagina(RipartiHome.HOME); rcPage = ''; renderRc();
-    out.innerHTML = esito.results.map(r => r.ok
-      ? `<div class="ok">✓ ${esc(r.label)} azzerato</div>`
-      : `<div class="err">✕ ${esc(r.label)} non azzerato (${esc(r.error)}). Puoi riprovare: l'azzeramento è ripetibile.</div>`).join('')
-      + (esito.ok ? '<div class="ok">Pronto: proiettore in home, telefoni in attesa, scaletta non iniziata.</div>' : '');
-    Phone.buzz(esito.ok ? [50,40,50] : 120);
+    const tuttoOk = esito.ok && (!puntiEsito || puntiEsito.ok);
+    out.innerHTML = '<div><strong>Sessioni giochi</strong></div>'
+      + esito.results.map(r => r.ok
+        ? `<div class="ok">✓ ${esc(r.label)} azzerato</div>`
+        : `<div class="err">✕ ${esc(r.label)} non azzerato (${esc(r.error)}). Puoi riprovare: l'azzeramento è ripetibile.</div>`).join('')
+      + (puntiEsito
+        ? '<div style="margin-top:8px"><strong>Classifica</strong></div>' + (puntiEsito.ok
+          ? `<div class="ok">✓ Punti e shot azzerati (${puntiEsito.persone} persone mantenute); storico e assegnazioni cancellati.</div>`
+          : `<div class="err">✕ Punti e shot non azzerati (${esc(puntiEsito.error)}). Le sessioni sopra restano come indicato; puoi riprovare.</div>`)
+        : '<div class="ok" style="margin-top:8px">Classifica non toccata: punti e shot preservati.</div>')
+      + (tuttoOk ? '<div class="ok">Pronto: proiettore in home, telefoni in attesa, scaletta non iniziata.</div>' : '');
+    Phone.buzz(tuttoOk ? [50,40,50] : 120);
   }catch(e){
     out.innerHTML = `<div class="err">✕ Azzeramento non riuscito (${esc(e.code || e.message || e)}). Nessun contenuto è stato cancellato.</div>`;
   }finally{
     resetRunning = false;
-    open.disabled = cancel.disabled = confirmBtn.disabled = false;
-    confirmBtn.textContent = 'Sì, azzera le sessioni';
+    open.disabled = cancel.disabled = confirmBtn.disabled = pointsToo.disabled = false;
+    syncResetPointsOption();
   }
 }
 document.getElementById('resetModal').addEventListener('click', e => { if(e.target.id === 'resetModal') closeResetSessions(); });
