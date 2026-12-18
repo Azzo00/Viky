@@ -83,6 +83,11 @@ body{background:var(--dark);color:var(--cream);font-family:'Courier Prime',monos
 .sc-step{display:flex;align-items:center;gap:8px;padding:9px 6px;border-bottom:1px dashed rgba(201,151,58,.2);font-size:14px;}
 .sc-step.cur{background:rgba(201,151,58,.18);border-radius:8px;}
 .sc-step.done{opacity:.45;}
+.sc-step .tag{display:inline-block;min-width:74px;font-size:11px;font-weight:800;letter-spacing:1px;text-transform:uppercase;}
+.sc-step.cur .tag{color:#b3231b;}
+.sc-step.nxt{outline:2px dashed #a06a32;border-radius:8px;}
+.sc-legend{font-size:12px;opacity:.8;margin:2px 0 8px;}
+.sc-restart{display:block;width:100%;margin-top:8px;padding:10px;border-radius:12px;border:2px dashed #a06a32;background:transparent;color:inherit;font:inherit;font-size:14px;font-weight:700;cursor:pointer;}
 .sc-step.skip .st{text-decoration:line-through;opacity:.5;}
 .sc-step .st{flex:1;cursor:pointer;}
 .sc-step .st small{color:rgba(232,224,204,.55);}
@@ -137,6 +142,7 @@ body{background:var(--dark);color:var(--cream);font-family:'Courier Prime',monos
       <button onclick="premiCmd('next')">Prossimo premio →</button>
     </div>
     <button class="sc-go" id="scGo" onclick="startNext()">▶ Avvia</button>
+    <button class="sc-restart" onclick="restartScaletta()">↺ Ricomincia la scaletta da capo</button>
     <div class="sc-pause">
       <span>☕ Pausa:</span>
       <button onclick="pausa(5)">5'</button><button onclick="pausa(10)">10'</button><button onclick="pausa(15)">15'</button>
@@ -146,6 +152,7 @@ body{background:var(--dark);color:var(--cream);font-family:'Courier Prime',monos
     </div>
     <details class="sc-list-wrap">
       <summary>Tutta la scaletta · modifica</summary>
+      <div class="sc-legend">✓ fatto · ▶ adesso · ➜ prossimo &nbsp;|&nbsp; ▲▼ sposta · ⏭ salta · ✕ togli · tocca un nome per modificarlo</div>
       <div id="scList"></div>
       <div class="sc-add">
         <select id="scAddPage"></select>
@@ -551,6 +558,14 @@ function addStep(){
   saveSteps(steps);
   document.getElementById('scAddTitle').value = '';
 }
+/* Ricomincia da capo: stessa scaletta, si riparte dal primo momento (niente pausa né red carpet attivi) */
+function restartScaletta(){
+  if(!confirm('Ricominciare la scaletta da capo? I momenti restano come sono, si riparte dal primo.')) return;
+  db.ref('regia/scaletta').update({ cur: -1, startedAt: 0 });
+  db.ref('regia/pausa').set(null);
+  db.ref('regia/redcarpet').set(null);
+  Sfx.play('pop');
+}
 function resetScaletta(){
   if(!confirm('Ripristinare la scaletta predefinita? Le modifiche andranno perse.')) return;
   db.ref('regia/scaletta').set({ steps: DEFAULT_STEPS, cur: -1, startedAt: 0, v: 2 });
@@ -594,7 +609,8 @@ function renderSc(full = true){
   /* Elenco: solo quando cambiano i dati, e non mentre stai modificando un momento */
   if(!full || document.querySelector('.sc-edit')) return;
   document.getElementById('scList').innerHTML = sc.steps.map((x, i) => `
-    <div class="sc-step ${i === cur ? 'cur' : ''} ${i < cur ? 'done' : ''} ${x.skip ? 'skip' : ''}" id="scRow${i}">
+    <div class="sc-step ${i === cur ? 'cur' : ''} ${i < cur ? 'done' : ''} ${i === n ? 'nxt' : ''} ${x.skip ? 'skip' : ''}" id="scRow${i}">
+      <span class="tag">${i === cur ? '▶ adesso' : i === n ? '➜ prossimo' : i < cur ? '✓ fatto' : ''}</span>
       <span class="st" onclick="editStep(${i})">${x.icon} ${esc(x.title)} <small>${x.dur ? x.dur + "'" : ''}</small></span>
       <button onclick="moveStep(${i},-1)" aria-label="Su">▲</button><button onclick="moveStep(${i},1)" aria-label="Giù">▼</button>
       <button onclick="toggleSkip(${i})" title="Salta">${x.skip ? '↩' : '⏭'}</button><button onclick="removeStep(${i})" title="Togli">✕</button>
