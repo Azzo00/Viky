@@ -227,8 +227,9 @@
     mascotte.setAttribute('aria-hidden', 'true');
     mascotte.removeAttribute('title');
     mascotte.innerHTML = '<span class="sb-home-viky-rana-medaglione">' +
-      '<img src="' + baseTema() + 'img/viky-rana.webp" alt="">' +
+      vikyRanaVideoMarkup('sb-home-viky-rana-img') +
       '<span class="sb-home-viky-rana-cartello">Rana</span></span>';
+    attivaVikyVideo(mascotte);
   }
   function montaMeduse() {
     if (!document.querySelector('.sb-home-hero')) return;

@@ -2383,3 +2383,16 @@ body.sb-roulette .sb-waiting-decor .sb-wait-frog.sb-viky-rana-identica{
 
 body.sb-roulette .sb-waiting-decor .sb-wait-frog-pos{bottom:84px!important;z-index:2!important;}
 @media(max-width:680px){body.sb-roulette .sb-waiting-decor .sb-wait-frog-pos{bottom:76px!important;}}
+
+/* Home medaglione: Viky Rana video trasparente dentro cornice, fallback immagine */
+.sb-home-viky-rana-medaglione .sb-viky-video-wrap{
+  width:100%;height:100%;display:grid;overflow:hidden;border-radius:50%;
+  border:3px solid #fff3cf;background:radial-gradient(circle at 50% 35%,#b9efff,#35a9cf 72%);}
+.sb-home-viky-rana-medaglione .sb-home-viky-rana-img,
+.sb-home-viky-rana-medaglione .sb-viky-video{
+  width:100%;height:100%;object-fit:cover;object-position:center 28%;border:0;border-radius:50%;}
+.sb-home-viky-rana-cartello{z-index:2;}
+@media(prefers-reduced-motion:reduce){
+  .sb-home-viky-rana-medaglione .sb-viky-video{display:none!important;}
+  .sb-home-viky-rana-medaglione .sb-viky-video-wrap>img{opacity:1!important;}
+}
