@@ -1443,14 +1443,17 @@ body.sb-body:has(.machine) .reel-fallback span.centro{font-size:54px!important;}
 .sb-proiettore .pj-card .board-row{color:#073b5a!important;}
 .sb-proiettore .pj-card .qr-lbl{color:#073b5a!important;font-weight:700;}
 
-/* Taboo proiettore: spiegazione attesa in pillola scura, testo crema spesso */
+/* Taboo proiettore: spiegazione attesa in pillola scura, testo crema spesso.
+   Niente maiuscolo forzato: la I di "descrive" restava una barretta quasi
+   invisibile tra R e V (si leggeva DESCRVE); minuscolo + tracking leggero. */
 .sb-proiettore .waiting-sub{
   display:inline-block;max-width:min(980px,90vw);
   background:rgba(5,44,68,.94);color:#fff3cf!important;
   border:3px solid #fff3cf;border-radius:999px;padding:14px 28px;
   font-family:'Fredoka','Nunito',sans-serif!important;font-weight:700;
   font-size:clamp(20px,2.4vw,30px)!important;line-height:1.35;
-  letter-spacing:.2px!important;text-shadow:none!important;opacity:1!important;}
+  letter-spacing:.45px!important;word-spacing:.08em;font-kerning:normal;
+  text-transform:none!important;text-shadow:none!important;opacity:1!important;}
 
 /* Quiz buzzer: attesa su card crema, testo grande da telefono */
 #closedScreen{
