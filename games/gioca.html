@@ -127,7 +127,7 @@ body{background:var(--dark);color:var(--cream);font-family:'Courier Prime',monos
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
 <script src="shared/firebase.js?v=2612c"></script>
-<script src="shared/common.js?v=2612d"></script>
+<script src="shared/common.js?v=2612e"></script>
 <script>
 /* Ingresso unico dei giocatori: si scansiona un QR, si sceglie il nome una volta,
    poi la pagina segue regia/telefoni e carica da sola il gioco giusto. */
@@ -156,7 +156,7 @@ function show(id){
 function saveName(){
   const n = Player.setName(document.getElementById('nameInput').value);
   if(!n){ document.getElementById('nameInput').focus(); return; }
-  localStorage.removeItem('vikyGuestKey');
+  Player.setGuestKey('');
   Sfx.play('pop'); Phone.buzz(40);
   start();
 }
@@ -199,7 +199,7 @@ function pickGuest(k){
   const g = guests[k];
   if(!g || !g.name) return;
   Player.setName(g.name);
-  localStorage.setItem('vikyGuestKey', k);
+  Player.setGuestKey(k);
   Sfx.play('pop'); Phone.buzz(40);
   start();
 }
@@ -220,7 +220,7 @@ function announce(){
   presenceRef = db.ref(`regia/giocatori/${myId}`);
   presenceRef.onDisconnect().remove();
   const p = { name: Player.name(), t: Date.now() };
-  const gk = localStorage.getItem('vikyGuestKey');
+  const gk = Player.guestKey();
   if(gk) p.guest = gk;
   presenceRef.set(p);
 }
@@ -261,7 +261,7 @@ function start(){
   document.getElementById('meName').textContent = Player.name();
   announce();
   Rana.sync();                       // aggiorna il nome legato alla rana
-  if(!Rana.mine()) openRana(true);   // la prima volta si sceglie la rana
+  if(!Rana.mine() && !PlayerStore.get('vikyRanaScelta')){ PlayerStore.set('vikyRanaScelta','1'); openRana(true); } // solo prima volta
   else followRegia();
 }
 
