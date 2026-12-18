@@ -3,8 +3,9 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
+<link rel="icon" type="image/svg+xml" href="../tema-spongebob/img/decorazioni/rana.svg">
+<meta name="theme-color" content="#073b5a">
 <title>📰 Copertina Vintage — Rana Laurea</title>
-<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,700;1,400&family=Special+Elite&family=Courier+Prime:wght@400;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="shared/style.css?v=2612c">
 <style>
   *{margin:0;padding:0;box-sizing:border-box;}
@@ -31,8 +32,11 @@
   .bullets li::before{content:'◆ ';color:var(--gold);}
   .cover-footer{display:flex;justify-content:space-between;align-items:center;padding:10px 26px 18px;font-family:'Special Elite',cursive;font-size:11px;color:var(--brown);opacity:.55;border-top:1px solid rgba(201,151,58,.3);}
 </style>
+<link rel="stylesheet" href="../tema-spongebob/css/tema-spongebob.css?v=1">
+<link rel="stylesheet" href="../tema-spongebob/css/override-esistente.css?v=1">
+<link rel="stylesheet" href="../tema-spongebob/css/override-sito.css?v=4">
 </head>
-<body>
+<body class="sb-body sb-proiettore" data-sb-bolle="6">
 <header class="game-header">
   <a class="back-btn" href="../index.html">← Torna</a>
   <div><div class="game-header-num">Extra</div><div class="game-header-title">Copertina Vintage</div></div>
@@ -45,7 +49,7 @@
       <span>La rivista dell'economia emotiva — Anno 2025 — N° 1</span>
     </div>
     <div class="cover-img">
-      <span class="frog-big">🐸</span>
+      <img class="sb-cover-viky" src="../tema-spongebob/img/viky-laureata.webp" alt="Viky con la rana sulla spalla, il tocco da laureata e la pergamena">
       <div class="badge">ESCLUSIVA<br>"Tipo,<br>capito?"</div>
       <div class="corner-tag">Numero da collezione</div>
     </div>
@@ -70,5 +74,6 @@
   </div>
 </main>
 <script src="shared/common.js?v=2612c"></script>
+<script src="../tema-spongebob/js/tema-spongebob.js?v=1" defer></script>
 </body>
 </html>

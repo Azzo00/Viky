@@ -4,7 +4,16 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>🐸 Laurea di Rana — Victoria Rozhko</title>
-<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,700;1,400&family=Special+Elite&family=Courier+Prime:wght@400;700&display=swap" rel="stylesheet">
+<meta name="description" content="La festa di laurea di Victoria “Rana” Rozhko: Economia e Marketing Internazionale, Unimore. Giochi, foto e messaggi a tema SpongeBob.">
+<meta name="theme-color" content="#073b5a">
+<link rel="icon" type="image/svg+xml" href="tema-spongebob/img/decorazioni/rana.svg">
+<link rel="apple-touch-icon" href="tema-spongebob/img/viky-laureata.webp">
+<meta property="og:type" content="website">
+<meta property="og:title" content="🐸 La Laurea di Viky — Victoria “Rana” Rozhko">
+<meta property="og:description" content="Economia e Marketing Internazionale, Unimore. Giochi, foto e messaggi della festa di laurea, a tema SpongeBob.">
+<meta property="og:image" content="https://azzo00.github.io/Viky/tema-spongebob/img/viky-laureata.webp">
+<meta property="og:url" content="https://azzo00.github.io/Viky/">
+<meta name="twitter:card" content="summary_large_image">
 <link rel="stylesheet" href="games/shared/style.css?v=2612c">
 <style>
 :root {
@@ -259,7 +268,7 @@ input[type="file"]{display:none;}
 </style>
 <link rel="stylesheet" href="tema-spongebob/css/tema-spongebob.css?v=1">
 <link rel="stylesheet" href="tema-spongebob/css/override-esistente.css?v=1">
-<link rel="stylesheet" href="tema-spongebob/css/override-sito.css?v=3">
+<link rel="stylesheet" href="tema-spongebob/css/override-sito.css?v=4">
 </head>
 <body class="sb-body">
 
@@ -410,8 +419,8 @@ input[type="file"]{display:none;}
       <p class="section-desc">Usa le frecce ← → o i puntini per navigare tra le sezioni</p>
     </div>
     <div style="position:relative;">
-      <button class="carousel-arrow left" onclick="moveCarousel(-1)">&#8592;</button>
-      <button class="carousel-arrow right" onclick="moveCarousel(1)">&#8594;</button>
+      <button class="carousel-arrow left" onclick="moveCarousel(-1)" aria-label="Sezione precedente">&#8592;</button>
+      <button class="carousel-arrow right" onclick="moveCarousel(1)" aria-label="Sezione successiva">&#8594;</button>
       <div class="carousel-viewport">
         <div class="carousel-track" id="carouselTrack">
 
@@ -469,9 +478,9 @@ input[type="file"]{display:none;}
       </div>
     </div>
     <div class="carousel-dots" id="carouselDots">
-      <div class="dot active" onclick="goToSlide(0)"></div>
-      <div class="dot" onclick="goToSlide(1)"></div>
-      <div class="dot" onclick="goToSlide(2)"></div>
+      <div class="dot active" onclick="goToSlide(0)" role="button" tabindex="0" aria-label="Vai a Copertina" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();goToSlide(0);}"></div>
+      <div class="dot" onclick="goToSlide(1)" role="button" tabindex="0" aria-label="Vai a Foto" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();goToSlide(1);}"></div>
+      <div class="dot" onclick="goToSlide(2)" role="button" tabindex="0" aria-label="Vai a Messaggi" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();goToSlide(2);}"></div>
     </div>
     <div class="slide-label" id="slideLabel">Copertina</div>
   </div>
@@ -605,12 +614,26 @@ document.querySelectorAll('.stat-item').forEach(el=>cntObs.observe(el));
 /* CAROUSEL */
 const LABELS=['Copertina','Foto','Messaggi'];
 let cur=0;
+function fitCarousel(){
+  const vp=document.querySelector('.carousel-viewport');
+  const slide=document.querySelectorAll('.carousel-slide')[cur];
+  if(vp&&slide) vp.style.height=slide.offsetHeight+'px';
+}
 function updateCarousel(){
   document.getElementById('carouselTrack').style.transform=`translateX(-${cur*100}%)`;
   document.querySelectorAll('.carousel-slide').forEach((sl,i)=>sl.classList.toggle('current',i===cur));
   document.querySelectorAll('.dot').forEach((d,i)=>d.classList.toggle('active',i===cur));
   document.getElementById('slideLabel').textContent=LABELS[cur];
+  requestAnimationFrame(fitCarousel);
+  setTimeout(fitCarousel,650);
 }
+addEventListener('resize',fitCarousel);
+addEventListener('load',fitCarousel);
+document.addEventListener('keydown',e=>{
+  if(e.target.matches('input,textarea,select')) return;
+  if(e.key==='ArrowLeft') moveCarousel(-1);
+  if(e.key==='ArrowRight') moveCarousel(1);
+});
 function moveCarousel(d){cur=(cur+d+3)%3;updateCarousel();}
 function goToSlide(i){cur=i;updateCarousel();}
 
