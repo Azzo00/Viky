@@ -9,7 +9,8 @@
  *   che la reclama in transazione rimette la proiezione sulla home, le altre
  *   trovano la presenza occupata e non riscrivono nulla.
  * - Si resetta solo la navigazione (pagina proiettata, telefoni in attesa,
- *   scaletta non iniziata, pausa/effetti): partite, voti e classifica restano.
+ *   pausa/effetti): scaletta (il segno "adesso"), partite, voti e classifica
+ *   restano. Per ricominciare la scaletta c'è il pulsante apposito in Regia.
  */
 (function (root) {
   'use strict';
@@ -97,7 +98,6 @@
       var writes = [
         db.ref('regia/schermo').set({ page: HOME, t: t, ripartenza: true }),
         db.ref('regia/telefoni').set({ game: 'lobby', t: t }),
-        db.ref('regia/scaletta').update({ cur: -1, startedAt: 0 }),
         db.ref('regia/pausa').set(null),
         db.ref('regia/redcarpet').set(null),
         db.ref('regia/fx').set(null)
