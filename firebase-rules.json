@@ -11,6 +11,7 @@
     "chi":      { ".read": true, ".write": true },
     "moderazione": { ".read": true, ".write": true },
     "premi":    { ".read": true, ".write": true },
+    "indovinaChi": { ".read": true, ".write": true },
 
     "dediche": {
       ".read": true,

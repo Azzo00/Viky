@@ -7,7 +7,7 @@
 <meta name="theme-color" content="#073b5a">
 <title>🖼️ Indovina Chi — Laurea di Rana</title>
 <link rel="stylesheet" href="shared/style.css?v=2612c">
-<link rel="stylesheet" href="shared/indovina-chi.css?v=1">
+<link rel="stylesheet" href="shared/indovina-chi.css?v=2">
 <style>*{margin:0;padding:0;box-sizing:border-box}body{min-height:100vh}.hcenter{flex:1;text-align:center}.hnum{font-size:10px;letter-spacing:3px;text-transform:uppercase}.htitle{font-size:24px}</style>
 <link rel="stylesheet" href="../tema-spongebob/css/tema-spongebob.css?v=1">
 <link rel="stylesheet" href="../tema-spongebob/css/override-esistente.css?v=2">
@@ -43,7 +43,7 @@
 <script src="shared/firebase.js?v=2612c"></script>
 <script src="shared/common.js?v=2612d"></script>
 <script src="indovina-chi-foto/config.js?v=5"></script>
-<script src="shared/indovina-chi.js?v=1"></script>
+<script src="shared/indovina-chi.js?v=2"></script>
 <script>
 const IC = IndovinaChi;
 let state = IC.initialState(1), players = {};
@@ -91,7 +91,7 @@ if(!db){
   document.getElementById('status').textContent = 'Connessione non disponibile: ricarica la pagina.';
   render();
 }else{
-  Hub.setGame('indovina');
+  if(window.top !== window) Hub.setGame('indovina');  /* solo dentro lo Schermo: aprirla dal portatile non sposta i telefoni */
   db.ref('indovinaChi/giocatori').on('value', s => { players = s.val() || {}; render(); });
   db.ref('indovinaChi/state').on('value', s => { state = s.val() || IC.initialState(1); render(); });
 }

@@ -100,7 +100,7 @@
     const h = hash(person.id || person.soprannome);
     const skin = SKIN[h % SKIN.length], hair = HAIR[(h >> 3) % HAIR.length], bg = BG[(h >> 5) % BG.length];
     const glasses = h % 3 === 0, cap = h % 4 === 0, beard = h % 5 === 0;
-    const svg = `<svg viewBox="0 0 200 200" role="img" aria-label="Avatar segnaposto ${escHtml(person.soprannome)}">
+    const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200" role="img" aria-label="Avatar segnaposto ${escHtml(person.soprannome)}">
       <rect width="200" height="200" fill="${bg}"/><circle cx="42" cy="42" r="13" fill="#fff" opacity=".55"/><circle cx="164" cy="58" r="9" fill="#fff" opacity=".5"/>
       <path d="M35 200c8-42 34-58 65-58s57 16 65 58z" fill="#147d9c" stroke="#073b5a" stroke-width="5"/>
       <circle cx="100" cy="94" r="52" fill="${skin}" stroke="#073b5a" stroke-width="5"/>

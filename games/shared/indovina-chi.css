@@ -45,4 +45,27 @@ button.ic-face{cursor:pointer}
   .ic-details{display:none}.ic-name{font-size:14px}.ic-frame{width:min(330px,84vw)}
   .ic-controls .ic-btn{flex:1 1 42%;padding:13px 8px}
 }
+/* Proiettore (dentro lo Schermo, html.rc-on): tutto in una schermata, senza scorrere.
+   Sinistra: stato, giocatori, quadro e risposta. Destra: le facce e sotto le ultime domande
+   (in basso a sinistra c'è la rana fissa dello Schermo, che le coprirebbe). */
+html.rc-on .ic-main{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.25fr);grid-template-rows:auto auto auto 1fr auto;grid-template-areas:"status grid" "players grid" "quadro grid" "answer grid" ". history";column-gap:2.2vw;align-items:start;position:relative;z-index:2;width:100%;max-width:none;padding:1.2vh 2vw 1vh}
+html.rc-on .ic-status{grid-area:status;margin:0 0 1vh;font-size:clamp(15px,2.3vh,30px);padding:1vh 1.2vw}
+html.rc-on .ic-players{grid-area:players;margin:0 0 1vh;font-size:clamp(12px,1.8vh,22px)}
+html.rc-on #quadro{grid-area:quadro}
+html.rc-on .ic-quadro{margin:0 auto 1vh}
+html.rc-on .ic-frame{width:min(100%,46vh*4/3);border-width:1.4vh}
+html.rc-on .ic-answer{grid-area:answer;margin:0 0 .6vh;font-size:clamp(30px,7vh,90px)}
+html.rc-on .ic-history{grid-area:history;margin:1vh 0 0;max-width:none;padding:1vh 1vw}
+html.rc-on .ic-history h2{font-size:clamp(14px,2.2vh,26px);margin:0 0 .4vh}
+html.rc-on .ic-history li{font-size:clamp(12px,1.9vh,24px);margin:.3vh 0}
+html.rc-on .ic-history li:nth-last-child(n+4){display:none}
+html.rc-on .ic-grid{grid-area:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:1vh;max-width:calc((100vh - 13vh) * 6 / 4 * .7);width:100%;margin:0 auto}
+html.rc-on .ic-face{padding:.45vh;border-width:2px;border-radius:12px;gap:.2vh;box-shadow:0 3px 0 rgba(7,59,90,.4)}
+html.rc-on .ic-photo{border-radius:8px}
+html.rc-on .ic-name{font-size:clamp(11px,1.7vh,22px)}
+html.rc-on .ic-details{display:none}
+html.rc-on .ic-shutter span{font-size:clamp(28px,6vh,72px)}
+html.rc-on .ic-hint{display:none}
+html.rc-on body:has(.ic-main){padding-bottom:0!important}
+html.rc-on .ic-controls{position:absolute;margin:0}
 @media(prefers-reduced-motion:reduce){.ic-shutter,.ic-veil{transition:none}}
