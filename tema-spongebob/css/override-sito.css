@@ -859,3 +859,43 @@ body.sb-body:not(:has(.sb-home-hero)) .field-label{
   color:#f4fbff!important;text-shadow:0 1px 2px rgba(7,59,90,.8)!important;}
 body.sb-body :is(.panel,.setup-box,.card,.box,.lot,.rules-box,.modal-box,.summary,.chart-card,.result-box,.cover,.sc-box) :is(.title,.wait-title,.big-title,.field-label){
   color:var(--sb-mare-profondo,#073b5a)!important;text-shadow:none!important;}
+
+/* ---------- Titolo insegna e titoli: Luckiest Guy anche sulle lettere ----------
+   Causa: .sb-body * impone Nunito !important a ogni elemento, compresi gli
+   span colorati e le .split-char create da splitLetters dentro il titolo.
+   Il font ereditato dall'h1 perdeva contro la regola diretta sugli span.
+   Qui i discendenti dei titoli ereditano il font cartoon del genitore. */
+.sb-body .sb-titolo,.sb-body .sb-titolo *,
+.sb-body h1,.sb-body h1 *,.sb-body h2,.sb-body h2 *,.sb-body h3,.sb-body h3 *,
+.sb-body .section-title,.sb-body .section-title *,
+.sb-body .facts-title,.sb-body .facts-title *,
+.sb-body .games-header h2,.sb-body .games-header h2 *,
+.sb-body .title,.sb-body .title *,.sb-body .htitle,.sb-body .htitle *,
+.sb-body .big-title,.sb-body .big-title *,
+.sb-body .wait-title,.sb-body .wait-title *,
+.sb-body .result-title,.sb-body .result-title *,
+.sb-body .setup-title,.sb-body .setup-title *,
+.sb-body .game-header-title,.sb-body .game-header-title *,
+.sb-body .modal-title,.sb-body .modal-title *,
+.sb-body .masthead h1,.sb-body .masthead h1 *,
+.sb-body .masthead h2,.sb-body .masthead h2 *,
+.sb-body .sg-title,.sb-body .sg-title *,.sb-body .pz-title,.sb-body .pz-title *,
+.sb-body .huge,.sb-body .huge *,.sb-body .moment .m-title,.sb-body .moment .m-title *{
+  font-family:'Luckiest Guy','Fredoka','Trebuchet MS',sans-serif!important;
+  font-style:normal!important;font-weight:400!important;}
+/* I badge restano Bangers anche se dentro un titolo */
+.sb-body .sb-badge-stella,.sb-body .sb-badge-stella *,
+.sb-body .cover-badge,.sb-body .cover-badge *{
+  font-family:'Bangers','Fredoka',sans-serif!important;}
+
+/* ---------- Striscia di sabbia ancorata in fondo ----------
+   Causa: body::after era un blocco dopo il contenuto; con contenuto corto
+   (es. Chi l'ha detto - Vota in attesa) compariva a meta' schermo.
+   Ora e' assoluta sul fondo del body, alto almeno quanto la viewport,
+   con spazio riservato in basso cosi' non copre pulsanti/contenuti. */
+body.sb-body:not(.sb-proiettore):not(:has(.sb-home-hero)):not([data-hub]){
+  position:relative;box-sizing:border-box;min-height:100dvh;padding-bottom:98px;}
+body.sb-body:not(.sb-proiettore):not(:has(.sb-home-hero)):not([data-hub])::after{
+  content:"";position:absolute;left:0;right:0;bottom:0;height:64px;margin:0;
+  background:radial-gradient(ellipse 120% 100% at 50% 115%,#ffe9b0,#f7e3ae 58%,#e8c87e);
+  border-top:4px solid rgba(160,106,50,.55);pointer-events:none;}
