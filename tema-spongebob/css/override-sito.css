@@ -2127,27 +2127,27 @@ body.sb-roulette .sb-bolle{opacity:.45!important;}
 body.sb-slot .frog-mascot,body.sb-roulette .frog-mascot,
 body.sb-body[data-sb-page-name="indovina-chi.html"] .frog-mascot{display:none!important;}
 
-/* Viky Rana 3D intermezzi/caricamento/attese */
-.sb-viky-rana-3d-wrap{perspective:700px;transform-style:preserve-3d;display:grid;place-items:center;}
-.sb-viky-rana-3d{
-  width:132px;height:132px;object-fit:cover;object-position:center 30%;border-radius:50%;
+/* Viky Rana identica all'immagine: intermezzi/caricamento/attese, nessun personaggio procedurale */
+.sb-viky-rana-identica-wrap{perspective:700px;transform-style:preserve-3d;display:grid;place-items:center;}
+.sb-viky-rana-identica{
+  width:132px;height:132px;object-fit:contain;object-position:center;border-radius:28px;background:#dff6fd;
   border:5px solid #fff3cf;box-shadow:0 18px 34px rgba(4,38,58,.45),inset 0 0 0 4px rgba(160,106,50,.35);
-  transform-style:preserve-3d;will-change:transform;animation:sbVikyRana3D 2.4s ease-in-out infinite;}
-.sb-loading-frog.sb-viky-rana-3d{width:150px;height:150px;}
-.sb-waiting-decor .sb-wait-frog.sb-viky-rana-3d{width:92px;height:92px;left:18px;bottom:18px;opacity:.96;animation:sbVikyRana3D 2.8s ease-in-out infinite;}
+  transform-style:preserve-3d;will-change:transform;animation:sbVikyRanaIdentica 2.4s ease-in-out infinite;}
+.sb-loading-frog.sb-viky-rana-identica{width:150px;height:150px;}
+.sb-waiting-decor .sb-wait-frog.sb-viky-rana-identica{width:92px;height:92px;left:18px;bottom:18px;opacity:.96;animation:sbVikyRanaIdentica 2.8s ease-in-out infinite;}
 .sb-transition .sb-transition-viky{position:absolute;left:50%;bottom:calc(8vh + 74px);transform:translateX(-50%);perspective:700px;z-index:2;}
 .sb-transition .sb-transition-viky img{width:150px;height:150px;}
-@keyframes sbVikyRana3D{
-  0%,100%{transform:translateY(0) rotateY(-16deg) rotateX(5deg) scale(1)}
-  28%{transform:translateY(-18px) rotateY(16deg) rotateX(-4deg) scale(1.04)}
-  52%{transform:translateY(0) rotateY(0deg) rotateX(0deg) scale(.98,1.02)}
-  74%{transform:translateY(-10px) rotateY(-10deg) rotateX(3deg) scale(1.02)}}
+@keyframes sbVikyRanaIdentica{
+  0%,100%{transform:translateY(0) rotateY(-7deg) rotateX(2deg)}
+  35%{transform:translateY(-14px) rotateY(7deg) rotateX(-2deg)}
+  62%{transform:translateY(-3px) rotateY(0deg) rotateX(0deg)}
+  82%{transform:translateY(-9px) rotateY(-4deg) rotateX(1deg)}}
 @media(max-width:680px){
-  .sb-loading-frog.sb-viky-rana-3d{width:118px;height:118px;}
-  .sb-waiting-decor .sb-wait-frog.sb-viky-rana-3d{width:68px;height:68px;left:10px;bottom:12px;}
+  .sb-loading-frog.sb-viky-rana-identica{width:118px;height:118px;}
+  .sb-waiting-decor .sb-wait-frog.sb-viky-rana-identica{width:68px;height:68px;left:10px;bottom:12px;}
   .sb-transition .sb-transition-viky img{width:112px;height:112px;}
 }
-@media(prefers-reduced-motion:reduce){.sb-viky-rana-3d{animation:none!important;transform:none!important;}}
+@media(prefers-reduced-motion:reduce){.sb-viky-rana-identica{animation:none!important;transform:none!important;}}
 
 /* SLOT completamente tema SpongeBob/Krusty Krab: niente nero dominante */
 body.sb-slot{
@@ -2204,7 +2204,7 @@ body.sb-slot .sb-bolle{z-index:0!important;opacity:.55!important;}
 
 
 /* Home: Viky Rana fissa basso sinistra al posto della rana generica */
-.sb-body:has(.sb-home-hero) .sb-waiting-decor .sb-wait-frog{display:none!important;}
+.sb-body:has(.sb-home-hero) .sb-waiting-decor{display:none!important;}
 .sb-body:has(.sb-home-hero) .frog-mascot.sb-home-viky-rana{
   left:14px!important;bottom:14px!important;z-index:60!important;pointer-events:none!important;
   width:76px;height:92px;perspective:520px;}
@@ -2342,10 +2342,10 @@ body.sb-quiz .setup-box{
 
 /* Roulette: Viky Rana intera sopra la striscia di sabbia */
 body.sb-roulette .sb-waiting-decor{z-index:2!important;}
-body.sb-roulette .sb-waiting-decor .sb-wait-frog.sb-viky-rana-3d{
+body.sb-roulette .sb-waiting-decor .sb-wait-frog.sb-viky-rana-identica{
   bottom:84px!important;z-index:2!important;}
 @media(max-width:680px){
-  body.sb-roulette .sb-waiting-decor .sb-wait-frog.sb-viky-rana-3d{bottom:76px!important;}
+  body.sb-roulette .sb-waiting-decor .sb-wait-frog.sb-viky-rana-identica{bottom:76px!important;}
 }
 
 /* Gioca desktop: card compatta centrata, niente vuoti sopra/sotto */
@@ -2361,25 +2361,3 @@ body.sb-roulette .sb-waiting-decor .sb-wait-frog.sb-viky-rana-3d{
   body.sb-body[data-hub] .title{font-size:34px!important;margin-bottom:6px!important;}
   body.sb-body[data-hub] .sub{margin-bottom:16px!important;}
 }
-
-/* Viky Rana personaggio vero 3D: canvas sopra fallback immagine */
-.sb-viky-rana-personaggio{position:relative;display:inline-grid;place-items:center;width:190px;height:220px;pointer-events:none;}
-.sb-viky-rana-personaggio img{grid-area:1/1;}
-.sb-viky-rana-canvas{grid-area:1/1;width:190px;height:220px;display:block;opacity:0;transition:opacity .35s ease;filter:drop-shadow(0 18px 24px rgba(4,38,58,.38));}
-.sb-viky-rana-personaggio.sb-viky-3d-pronta .sb-viky-rana-canvas{opacity:1;}
-.sb-viky-rana-personaggio.sb-viky-3d-pronta img{opacity:0;}
-.sb-loading .sb-viky-rana-personaggio{width:210px;height:240px;}
-.sb-loading .sb-viky-rana-canvas{width:210px;height:240px;}
-.sb-transition .sb-viky-rana-personaggio{width:190px;height:220px;}
-.sb-waiting-decor .sb-viky-rana-personaggio{position:absolute;left:8px;bottom:8px;width:112px;height:132px;z-index:2;}
-.sb-waiting-decor .sb-viky-rana-canvas{width:112px;height:132px;}
-.sb-waiting-decor .sb-viky-rana-personaggio .sb-wait-frog{position:static!important;left:auto!important;bottom:auto!important;}
-body.sb-roulette .sb-waiting-decor .sb-viky-rana-personaggio{bottom:72px;}
-@media(max-width:680px){
-  .sb-loading .sb-viky-rana-personaggio,.sb-loading .sb-viky-rana-canvas{width:168px;height:196px;}
-  .sb-transition .sb-viky-rana-personaggio,.sb-transition .sb-viky-rana-canvas{width:150px;height:178px;}
-  .sb-waiting-decor .sb-viky-rana-personaggio{width:88px;height:106px;left:4px;bottom:4px;}
-  .sb-waiting-decor .sb-viky-rana-canvas{width:88px;height:106px;}
-  body.sb-roulette .sb-waiting-decor .sb-viky-rana-personaggio{bottom:66px;}
-}
-@media(prefers-reduced-motion:reduce){.sb-viky-rana-canvas{display:none!important;}}
