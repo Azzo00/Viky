@@ -1490,18 +1490,21 @@ body.sb-body:has(.machine) .reel-fallback span.centro{font-size:54px!important;}
   .sb-body .sb-footer-in{padding-bottom:196px!important;}
 }
 
-/* Taboo conduttore: setup compatto e pulsante Inizia sempre raggiungibile */
-body.sb-body:has(#setupScreen) .main{align-items:flex-start!important;padding-top:20px!important;}
-body.sb-body:has(#setupScreen) .setup-box{padding:26px 34px 30px!important;}
-body.sb-body:has(#setupScreen) .setup-title{font-size:clamp(34px,5vw,46px)!important;}
-body.sb-body:has(#setupScreen) .setup-sub{margin-bottom:16px!important;}
-body.sb-body:has(#setupScreen) .how-it-works{margin-bottom:16px!important;padding:14px 18px!important;}
-body.sb-body:has(#setupScreen) .how-list li{line-height:1.55!important;}
-body.sb-body:has(#setupScreen) .projector-notice{margin-bottom:16px!important;padding:11px 15px!important;}
-body.sb-body:has(#setupScreen) .start-btn{
+/* Taboo conduttore SOLO (data-sb-page su taboo.html): setup compatto e
+   pulsante Inizia sempre raggiungibile. Mai sulle schermate iniziali degli
+   altri giochi ne' dentro lo Schermo (html.rc-on nasconde i pulsanti e li
+   manda in Regia: questa regola non deve prevalere su quella). */
+html:not(.rc-on) body.sb-body[data-sb-page="taboo-conduttore"]:has(#setupScreen) .main{align-items:flex-start!important;padding-top:20px!important;}
+html:not(.rc-on) body.sb-body[data-sb-page="taboo-conduttore"]:has(#setupScreen) .setup-box{padding:26px 34px 30px!important;}
+html:not(.rc-on) body.sb-body[data-sb-page="taboo-conduttore"]:has(#setupScreen) .setup-title{font-size:clamp(34px,5vw,46px)!important;}
+html:not(.rc-on) body.sb-body[data-sb-page="taboo-conduttore"]:has(#setupScreen) .setup-sub{margin-bottom:16px!important;}
+html:not(.rc-on) body.sb-body[data-sb-page="taboo-conduttore"]:has(#setupScreen) .how-it-works{margin-bottom:16px!important;padding:14px 18px!important;}
+html:not(.rc-on) body.sb-body[data-sb-page="taboo-conduttore"]:has(#setupScreen) .how-list li{line-height:1.55!important;}
+html:not(.rc-on) body.sb-body[data-sb-page="taboo-conduttore"]:has(#setupScreen) .projector-notice{margin-bottom:16px!important;padding:11px 15px!important;}
+html:not(.rc-on) body.sb-body[data-sb-page="taboo-conduttore"]:has(#setupScreen) .start-btn{
   position:sticky!important;bottom:16px;z-index:20;
   box-shadow:0 10px 26px rgba(4,38,58,.45)!important;}
 @media(max-width:560px){
-  body.sb-body:has(#setupScreen) .setup-box{padding:22px 16px 26px!important;}
-  body.sb-body:has(#setupScreen) .start-btn{width:100%;padding:16px 12px!important;}
+  html:not(.rc-on) body.sb-body[data-sb-page="taboo-conduttore"]:has(#setupScreen) .setup-box{padding:22px 16px 26px!important;}
+  html:not(.rc-on) body.sb-body[data-sb-page="taboo-conduttore"]:has(#setupScreen) .start-btn{width:100%;padding:16px 12px!important;}
 }
