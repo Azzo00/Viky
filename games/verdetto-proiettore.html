@@ -29,8 +29,11 @@ body{background:radial-gradient(ellipse at center,#132018 0%,var(--dark) 70%);co
 .qr-card{width:230px;}
 .qr-card .qr{width:210px;height:210px;}
 </style>
+<link rel="stylesheet" href="../tema-spongebob/css/tema-spongebob.css?v=1">
+<link rel="stylesheet" href="../tema-spongebob/css/override-esistente.css?v=1">
+<link rel="stylesheet" href="../tema-spongebob/css/override-sito.css?v=3">
 </head>
-<body>
+<body class="sb-body sb-proiettore">
 <div class="stage" id="stage"></div>
 
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
@@ -114,5 +117,6 @@ function render(){
 }
 render();
 </script>
+<script src="../tema-spongebob/js/tema-spongebob.js?v=1" defer></script>
 </body>
 </html>

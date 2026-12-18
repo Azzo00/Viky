@@ -218,8 +218,11 @@ body::before {
   font-size:clamp(18px,2.5vw,28px); color:var(--gold); text-align:center;
 }
 </style>
+<link rel="stylesheet" href="../tema-spongebob/css/tema-spongebob.css?v=1">
+<link rel="stylesheet" href="../tema-spongebob/css/override-esistente.css?v=1">
+<link rel="stylesheet" href="../tema-spongebob/css/override-sito.css?v=3">
 </head>
-<body>
+<body class="sb-body sb-proiettore">
 
 <!-- WAITING -->
 <div class="waiting" id="waitingScreen">
@@ -400,5 +403,6 @@ window.hideMedia = function() {
   document.getElementById('mediaVideo').pause();
 };
 </script>
+<script src="../tema-spongebob/js/tema-spongebob.js?v=1" defer></script>
 </body>
 </html>

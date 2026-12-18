@@ -36,8 +36,11 @@ body::before{content:'';position:fixed;inset:0;z-index:0;pointer-events:none;bac
 .judge-btn.fail{border-color:var(--red);color:var(--red);}
 .judge-btn.fail:hover,.judge-btn.fail.selected{background:var(--red);color:white;}
 </style>
+<link rel="stylesheet" href="../tema-spongebob/css/tema-spongebob.css?v=1">
+<link rel="stylesheet" href="../tema-spongebob/css/override-esistente.css?v=1">
+<link rel="stylesheet" href="../tema-spongebob/css/override-sito.css?v=3">
 </head>
-<body class="phone">
+<body class="sb-body phone" data-sb-bolle="6">
 
 <header class="game-header">
   <a class="back-btn" href="../index.html">← Torna</a>
@@ -137,5 +140,6 @@ function highlightSelections(){
   });
 }
 </script>
+<script src="../tema-spongebob/js/tema-spongebob.js?v=1" defer></script>
 </body>
 </html>

@@ -32,8 +32,11 @@
   .next-btn:hover{background:var(--gold);color:var(--brown);}
   @media(max-width:420px){.options{grid-template-columns:1fr;}}
 </style>
+<link rel="stylesheet" href="../tema-spongebob/css/tema-spongebob.css?v=1">
+<link rel="stylesheet" href="../tema-spongebob/css/override-esistente.css?v=1">
+<link rel="stylesheet" href="../tema-spongebob/css/override-sito.css?v=3">
 </head>
-<body>
+<body class="sb-body">
 <header class="game-header">
   <a class="back-btn" href="../index.html">← Torna</a>
   <div><div class="game-header-num">Gioco III di IX</div><div class="game-header-title">Marketing Internazionale</div></div>
@@ -107,5 +110,6 @@ function end(){
   nb.onclick=()=>{idx=0;sc=0;document.getElementById('score').textContent=0;nb.onclick=next;next();};
 }
 </script>
+<script src="../tema-spongebob/js/tema-spongebob.js?v=1" defer></script>
 </body>
 </html>

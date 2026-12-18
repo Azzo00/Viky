@@ -54,3 +54,108 @@ html,body.sb-body{overflow-x:clip;}
 
 /* ── Insegna: il sottotitolo va a capo e resta sopra ai personaggi ── */
 .sb-home-hero .sb-insegna-sub{position:relative;z-index:3;white-space:normal;max-width:calc(100% - 20px);text-align:center;line-height:1.35;}
+
+/* ════════════════ PAGINE DEI GIOCHI E DI SERVIZIO ════════════════ */
+:root{--sb-testo-chiaro:#f4fbff;--sb-ombra-testo:0 1px 2px rgba(7,59,90,.75),0 0 10px rgba(7,59,90,.35);}
+
+/* Testi che stanno direttamente sul mare blu: chiari, con ombra leggera */
+.sb-body .sub,.sb-body .wait-sub,.sb-body .hint,.sb-body .lead,.sb-body .muted,.sb-body .phone-now,
+.sb-body .d,.sb-body .empty,.sb-body .players .muted,.sb-body .note,.sb-body .foot{
+  color:var(--sb-testo-chiaro)!important;text-shadow:var(--sb-ombra-testo);opacity:1!important;}
+.sb-body .name-title,.sb-body .group,.sb-body .list-title,.sb-body .re-lbl,.sb-body .my-rana small,
+.sb-body details > summary,.sb-body .section-title{
+  color:var(--sb-spugna,#ffd93b)!important;text-shadow:0 2px 0 rgba(7,59,90,.6),0 0 12px rgba(7,59,90,.45);}
+.sb-body .hint a,.sb-body .d a,.sb-body .sc-alerts a{color:var(--sb-spugna,#ffd93b)!important;text-decoration:underline;text-shadow:var(--sb-ombra-testo);}
+.sb-body .count{color:var(--sb-testo-chiaro)!important;text-shadow:var(--sb-ombra-testo);}
+
+/* Riquadri chiari (regole, condivisione, istruzioni): testo blu mare */
+.sb-body .setup-box li,.sb-body .setup-box strong,.sb-body .rules-list li,.sb-body .rules-list strong,
+.sb-body .share-title,.sb-body .share-lbl,.sb-body .share-url,.sb-body .how-title,.sb-body .how-list li,.sb-body .how-list strong,
+.sb-body .projector-notice,.sb-body .projector-notice strong,.sb-body .cat-pill,.sb-body .setup-label,
+.sb-body .chart-sub,.sb-body .score,.sb-body .product,.sb-body .panel-title{
+  color:var(--sb-mare-profondo,#073b5a)!important;text-shadow:none!important;}
+.sb-body .how-it-works{background:rgba(255,255,255,.55)!important;border-color:rgba(160,106,50,.35)!important;}
+.sb-body .projector-btn,.sb-body .proj-open{background:var(--sb-mare,#0b5a83)!important;color:#fff!important;border-color:var(--sb-mare-profondo,#073b5a)!important;}
+
+/* Slot: etichette sulla macchina scura */
+.sb-body .reel-label,.sb-body .credit-label,.sb-body .marquee-sub,.sb-body .bet-label{color:var(--sb-spugna,#ffd93b)!important;}
+
+/* Classifica: schede come pulsanti del kit */
+.sb-body .tabs .tab{background:rgba(255,255,255,.85)!important;color:var(--sb-mare-profondo,#073b5a)!important;border-color:var(--sb-mare,#0b5a83)!important;}
+.sb-body .tabs .tab.active{background:var(--sb-spugna,#ffd93b)!important;color:var(--sb-mare-profondo,#073b5a)!important;}
+
+/* ── Gioca: pulsanti dei giochi e scelta della rana ── */
+.sb-body .games button,.sb-body .re-acc button{background:var(--sb-carta,#fffdf4)!important;color:var(--sb-mare-profondo,#073b5a)!important;border:2px solid rgba(11,90,131,.25)!important;font-weight:700;}
+.sb-body .re-acc button.on{border-color:var(--sb-rosa-forte,#ef4f9a)!important;background:#ffe7f2!important;}
+.sb-body .panel .list-title,.sb-body .panel .re-lbl,.sb-body .panel .my-rana small{color:var(--sb-rosa-forte,#ef4f9a)!important;text-shadow:none;}
+.sb-body .panel .sub{color:var(--sb-mare-profondo,#073b5a)!important;text-shadow:none;}
+
+/* ── Regia: scaletta su carta crema, comandi leggibili ── */
+.sb-body .sc-box{background:var(--sb-crema,#fff7df)!important;border:3px solid var(--sb-legno,#a06a32)!important;color:var(--sb-mare-profondo,#073b5a);}
+.sb-body .sc-now .lbl{color:var(--sb-rosa-forte,#ef4f9a)!important;}
+.sb-body .sc-now .ttl{color:var(--sb-mare-profondo,#073b5a)!important;font-family:'Luckiest Guy','Fredoka',system-ui,sans-serif;font-style:normal;}
+.sb-body .sc-now .tm{color:var(--sb-mare,#0b5a83);}
+.sb-body .sc-now .bar{background:rgba(7,59,90,.12);}
+.sb-body .sc-copy{background:#fff;color:var(--sb-mare-profondo,#073b5a);}
+.sb-body .sc-copy b{color:var(--sb-rosa-forte,#ef4f9a);}
+.sb-body .sc-alerts div{color:#7a3b00;background:#fff1d6;}
+.sb-body .sc-alerts a{color:var(--sb-rosso,#e6392f)!important;text-shadow:none;}
+.sb-body .sc-ctrl button,.sb-body .sc-pause button{background:var(--sb-mare,#0b5a83)!important;color:#fff!important;border-color:var(--sb-mare-profondo,#073b5a)!important;}
+.sb-body .sc-pause,.sb-body .sc-tick{color:var(--sb-mare-profondo,#073b5a);}
+.sb-body .sc-box details > summary{color:var(--sb-mare,#0b5a83)!important;text-shadow:none;}
+.sb-body .sc-step{color:var(--sb-mare-profondo,#073b5a);border-color:rgba(160,106,50,.3);}
+.sb-body .sc-step.cur{background:#fff1b8;}
+.sb-body .sc-step small{color:#5d7a8c!important;text-shadow:none;}
+.sb-body .sc-step button{color:var(--sb-mare-profondo,#073b5a);border-color:rgba(11,90,131,.35);background:#fff;}
+.sb-body .sc-edit input,.sb-body .sc-edit textarea,.sb-body .sc-edit select,.sb-body .sc-add input,.sb-body .sc-add select{background:#fff!important;color:var(--sb-mare-profondo,#073b5a)!important;border-color:rgba(11,90,131,.35)!important;}
+.sb-body .sc-lbl{color:var(--sb-rosa-forte,#ef4f9a)!important;}
+.sb-body .sc-reset{color:var(--sb-mare,#0b5a83)!important;border-color:rgba(11,90,131,.35)!important;}
+.sb-body .now{background:rgba(255,255,255,.88)!important;color:var(--sb-mare-profondo,#073b5a)!important;border-color:var(--sb-legno,#a06a32)!important;}
+.sb-body .now b{color:var(--sb-rosso,#e6392f)!important;}
+.sb-body .fx button{background:rgba(255,255,255,.9)!important;color:var(--sb-mare-profondo,#073b5a)!important;}
+.sb-body .fx button small{color:var(--sb-mare,#0b5a83)!important;}
+.sb-body .tile{background:rgba(255,255,255,.9)!important;color:var(--sb-mare-profondo,#073b5a)!important;border-color:rgba(11,90,131,.3)!important;}
+.sb-body .tile.active{background:var(--sb-spugna,#ffd93b)!important;border-color:var(--sb-spugna-scuro,#f2b705)!important;}
+.sb-body .players .p{background:rgba(255,255,255,.9)!important;color:var(--sb-mare-profondo,#073b5a)!important;}
+
+/* ── Prova generale ── */
+.sb-body .check{border-color:rgba(255,255,255,.3);}
+.sb-body .check .t{color:#fff;text-shadow:var(--sb-ombra-testo);}
+.sb-body .summary{color:var(--sb-mare-profondo,#073b5a);background:rgba(255,255,255,.88)!important;}
+
+/* ════════════════ PROIETTORE: sigla, pausa, red carpet, striscia, avviso ════════════════ */
+body.sb-proiettore[data-screen]{background:#0b4f74;}
+.sb-proiettore .start{background:radial-gradient(ellipse at 50% 20%,#38b6dd,#0b6f9e 55%,#073b5a)!important;color:#fff!important;font-family:'Fredoka',system-ui,sans-serif!important;}
+.sb-proiettore .start h1{font-family:'Luckiest Guy','Fredoka',system-ui,sans-serif!important;font-style:normal!important;color:var(--sb-spugna,#ffd93b)!important;text-shadow:0 6px 0 #073b5a;}
+.sb-proiettore .start button{font-family:'Luckiest Guy','Fredoka',system-ui,sans-serif!important;letter-spacing:2px!important;background:var(--sb-spugna,#ffd93b)!important;color:#073b5a!important;border-radius:999px!important;box-shadow:0 6px 0 #c48d00!important;}
+
+.sb-proiettore .overlay{color:#fff!important;background:radial-gradient(ellipse at 50% 30%,rgba(56,182,221,.98),rgba(11,111,158,.98) 45%,rgba(7,59,90,.99) 80%)!important;}
+.sb-proiettore .overlay:before{background:repeating-conic-gradient(from 0deg,rgba(255,255,255,.07) 0 10deg,transparent 10deg 20deg)!important;}
+.sb-proiettore .sg-kicker,.sb-proiettore .pz-sub{font-family:'Fredoka',system-ui,sans-serif!important;font-weight:700;color:#dff6fd!important;}
+.sb-proiettore .sg-title,.sb-proiettore .pz-title{font-family:'Luckiest Guy','Fredoka',system-ui,sans-serif!important;font-style:normal!important;color:var(--sb-spugna,#ffd93b)!important;text-shadow:0 8px 0 #073b5a,0 0 40px rgba(255,217,59,.35)!important;}
+.sb-proiettore .sg-rule{background:rgba(255,253,244,.95)!important;border:3px solid var(--sb-legno,#a06a32)!important;color:#073b5a!important;font-family:'Fredoka',system-ui,sans-serif;font-weight:600;}
+.sb-proiettore .sg-rule b{background:var(--sb-rosa-forte,#ef4f9a)!important;color:#fff!important;font-family:'Luckiest Guy','Fredoka',system-ui,sans-serif!important;}
+.sb-proiettore .pz-time{font-family:'Luckiest Guy','Fredoka',system-ui,sans-serif!important;color:#fff!important;text-shadow:0 8px 0 #073b5a!important;}
+.sb-proiettore .pz-next{border:3px solid var(--sb-spugna,#ffd93b)!important;background:rgba(7,59,90,.5);color:var(--sb-spugna,#ffd93b)!important;font-family:'Fredoka',system-ui,sans-serif;font-weight:700;}
+
+.sb-proiettore .rc{background:linear-gradient(135deg,#fffdf4,#fff3c4 55%,#ffd93b)!important;color:#073b5a!important;border:4px solid var(--sb-legno,#a06a32);}
+.sb-proiettore .rc:before,.sb-proiettore .rc:after{background:#0b6f9e!important;}
+.sb-proiettore .rc .k{font-family:'Fredoka',system-ui,sans-serif!important;font-weight:700;color:var(--sb-rosa-forte,#ef4f9a)!important;}
+.sb-proiettore .rc .n{font-family:'Luckiest Guy','Fredoka',system-ui,sans-serif!important;font-style:normal!important;color:#073b5a!important;}
+.sb-proiettore .rc .s{font-family:'Fredoka',system-ui,sans-serif!important;color:#0b5a83!important;}
+
+.sb-proiettore .ticker{background:rgba(7,59,90,.92)!important;border-top:3px solid var(--sb-spugna,#ffd93b)!important;font-family:'Fredoka',system-ui,sans-serif!important;}
+.sb-proiettore .ticker .chip{background:var(--sb-rosso,#e6392f)!important;color:#fff!important;font-family:'Luckiest Guy','Fredoka',system-ui,sans-serif!important;}
+.sb-proiettore .ticker .chip i{background:#fff!important;}
+.sb-proiettore .ticker .track{color:#fff!important;}
+.sb-proiettore .ticker .track b{color:var(--sb-spugna,#ffd93b)!important;font-family:'Fredoka',system-ui,sans-serif!important;font-weight:700;}
+
+.sb-proiettore .banner{background:var(--sb-crema,#fff7df)!important;color:#073b5a!important;border:4px solid var(--sb-legno,#a06a32)!important;border-radius:22px;font-family:'Luckiest Guy','Fredoka',system-ui,sans-serif!important;box-shadow:0 10px 0 rgba(7,59,90,.45)!important;}
+
+/* Dentro i riquadri chiari i testi secondari tornano blu mare */
+.sb-body :is(.setup-box,.panel,.card,.box,.lot,.rules-box,.how-it-works,.sc-box,.summary,.chart-card,.modal-box,.wait-box,.result-box)
+  :is(.sub,.wait-sub,.hint,.muted,.note,.empty,.d,.lead,.count,.name-title,.group,.list-title,.section-title){
+  color:var(--sb-mare-profondo,#073b5a)!important;text-shadow:none!important;}
+
+/* Titoli grandi sul mare: giallo spugna con bordo blu (finale, bacheca, schermate d'attesa) */
+.sb-proiettore .huge,.sb-proiettore header .title,.sb-proiettore .top .title{color:var(--sb-spugna,#ffd93b)!important;font-style:normal!important;text-shadow:0 5px 0 #073b5a,0 0 24px rgba(7,59,90,.5)!important;}

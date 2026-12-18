@@ -26,8 +26,11 @@
   .bar-val{position:absolute;right:7px;top:50%;transform:translateY(-50%);font-size:11px;font-weight:700;color:white;font-family:'Special Elite',cursive;}
   @media(max-width:500px){.bar-label{width:110px;font-size:10px;}}
 </style>
+<link rel="stylesheet" href="../tema-spongebob/css/tema-spongebob.css?v=1">
+<link rel="stylesheet" href="../tema-spongebob/css/override-esistente.css?v=1">
+<link rel="stylesheet" href="../tema-spongebob/css/override-sito.css?v=3">
 </head>
-<body>
+<body class="sb-body">
 <header class="game-header">
   <a class="back-btn" href="../index.html">← Torna</a>
   <div><div class="game-header-num">Gioco II di IX</div><div class="game-header-title">Grafici Assurdi</div></div>
@@ -86,5 +89,6 @@ const obs=new IntersectionObserver(entries=>{
 },{threshold:.25});
 document.querySelectorAll('.chart-card').forEach(c=>obs.observe(c));
 </script>
+<script src="../tema-spongebob/js/tema-spongebob.js?v=1" defer></script>
 </body>
 </html>

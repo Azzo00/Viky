@@ -56,8 +56,11 @@ body{background:radial-gradient(ellipse at center,#24180e 0%,#070503 75%);color:
 .cp{position:fixed;pointer-events:none;z-index:5;animation:fall linear forwards;}
 @keyframes fall{to{transform:translateY(110vh) rotate(720deg);}}
 </style>
+<link rel="stylesheet" href="../tema-spongebob/css/tema-spongebob.css?v=1">
+<link rel="stylesheet" href="../tema-spongebob/css/override-esistente.css?v=1">
+<link rel="stylesheet" href="../tema-spongebob/css/override-sito.css?v=3">
 </head>
-<body data-no-frog>
+<body class="sb-body sb-proiettore" data-no-frog>
 <div class="bgfill" id="bgfill"></div>
 <div class="stage" id="stage"></div>
 <div class="controls">
@@ -213,5 +216,6 @@ function confetti(n){
   }
 }
 </script>
+<script src="../tema-spongebob/js/tema-spongebob.js?v=1" defer></script>
 </body>
 </html>

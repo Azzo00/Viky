@@ -25,8 +25,11 @@ input[type=file]{display:none;}
 .mine img{width:100%;aspect-ratio:1;object-fit:cover;border:2px solid rgba(201,151,58,.4);}
 .mine-title{font-family:'Special Elite',cursive;font-size:10px;letter-spacing:3px;color:var(--gold);text-transform:uppercase;margin:22px 0 10px;text-align:left;}
 </style>
+<link rel="stylesheet" href="../tema-spongebob/css/tema-spongebob.css?v=1">
+<link rel="stylesheet" href="../tema-spongebob/css/override-esistente.css?v=1">
+<link rel="stylesheet" href="../tema-spongebob/css/override-sito.css?v=3">
 </head>
-<body class="phone">
+<body class="sb-body phone">
 <header class="game-header">
   <a class="back-btn" href="../index.html">← Torna</a>
   <div class="hcenter">
@@ -111,5 +114,6 @@ function addMine(src){
   el.addEventListener('change', async () => { await send(el.files); el.value = ''; });
 });
 </script>
+<script src="../tema-spongebob/js/tema-spongebob.js?v=1" defer></script>
 </body>
 </html>

@@ -43,8 +43,11 @@ body::before{content:'';position:fixed;inset:0;z-index:0;pointer-events:none;bac
 .result-box{background:rgba(201,151,58,.04);border:2px solid rgba(201,151,58,.22);padding:36px 28px;}
 .result-shots{font-family:'Playfair Display',serif;font-size:40px;color:var(--red);font-weight:700;margin-top:10px;}
 </style>
+<link rel="stylesheet" href="../tema-spongebob/css/tema-spongebob.css?v=1">
+<link rel="stylesheet" href="../tema-spongebob/css/override-esistente.css?v=1">
+<link rel="stylesheet" href="../tema-spongebob/css/override-sito.css?v=3">
 </head>
-<body class="phone">
+<body class="sb-body phone" data-sb-bolle="6">
 
 <header class="game-header">
   <a class="back-btn" href="../index.html">← Torna</a>
@@ -144,5 +147,6 @@ function highlightAnswer(ans){
   document.getElementById('vFalso').classList.toggle('selected', ans==='falso');
 }
 </script>
+<script src="../tema-spongebob/js/tema-spongebob.js?v=1" defer></script>
 </body>
 </html>

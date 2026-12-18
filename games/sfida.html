@@ -81,8 +81,11 @@ body::before{content:'';position:fixed;inset:0;z-index:0;pointer-events:none;bac
   .front-emoji{font-size:52px;}
 }
 </style>
+<link rel="stylesheet" href="../tema-spongebob/css/tema-spongebob.css?v=1">
+<link rel="stylesheet" href="../tema-spongebob/css/override-esistente.css?v=1">
+<link rel="stylesheet" href="../tema-spongebob/css/override-sito.css?v=3">
 </head>
-<body>
+<body class="sb-body">
 
 <header class="game-header">
   <a class="back-btn" href="../index.html">← Torna</a>
@@ -332,5 +335,6 @@ document.addEventListener('keydown', e => {
   else if(e.key === 'n' || e.key === 'N'){ nextTurn(); }
 });
 </script>
+<script src="../tema-spongebob/js/tema-spongebob.js?v=1" defer></script>
 </body>
 </html>

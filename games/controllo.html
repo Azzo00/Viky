@@ -27,8 +27,11 @@ body{background:var(--dark);color:var(--cream);font-family:'Courier Prime',monos
 .btns{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px;}
 .btn{font-family:'Special Elite',cursive;font-size:11px;letter-spacing:2px;padding:10px 14px;border:1.5px solid var(--gold);background:transparent;color:var(--gold);cursor:pointer;text-transform:uppercase;border-radius:10px;}
 </style>
+<link rel="stylesheet" href="../tema-spongebob/css/tema-spongebob.css?v=1">
+<link rel="stylesheet" href="../tema-spongebob/css/override-esistente.css?v=1">
+<link rel="stylesheet" href="../tema-spongebob/css/override-sito.css?v=3">
 </head>
-<body class="phone">
+<body class="sb-body phone" data-sb-bolle="6">
 <header class="game-header">
   <a class="back-btn" href="regia.html">← Regia</a>
   <div class="hcenter">
@@ -135,5 +138,6 @@ function testFx(){
   Phone.buzz(40);
 }
 </script>
+<script src="../tema-spongebob/js/tema-spongebob.js?v=1" defer></script>
 </body>
 </html>

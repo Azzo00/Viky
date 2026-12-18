@@ -95,8 +95,11 @@ body.ticker-on .sf{bottom:calc(2vh + 58px);}
 
 @media (prefers-reduced-motion: reduce){.sf,.pz-frog,.overlay:before,.ticker .track{animation:none!important;}}
 </style>
+<link rel="stylesheet" href="../tema-spongebob/css/tema-spongebob.css?v=1">
+<link rel="stylesheet" href="../tema-spongebob/css/override-esistente.css?v=1">
+<link rel="stylesheet" href="../tema-spongebob/css/override-sito.css?v=3">
 </head>
-<body data-no-frog data-screen>
+<body class="sb-body sb-proiettore" data-no-frog data-screen data-sb-bolle="no">
 <iframe id="frame" src="bacheca.html" allow="autoplay; fullscreen"></iframe>
 <div class="mood" id="mood"></div><div class="mood-vignette" id="moodV"></div>
 <div class="sf" id="sf"><span class="sf-bubble" id="sfBubble"></span></div>
@@ -348,5 +351,6 @@ function confetti(n){
   }
 }
 </script>
+<script src="../tema-spongebob/js/tema-spongebob.js?v=1" defer></script>
 </body>
 </html>

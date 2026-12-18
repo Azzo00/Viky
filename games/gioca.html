@@ -54,8 +54,11 @@ body{background:var(--dark);color:var(--cream);font-family:'Courier Prime',monos
 .guests .none{padding:16px;font-size:13px;color:rgba(232,224,204,.6);}
 .linkish{background:none;border:none;color:var(--gold);font-family:'Courier Prime',monospace;font-size:14px;text-decoration:underline;cursor:pointer;padding:8px;}
 </style>
+<link rel="stylesheet" href="../tema-spongebob/css/tema-spongebob.css?v=1">
+<link rel="stylesheet" href="../tema-spongebob/css/override-esistente.css?v=1">
+<link rel="stylesheet" href="../tema-spongebob/css/override-sito.css?v=3">
 </head>
-<body class="phone" data-hub data-no-frog>
+<body class="sb-body phone" data-hub data-no-frog data-sb-bolle="no">
 
 <div class="bar hidden" id="bar">
   <div class="me"><span class="dot" id="dot"></span><span id="meName">—</span></div>
@@ -312,5 +315,6 @@ if(!db){
 renderNameScreen();
 if(Player.name()) start(); else show('nameScreen');
 </script>
+<script src="../tema-spongebob/js/tema-spongebob.js?v=1" defer></script>
 </body>
 </html>
