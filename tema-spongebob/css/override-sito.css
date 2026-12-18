@@ -2361,3 +2361,25 @@ body.sb-roulette .sb-waiting-decor .sb-wait-frog.sb-viky-rana-identica{
   body.sb-body[data-hub] .title{font-size:34px!important;margin-bottom:6px!important;}
   body.sb-body[data-hub] .sub{margin-bottom:16px!important;}
 }
+
+
+/* Viky Rana video trasparente: immagine esatta sotto, video sopra solo se parte */
+.sb-viky-video-wrap{position:relative;display:inline-grid;place-items:center;line-height:0;}
+.sb-viky-video-wrap>img{grid-area:1/1;}
+.sb-viky-video{grid-area:1/1;width:100%;height:100%;object-fit:contain;opacity:0;transition:opacity .35s ease;pointer-events:none;background:transparent;}
+.sb-viky-video-wrap.sb-viky-video--play .sb-viky-video{opacity:1;}
+.sb-viky-video-wrap.sb-viky-video--play>img{opacity:0;}
+.sb-waiting-decor .sb-wait-frog-pos{position:absolute;left:18px;bottom:18px;width:92px;height:92px;}
+.sb-waiting-decor .sb-wait-frog-pos .sb-wait-frog{position:static;width:92px;height:92px;}
+.sb-transition .sb-transition-viky .sb-viky-video-wrap{width:150px;height:150px;}
+.sb-loading .sb-viky-video-wrap{width:150px;height:150px;}
+@media(max-width:680px){
+  .sb-waiting-decor .sb-wait-frog-pos{width:68px;height:68px;left:10px;bottom:12px;}
+  .sb-waiting-decor .sb-wait-frog-pos .sb-wait-frog{width:68px;height:68px;}
+  .sb-transition .sb-transition-viky .sb-viky-video-wrap{width:112px;height:112px;}
+  .sb-loading .sb-viky-video-wrap{width:118px;height:118px;}
+}
+@media(prefers-reduced-motion:reduce){.sb-viky-video{display:none!important;}}
+
+body.sb-roulette .sb-waiting-decor .sb-wait-frog-pos{bottom:84px!important;z-index:2!important;}
+@media(max-width:680px){body.sb-roulette .sb-waiting-decor .sb-wait-frog-pos{bottom:76px!important;}}

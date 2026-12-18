@@ -171,6 +171,35 @@
     if (!script) return '../tema-spongebob/';
     return script.getAttribute('src').replace(/js\/tema-spongebob\.js.*$/, '');
   }
+
+  /* Viky Rana animata trasparente: video sopra, immagine esatta sotto.
+     Se autoplay/WebM alpha non vanno (iPhone) o reduced motion, resta l'immagine. */
+  function vikyRanaVideoMarkup(classeImg) {
+    var base = baseTema();
+    return '<span class="sb-viky-video-wrap">' +
+      '<img class="' + classeImg + '" alt="Viky Rana" src="' + base + 'img/viky-rana.webp">' +
+      '<video class="sb-viky-video" autoplay muted loop playsinline preload="metadata" poster="' + base + 'img/viky-rana.webp" aria-hidden="true" tabindex="-1">' +
+      '<source src="' + base + 'video/viky-rana-trasparente.webm" type="video/webm; codecs=vp9"></video></span>';
+  }
+  function attivaVikyVideo(radice) {
+    (radice || document).querySelectorAll('.sb-viky-video').forEach(function (v) {
+      if (v.dataset.sbAttivo) return; v.dataset.sbAttivo = '1';
+      var wrap = v.closest('.sb-viky-video-wrap');
+      function fallback(){ v.remove(); if (wrap) wrap.classList.remove('sb-viky-video--play'); }
+      if (riduciMovimento || !v.canPlayType || !v.canPlayType('video/webm; codecs="vp9"')) { fallback(); return; }
+      v.muted = true; v.defaultMuted = true;
+      v.addEventListener('playing', function(){ if (wrap) wrap.classList.add('sb-viky-video--play'); });
+      v.addEventListener('error', fallback);
+      var sorgente = v.querySelector('source'); if (sorgente) sorgente.addEventListener('error', fallback);
+      function prova(){ var pr = v.play(); if (pr && pr.catch) pr.catch(fallback); }
+      if ('IntersectionObserver' in window) {
+        new IntersectionObserver(function(voci){ voci.forEach(function(voce){
+          if (voce.isIntersecting && !document.hidden) prova(); else v.pause();
+        }); }, { threshold: .05 }).observe(v);
+      } else prova();
+      document.addEventListener('visibilitychange', function(){ if (document.hidden) v.pause(); });
+    });
+  }
   function montaHost() {
     var header = document.querySelector('.game-header');
     if (!header || header.querySelector('.sb-host')) return;
@@ -269,8 +298,8 @@
     d.className = 'sb-waiting-decor'; d.setAttribute('aria-hidden','true');
     d.innerHTML = '<img class="sb-wait-jelly-a" alt="" src="'+base+'img/decorazioni/medusa.svg">' +
       '<img class="sb-wait-jelly-b" alt="" src="'+base+'img/decorazioni/medusa.svg">' +
-      '<img class="sb-wait-frog sb-viky-rana-identica" alt="Viky Rana" src="'+base+'img/viky-rana.webp">';
-    document.body.appendChild(d);
+      '<span class="sb-wait-frog-pos">' + vikyRanaVideoMarkup('sb-wait-frog sb-viky-rana-identica') + '</span>';
+    document.body.appendChild(d); attivaVikyVideo(d);
   }
   function montaCaricamento(){
     if(document.querySelector('.sb-loading')) return;
@@ -280,10 +309,10 @@
     var bolle = '';
     for(var i=0;i<18;i++){ var dim=10+Math.random()*34; bolle += '<span style="left:'+(Math.random()*98)+'vw;width:'+dim+'px;height:'+dim+'px;animation-duration:'+(2.6+Math.random()*2.6)+'s;animation-delay:-'+(Math.random()*3)+'s"></span>'; }
     o.innerHTML = '<div class="sb-loading-bubbles" aria-hidden="true">'+bolle+'</div><div class="sb-loading-box">' +
-      '<span class="sb-viky-rana-identica-wrap"><img class="sb-loading-frog sb-viky-rana-identica" alt="Viky Rana" src="'+base+'img/viky-rana.webp"></span>' +
+      '<span class="sb-viky-rana-identica-wrap">' + vikyRanaVideoMarkup('sb-loading-frog sb-viky-rana-identica') + '</span>' +
       '<div class="sb-loading-title">Un attimo a Bikini Bottom</div>' +
       '<div class="sb-loading-sub">Stiamo gonfiando le bolle e svegliando Gary…</div></div>';
-    document.body.appendChild(o);
+    document.body.appendChild(o); attivaVikyVideo(o);
     var mostrato = Date.now(), chiuso = false;
     function chiudi(){
       if(chiuso) return; chiuso = true;
@@ -333,5 +362,5 @@
     avvia();
   }
 
-  window.SBTema = { bolle: creaBolle, festeggia: festeggia, toast: toast, hostReact: hostReact, scene: SCENE };
+  window.SBTema = { bolle: creaBolle, festeggia: festeggia, toast: toast, hostReact: hostReact, scene: SCENE, vikyRanaVideoMarkup: vikyRanaVideoMarkup, attivaVikyVideo: attivaVikyVideo };
 })();
